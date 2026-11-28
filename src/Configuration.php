@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Doctrine\ORM;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Deprecations\Deprecation;
 use Doctrine\ORM\Cache\CacheConfiguration;
 use Doctrine\ORM\Cache\SecondLevelCachePlugin;
@@ -30,7 +29,6 @@ use Psr\Cache\CacheItemPoolInterface;
 
 use function class_exists;
 use function is_a;
-use function method_exists;
 use function strtolower;
 
 /**
@@ -66,14 +64,7 @@ class Configuration extends \Doctrine\DBAL\Configuration
 
     public function setUseSchemaEditorApi(bool $useSchemaEditorApi): void
     {
-        /** @phpstan-ignore function.alreadyNarrowedType (This API is not always available) */
-        $schemaEditorApiIsAvailable = method_exists(Schema::class, 'edit');
-
-        if ($useSchemaEditorApi && ! $schemaEditorApiIsAvailable) {
-            throw new LogicException('Using the schema editor API requires doctrine/dbal 4.5 or higher.');
-        }
-
-        if (! $useSchemaEditorApi && $schemaEditorApiIsAvailable) {
+        if (! $useSchemaEditorApi) {
             Deprecation::trigger(
                 'doctrine/orm',
                 'https://github.com/doctrine/orm/pull/12780',

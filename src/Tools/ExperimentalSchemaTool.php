@@ -10,7 +10,6 @@ use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ColumnEditor;
-use Doctrine\DBAL\Schema\DefaultExpression;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
@@ -52,7 +51,6 @@ use function count;
 use function current;
 use function implode;
 use function in_array;
-use function interface_exists;
 use function is_int;
 use function is_numeric;
 use function method_exists;
@@ -593,7 +591,7 @@ final class ExperimentalSchemaTool
         // the 'default' option can be overwritten here
         $options = $this->gatherColumnOptions($mapping) + $options;
 
-        if (isset($options['default']) && interface_exists(DefaultExpression::class)) {
+        if (isset($options['default'])) {
             if (
                 in_array($mapping->type, [
                     // @phpstan-ignore classConstant.deprecated (the ORM still supports the mutable datetime type)

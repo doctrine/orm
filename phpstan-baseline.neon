@@ -763,12 +763,6 @@ parameters:
 			path: src/Internal/Hydration/ObjectHydrator.php
 
 		-
-			message: '#^Method Doctrine\\ORM\\Internal\\Hydration\\ObjectHydrator\:\:onClear\(\) overrides method Doctrine\\ORM\\Internal\\Hydration\\AbstractHydrator\:\:onClear\(\) but is missing the \#\[\\Override\] attribute\.$#'
-			identifier: method.missingOverride
-			count: 1
-			path: src/Internal/Hydration/ObjectHydrator.php
-
-		-
 			message: '#^Property Doctrine\\ORM\\Internal\\Hydration\\ObjectHydrator\:\:\$uninitializedCollections with generic class Doctrine\\ORM\\PersistentCollection does not specify its types\: TKey, T$#'
 			identifier: missingType.generics
 			count: 1
@@ -1825,12 +1819,6 @@ parameters:
 			path: src/Persisters/Collection/OneToManyPersister.php
 
 		-
-			message: '#^Parameter \#1 \$columns of method Doctrine\\DBAL\\Platforms\\AbstractPlatform\:\:getColumnDeclarationListSQL\(\) expects list\<array\{name\: string, type\?\: Doctrine\\DBAL\\Types\\Type, typeName\?\: string, default\?\: mixed, notnull\?\: bool, autoincrement\?\: bool, columnDefinition\?\: non\-empty\-string\|null, comment\?\: string, \.\.\.\}\>, array\<string, array\{name\: string, notnull\: true, type\: Doctrine\\DBAL\\Types\\Type, typeName\: string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Persisters/Collection/OneToManyPersister.php
-
-		-
 			message: '#^Method Doctrine\\ORM\\Persisters\\Entity\\AbstractEntityInheritancePersister\:\:getSelectColumnSQL\(\) has parameter \$class with generic class Doctrine\\ORM\\Mapping\\ClassMetadata but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -2137,12 +2125,6 @@ parameters:
 			path: src/Query/Exec/MultiTableDeleteExecutor.php
 
 		-
-			message: '#^Parameter \#1 \$columns of method Doctrine\\DBAL\\Platforms\\AbstractPlatform\:\:getColumnDeclarationListSQL\(\) expects list\<array\{name\: string, type\?\: Doctrine\\DBAL\\Types\\Type, typeName\?\: string, default\?\: mixed, notnull\?\: bool, autoincrement\?\: bool, columnDefinition\?\: non\-empty\-string\|null, comment\?\: string, \.\.\.\}\>, array\<string, array\{name\: string, notnull\: true, type\: Doctrine\\DBAL\\Types\\Type, typeName\: string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Query/Exec/MultiTableDeleteExecutor.php
-
-		-
 			message: '#^Argument of an invalid type list\<string\>\|string supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -2151,12 +2133,6 @@ parameters:
 		-
 			message: '#^Method Doctrine\\ORM\\Query\\Exec\\MultiTableUpdateExecutor\:\:execute\(\) should return int but returns int\|string\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Query/Exec/MultiTableUpdateExecutor.php
-
-		-
-			message: '#^Parameter \#1 \$columns of method Doctrine\\DBAL\\Platforms\\AbstractPlatform\:\:getColumnDeclarationListSQL\(\) expects list\<array\{name\: string, type\?\: Doctrine\\DBAL\\Types\\Type, typeName\?\: string, default\?\: mixed, notnull\?\: bool, autoincrement\?\: bool, columnDefinition\?\: non\-empty\-string\|null, comment\?\: string, \.\.\.\}\>, array\<string, array\{name\: string, notnull\: true, type\: Doctrine\\DBAL\\Types\\Type, typeName\: string\}\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Query/Exec/MultiTableUpdateExecutor.php
 
@@ -2659,12 +2635,6 @@ parameters:
 			path: src/Tools/Pagination/Window.php
 
 		-
-			message: '#^Method Doctrine\\ORM\\Tools\\Pagination\\WindowPage\:\:hasToPaginate\(\) overrides method Doctrine\\ORM\\Tools\\Pagination\\Page\<T\>\:\:hasToPaginate\(\) but is missing the \#\[\\Override\] attribute\.$#'
-			identifier: method.missingOverride
-			count: 1
-			path: src/Tools/Pagination/WindowPage.php
-
-		-
 			message: '#^Method Doctrine\\ORM\\Tools\\ResolveTargetEntityListener\:\:remapAssociation\(\) has parameter \$classMetadata with generic class Doctrine\\ORM\\Mapping\\ClassMetadata but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -2689,65 +2659,8 @@ parameters:
 			path: src/Tools/SchemaTool.php
 
 		-
-			message: '''
-				#^Call to deprecated method getColumns\(\) of class Doctrine\\DBAL\\Schema\\Index\:
-				Use \{@see getIndexedColumns\(\)\} instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '''
-				#^Call to deprecated method getPrimaryKey\(\) of class Doctrine\\DBAL\\Schema\\Table\:
-				Use \{@see getPrimaryKeyConstraint\(\)\} instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '''
-				#^Call to deprecated method setPrimaryKey\(\) of class Doctrine\\DBAL\\Schema\\Table\:
-				Use \{@see addPrimaryKeyConstraint\(\)\} instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
 			message: '#^Call to function is_numeric\(\) with int\<0, max\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '#^Call to function method_exists\(\) with ''Doctrine\\\\DBAL\\\\Schema\\\\Index'' and ''getIndexedColumns'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '#^Call to function method_exists\(\) with Doctrine\\DBAL\\Schema\\Table and ''getPrimaryKeyConstr…'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '#^Instantiated class Doctrine\\ORM\\Tools\\CurrentDate not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '#^Instantiated class Doctrine\\ORM\\Tools\\CurrentTime not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: src/Tools/SchemaTool.php
-
-		-
-			message: '#^Instantiated class Doctrine\\ORM\\Tools\\CurrentTimestamp not found\.$#'
-			identifier: class.notFound
 			count: 1
 			path: src/Tools/SchemaTool.php
 

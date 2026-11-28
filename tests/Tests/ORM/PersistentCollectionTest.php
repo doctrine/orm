@@ -20,7 +20,6 @@ use stdClass;
 
 use function array_keys;
 use function assert;
-use function method_exists;
 use function serialize;
 use function unserialize;
 
@@ -39,9 +38,7 @@ class PersistentCollectionTest extends OrmTestCase
         parent::setUp();
 
         $platform = $this->createStub(AbstractPlatform::class);
-        if (method_exists($platform, 'getUnquotedIdentifierFolding')) {
-            $platform->method('getUnquotedIdentifierFolding')->willReturn(UnquotedIdentifierFolding::NONE);
-        }
+        $platform->method('getUnquotedIdentifierFolding')->willReturn(UnquotedIdentifierFolding::NONE);
 
         $platform->method('supportsIdentityColumns')
             ->willReturn(true);

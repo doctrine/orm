@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM;
 
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\Cache\CacheConfiguration;
 use Doctrine\ORM\Configuration;
@@ -19,7 +18,6 @@ use Doctrine\Persistence\Mapping\Driver\MappingDriver;
 use Doctrine\Tests\Models\DDC753\DDC753CustomRepository;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 
@@ -188,7 +186,6 @@ class ConfigurationTest extends TestCase
         self::assertSame($defaultTypedFieldMapper, $this->configuration->getTypedFieldMapper());
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     #[IgnoreDeprecations]
     public function testDisablingSchemaEditorApiIsDeprecated(): void
     {
