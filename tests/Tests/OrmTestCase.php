@@ -10,7 +10,6 @@ use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Cache\CacheConfiguration;
@@ -114,7 +113,7 @@ abstract class OrmTestCase extends TestCase
 
         $config = new Configuration();
 
-        if (method_exists(Schema::class, 'edit') && $this->getEnv('ENABLE_SCHEMA_EDITOR_API', true)) {
+        if ($this->getEnv('ENABLE_SCHEMA_EDITOR_API', true)) {
             $config->setUseSchemaEditorApi(true);
         }
 

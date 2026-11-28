@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Persisters;
 
 use Doctrine\DBAL\DriverManager;
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\ORMSetup;
@@ -73,9 +72,7 @@ final class BinaryIdPersisterTest extends OrmTestCase
             isDevMode: true,
         );
 
-        if (method_exists(Schema::class, 'edit')) {
-            $config->setUseSchemaEditorApi(true);
-        }
+        $config->setUseSchemaEditorApi(true);
 
         if (method_exists($config, 'setTypeProvider')) {
             $config->setTypeProvider(self::getTypeRegistry());

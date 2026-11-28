@@ -38,7 +38,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use stdClass;
 
-use function enum_exists;
 use function uniqid;
 
 /**
@@ -549,7 +548,7 @@ class UnitOfWorkTest extends OrmTestCase
     public function testCommitThrowOptimisticLockExceptionWhenConnectionCommitFails(): void
     {
         $platform = $this->getMockBuilder(AbstractPlatform::class)
-            ->setConstructorArgs(enum_exists(UnquotedIdentifierFolding::class) ? [UnquotedIdentifierFolding::UPPER] : [])
+            ->setConstructorArgs([UnquotedIdentifierFolding::UPPER])
             ->getMock();
         $platform->method('supportsIdentityColumns')
             ->willReturn(true);

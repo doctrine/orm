@@ -9,17 +9,14 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
-use Doctrine\DBAL\Schema\ForeignKeyConstraintEditor;
 use Doctrine\DBAL\Schema\Index as DbalIndex;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
 use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\Identifier;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Name\UnquotedIdentifierFolding;
-use Doctrine\DBAL\Schema\PrimaryKeyConstraintEditor;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table as DbalTable;
-use Doctrine\DBAL\Types\EnumType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\EntityManagerInterface;
@@ -67,15 +64,10 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 
 use function array_map;
-use function class_exists;
 use function count;
 use function current;
-use function enum_exists;
-use function in_array;
-use function method_exists;
 use function strtolower;
 
 class SchemaToolTest extends OrmTestCase
@@ -382,10 +374,6 @@ class SchemaToolTest extends OrmTestCase
 
     public function testSetDiscriminatorColumnWithEnumType(): void
     {
-        if (! class_exists(EnumType::class)) {
-            self::markTestSkipped('Test valid for doctrine/dbal versions with EnumType only.');
-        }
-
         $em         = $this->getTestEntityManager();
         $schemaTool = new SchemaTool($em);
         $metadata   = $em->getClassMetadata(FirstEntity::class);
@@ -489,23 +477,13 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue($schema->hasTable('joined_derived_root'));
         self::assertTrue($schema->hasTable('joined_derived_child'));
 
-        if (class_exists(PrimaryKeyConstraintEditor::class)) {
-            $rootTable = $schema->getTable('joined_derived_root');
-            self::assertNotNull($rootTable->getPrimaryKeyConstraint());
-            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $rootTable->getPrimaryKeyConstraint()->getColumnNames()));
+        $rootTable = $schema->getTable('joined_derived_root');
+        self::assertNotNull($rootTable->getPrimaryKeyConstraint());
+        self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $rootTable->getPrimaryKeyConstraint()->getColumnNames()));
 
-            $childTable = $schema->getTable('joined_derived_child');
-            self::assertNotNull($childTable->getPrimaryKeyConstraint());
-            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $childTable->getPrimaryKeyConstraint()->getColumnNames()));
-        } else {
-            $rootTable = $schema->getTable('joined_derived_root');
-            self::assertNotNull($rootTable->getPrimaryKey());
-            self::assertSame(['keyPart1_id', 'keyPart2'], self::getIndexedColumns($rootTable->getPrimaryKey()));
-
-            $childTable = $schema->getTable('joined_derived_child');
-            self::assertNotNull($childTable->getPrimaryKey());
-            self::assertSame(['keyPart1_id', 'keyPart2'], self::getIndexedColumns($childTable->getPrimaryKey()));
-        }
+        $childTable = $schema->getTable('joined_derived_child');
+        self::assertNotNull($childTable->getPrimaryKeyConstraint());
+        self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $childTable->getPrimaryKeyConstraint()->getColumnNames()));
 
         $childTableForeignKeys = $childTable->getForeignKeys();
 
@@ -517,21 +495,12 @@ class SchemaToolTest extends OrmTestCase
         ];
 
         foreach ($childTableForeignKeys as $foreignKey) {
-            if (class_exists(ForeignKeyConstraintEditor::class)) {
-                self::assertArrayHasKey($foreignKey->getReferencedTableName()->toString(), $expectedColumns);
+            self::assertArrayHasKey($foreignKey->getReferencedTableName()->toString(), $expectedColumns);
 
-                [$localColumns, $foreignColumns] = $expectedColumns[$foreignKey->getReferencedTableName()->toString()];
+            [$localColumns, $foreignColumns] = $expectedColumns[$foreignKey->getReferencedTableName()->toString()];
 
-                self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
-                self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
-            } else {
-                self::assertArrayHasKey($foreignKey->getForeignTableName(), $expectedColumns);
-
-                [$localColumns, $foreignColumns] = $expectedColumns[$foreignKey->getForeignTableName()];
-
-                self::assertSame($localColumns, $foreignKey->getLocalColumns());
-                self::assertSame($foreignColumns, $foreignKey->getForeignColumns());
-            }
+            self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
+            self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
         }
     }
 
@@ -707,11 +676,7 @@ class SchemaToolTest extends OrmTestCase
 
         $tableIndex = $tableEntity->getIndex('uniq_2d81a3ed5bf54558875f7fd5');
 
-        if (enum_exists(IndexType::class)) {
-            self::assertSame(IndexType::UNIQUE, $tableIndex->getType());
-        } else {
-            self::assertTrue($tableIndex->isUnique());
-        }
+        self::assertSame(IndexType::UNIQUE, $tableIndex->getType());
 
         self::assertSame(['field', 'anotherField'], self::getIndexedColumns($tableIndex));
     }
@@ -803,19 +768,14 @@ class SchemaToolTest extends OrmTestCase
 
         $table = $schema->getTable('CompositeIdEntity');
 
-        if (class_exists(PrimaryKeyConstraintEditor::class)) {
-            $pkColumns = array_map(
-                static fn (UnqualifiedName $name) => $name->toString(),
-                $table->getPrimaryKeyConstraint()->getColumnNames(),
-            );
-        } else {
-            $pkColumns = self::getIndexedColumns($table->getPrimaryKey());
-        }
+        $pkColumns = array_map(
+            static fn (UnqualifiedName $name) => $name->toString(),
+            $table->getPrimaryKeyConstraint()->getColumnNames(),
+        );
 
         self::assertSame(['first', 'second', 'third'], $pkColumns);
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     public function testOverwritingSchemaInListener(): void
     {
         $em = $this->getTestEntityManager();
@@ -947,7 +907,6 @@ class SchemaToolTest extends OrmTestCase
         self::assertNull(self::getIndexPredicate($table->getIndex('uniq_name')));
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     public function testIndexLengthsArePreserved(): void
     {
         $em = $this->getTestEntityManager();
@@ -965,7 +924,6 @@ class SchemaToolTest extends OrmTestCase
         self::assertSame([10, 20], self::getIndexedColumnLengths($table->getIndex('idx_pair')));
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     public function testConflictingIndexTypeFlagsThrow(): void
     {
         if (! $this->getTestEntityManager()->getConfiguration()->getUseSchemaEditorApi()) {
@@ -981,7 +939,6 @@ class SchemaToolTest extends OrmTestCase
         $schemaTool->getSchemaFromMetadata([$em->getClassMetadata(FulltextSpatialFlagIndex::class)]);
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     #[DataProvider('provideNonUniqueIndexFlags')]
     public function testUniqueConstraintWithIncompatibleFlagThrows(string $flag): void
     {
@@ -1009,7 +966,6 @@ class SchemaToolTest extends OrmTestCase
         yield 'spatial' => ['spatial'];
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     public function testOverwritingTableInListener(): void
     {
         $em = $this->getTestEntityManager();
@@ -1036,7 +992,6 @@ class SchemaToolTest extends OrmTestCase
         );
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     #[IgnoreDeprecations]
     public function testNotUsingSchemaEditorApiIsDeprecated(): void
     {
@@ -1050,7 +1005,6 @@ class SchemaToolTest extends OrmTestCase
         new SchemaTool($em);
     }
 
-    #[RequiresMethod(Schema::class, 'edit')]
     public function testUsingSchemaEditorApiIsNotDeprecated(): void
     {
         $em = $this->getTestEntityManager();
@@ -1090,19 +1044,12 @@ class SchemaToolTest extends OrmTestCase
 
         $foreignKey = current($foreignKeys);
 
-        if (class_exists(ForeignKeyConstraintEditor::class)) {
-            self::assertSame($foreignTableName, $foreignKey->getReferencedTableName()->toString());
-            self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
-            self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
+        self::assertSame($foreignTableName, $foreignKey->getReferencedTableName()->toString());
+        self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
+        self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
 
-            $onDeleteAction = $foreignKey->getOnDeleteAction();
-            self::assertSame($onDelete, $onDeleteAction === ReferentialAction::NO_ACTION ? null : $onDeleteAction->value);
-        } else {
-            self::assertSame($foreignTableName, $foreignKey->getForeignTableName());
-            self::assertSame($localColumns, $foreignKey->getLocalColumns());
-            self::assertSame($foreignColumns, $foreignKey->getForeignColumns());
-            self::assertSame($onDelete, $foreignKey->onDelete());
-        }
+        $onDeleteAction = $foreignKey->getOnDeleteAction();
+        self::assertSame($onDelete, $onDeleteAction === ReferentialAction::NO_ACTION ? null : $onDeleteAction->value);
     }
 
     /** @return list<int|null> */
@@ -1117,11 +1064,7 @@ class SchemaToolTest extends OrmTestCase
     /** @return string[] */
     private static function getIndexedColumns(DbalIndex $index): array
     {
-        if (method_exists(DbalIndex::class, 'getIndexedColumns')) {
-            return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
-        }
-
-        return $index->getColumns();
+        return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
     }
 
     private static function columnIsIndexed(DbalTable $table, string $column): bool
@@ -1152,38 +1095,22 @@ class SchemaToolTest extends OrmTestCase
 
     private static function indexIsUnique(DbalIndex $index): bool
     {
-        if (enum_exists(IndexType::class)) {
-            return $index->getType() === IndexType::UNIQUE;
-        }
-
-        return $index->isUnique();
+        return $index->getType() === IndexType::UNIQUE;
     }
 
     private static function indexIsFulltext(DbalIndex $index): bool
     {
-        if (enum_exists(IndexType::class)) {
-            return $index->getType() === IndexType::FULLTEXT;
-        }
-
-        return in_array('fulltext', $index->getFlags(), true);
+        return $index->getType() === IndexType::FULLTEXT;
     }
 
     private static function indexIsSpatial(DbalIndex $index): bool
     {
-        if (enum_exists(IndexType::class)) {
-            return $index->getType() === IndexType::SPATIAL;
-        }
-
-        return in_array('spatial', $index->getFlags(), true);
+        return $index->getType() === IndexType::SPATIAL;
     }
 
     private static function indexIsClustered(DbalIndex $index): bool
     {
-        if (method_exists(DbalIndex::class, 'isClustered')) {
-            return $index->isClustered();
-        }
-
-        return in_array('clustered', $index->getFlags(), true);
+        return $index->isClustered();
     }
 
     private static function findUniqueNonPrimaryIndex(DbalTable $table): DbalIndex|null
@@ -1203,11 +1130,7 @@ class SchemaToolTest extends OrmTestCase
 
     private static function getIndexPredicate(DbalIndex $index): string|null
     {
-        if (method_exists($index, 'getPredicate')) {
-            return $index->getPredicate();
-        }
-
-        return $index->hasOption('where') ? $index->getOption('where') : null;
+        return $index->getPredicate();
     }
 }
 

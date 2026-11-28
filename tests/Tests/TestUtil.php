@@ -14,7 +14,6 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use UnexpectedValueException;
 
 use function assert;
-use function class_exists;
 use function explode;
 use function fwrite;
 use function get_debug_type;
@@ -62,7 +61,7 @@ class TestUtil
 
         $connectionParameters = self::getTestConnectionParameters();
 
-        if (in_array($connectionParameters['driver'], ['pdo_sqlite', 'sqlite3'], true) && class_exists(EnableForeignKeys::class)) {
+        if (in_array($connectionParameters['driver'], ['pdo_sqlite', 'sqlite3'], true)) {
             if ($config === null) {
                 $config = new DbalConfiguration();
             }

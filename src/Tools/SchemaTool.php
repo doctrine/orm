@@ -43,15 +43,12 @@ use function array_filter;
 use function array_flip;
 use function array_intersect_key;
 use function array_map;
-use function array_values;
 use function assert;
-use function class_exists;
 use function count;
 use function current;
 use function implode;
 use function in_array;
 use function is_numeric;
-use function method_exists;
 use function preg_match;
 use function sprintf;
 use function strtolower;
@@ -86,8 +83,7 @@ class SchemaTool
             ? new ExperimentalSchemaTool($em)
             : null;
 
-        /** @phpstan-ignore function.alreadyNarrowedType (This API is not always available) */
-        if (! $useSchemaEditorApi && method_exists(Schema::class, 'edit')) {
+        if (! $useSchemaEditorApi) {
             Deprecation::trigger(
                 'doctrine/orm',
                 'https://github.com/doctrine/orm/pull/12780',
@@ -1105,21 +1101,13 @@ class SchemaTool
             }
 
             foreach ($schema->getTables() as $table) {
-                if (method_exists($table, 'getPrimaryKeyConstraint')) {
-                    $primaryKey = $table->getPrimaryKeyConstraint();
-                } else {
-                    $primaryKey = $table->getPrimaryKey();
-                }
+                $primaryKey = $table->getPrimaryKeyConstraint();
 
                 if ($primaryKey === null) {
                     continue;
                 }
 
-                if ($primaryKey instanceof PrimaryKeyConstraint) {
-                    $columns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $primaryKey->getColumnNames());
-                } else {
-                    $columns = self::getIndexedColumns($primaryKey);
-                }
+                $columns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $primaryKey->getColumnNames());
 
                 if (count($columns) === 1) {
                     $checkSequence = $table->getObjectName()->toString() . '_' . $columns[0] . '_seq';
@@ -1166,12 +1154,7 @@ class SchemaTool
         $toSchema   = $this->getSchemaFromMetadata($classes);
         $fromSchema = $this->createSchemaForComparison($toSchema);
 
-        if (class_exists(ComparatorConfig::class)) {
-            $comparator = $this->schemaManager->createComparator((new ComparatorConfig())->withReportModifiedIndexes(false));
-        } else {
-            $comparator = $this->schemaManager->createComparator();
-        }
-
+        $comparator = $this->schemaManager->createComparator((new ComparatorConfig())->withReportModifiedIndexes(false));
         $schemaDiff = $comparator->compareSchemas($fromSchema, $toSchema);
 
         return $this->platform->getAlterSchemaSQL($schemaDiff);
@@ -1206,12 +1189,6 @@ class SchemaTool
     /** @param non-empty-array<non-empty-string> $primaryKeyColumns */
     private function addPrimaryKeyConstraint(Table $table, array $primaryKeyColumns): void
     {
-        if (! class_exists(PrimaryKeyConstraint::class)) {
-            $table->setPrimaryKey(array_values($primaryKeyColumns));
-
-            return;
-        }
-
         $primaryKeyColumnNames = [];
 
         foreach ($primaryKeyColumns as $primaryKeyColumn) {
@@ -1229,11 +1206,7 @@ class SchemaTool
     /** @return string[] */
     private static function getIndexedColumns(Index $index): array
     {
-        if (method_exists(Index::class, 'getIndexedColumns')) {
-            return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
-        }
-
-        return $index->getColumns();
+        return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
     }
 
     /**

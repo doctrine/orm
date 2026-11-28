@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Internal\Name;
 
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\Internal\Name\NameParser;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 
-#[RequiresMethod(Schema::class, 'edit')]
 class NameParserTest extends TestCase
 {
     public function testUnqualified(): void

@@ -23,7 +23,6 @@ use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 
 use function array_slice;
-use function enum_exists;
 
 class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
 {
@@ -57,7 +56,7 @@ class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
             ->willReturn($this->createStub(Driver\Connection::class));
 
         $platform = $this->getMockBuilder(AbstractPlatform::class)
-            ->setConstructorArgs(enum_exists(UnquotedIdentifierFolding::class) ? [UnquotedIdentifierFolding::UPPER] : [])
+            ->setConstructorArgs([UnquotedIdentifierFolding::UPPER])
             ->getMock();
         $platform->method('supportsIdentityColumns')
             ->willReturn(true);
