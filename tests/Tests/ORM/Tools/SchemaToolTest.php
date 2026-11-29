@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Tools;
 
 use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\EventManager;
+use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
 use Doctrine\DBAL\Schema\Index as DbalIndex;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
@@ -16,6 +20,8 @@ use Doctrine\DBAL\Schema\Name\Identifier;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Name\UnquotedIdentifierFolding;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\SchemaConfig;
+use Doctrine\DBAL\Schema\Sequence;
 use Doctrine\DBAL\Schema\Table as DbalTable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
@@ -25,6 +31,7 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\DiscriminatorColumn;
 use Doctrine\ORM\Mapping\DiscriminatorMap;
 use Doctrine\ORM\Mapping\Entity;
+use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\InheritanceType;
@@ -33,11 +40,13 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\OneToOne;
+use Doctrine\ORM\Mapping\SequenceGenerator;
 use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UnderscoreNamingStrategy;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Doctrine\ORM\Tools\Event\GenerateSchemaTableEventArgs;
+use Doctrine\ORM\Tools\SchemaOperation;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\ORM\Tools\ToolEvents;
 use Doctrine\Persistence\Mapping\Driver\StaticPHPDriver;
@@ -64,15 +73,191 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use RuntimeException;
 
 use function array_map;
 use function count;
 use function current;
+use function method_exists;
 use function strtolower;
 
 class SchemaToolTest extends OrmTestCase
 {
     use VerifyDeprecations;
+
+    #[DataProvider('provideSchemaOperations')]
+    public function testListenersReceiveTheSchemaOperation(string $method, SchemaOperation|null $operation): void
+    {
+        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $listener = new class {
+            public array $operations = [];
+
+            public function postGenerateSchema(GenerateSchemaEventArgs $event): void
+            {
+                $this->operations[] = $event->getOperation();
+            }
+        };
+        $em->getEventManager()->addEventListener([ToolEvents::postGenerateSchema], $listener);
+        $tool = new class ($em) extends SchemaTool {
+            public bool $overriddenMethodCalled = false;
+
+            public function getSchemaFromMetadata(array $classes): Schema
+            {
+                $this->overriddenMethodCalled = true;
+
+                parent::getSchemaFromMetadata($classes);
+
+                return parent::getSchemaFromMetadata($classes);
+            }
+        };
+
+        $tool->$method([]);
+
+        self::assertTrue($tool->overriddenMethodCalled);
+        self::assertSame([$operation, $operation], $listener->operations);
+    }
+
+    public static function provideSchemaOperations(): iterable
+    {
+        yield ['getSchemaFromMetadata', null];
+        yield ['getCreateSchemaSql', SchemaOperation::Create];
+        yield ['getDropSchemaSQL', SchemaOperation::Drop];
+        yield ['getUpdateSchemaSql', SchemaOperation::Update];
+    }
+
+    public function testNestedSchemaGenerationDoesNotReuseTheOuterOperation(): void
+    {
+        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $tool     = new SchemaTool($em);
+        $listener = new class ($tool) {
+            public array $operations = [];
+            private bool $nested     = false;
+
+            public function __construct(private readonly SchemaTool $tool)
+            {
+            }
+
+            public function postGenerateSchema(GenerateSchemaEventArgs $event): void
+            {
+                $this->operations[] = $event->getOperation();
+                if (! $this->nested) {
+                    $this->nested = true;
+                    $this->tool->getCreateSchemaSql([]);
+                    $this->tool->getSchemaFromMetadata([]);
+                }
+            }
+        };
+        $em->getEventManager()->addEventListener([ToolEvents::postGenerateSchema], $listener);
+
+        $tool->getDropSchemaSQL([]);
+
+        self::assertSame([SchemaOperation::Drop, SchemaOperation::Create, null], $listener->operations);
+    }
+
+    public function testFailedSchemaGenerationDoesNotKeepTheOperation(): void
+    {
+        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $listener = new class {
+            public array $operations = [];
+
+            public function postGenerateSchema(GenerateSchemaEventArgs $event): void
+            {
+                $this->operations[] = $event->getOperation();
+            }
+        };
+        $em->getEventManager()->addEventListener([ToolEvents::postGenerateSchema], $listener);
+        $tool = new class ($em) extends SchemaTool {
+            public bool $fail = true;
+
+            public function getSchemaFromMetadata(array $classes): Schema
+            {
+                if ($this->fail) {
+                    throw new RuntimeException('Schema generation failed.');
+                }
+
+                return parent::getSchemaFromMetadata($classes);
+            }
+        };
+
+        try {
+            $tool->getCreateSchemaSql([]);
+            self::fail('Schema generation should fail.');
+        } catch (RuntimeException $e) {
+            self::assertSame('Schema generation failed.', $e->getMessage());
+        }
+
+        $tool->fail = false;
+        $tool->getSchemaFromMetadata([]);
+
+        self::assertSame([null], $listener->operations);
+        self::assertNull((new GenerateSchemaEventArgs($em, new Schema()))->getOperation());
+    }
+
+    public function testRetryingSchemaGenerationKeepsTheOperation(): void
+    {
+        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $listener = new class {
+            public array $operations = [];
+            private bool $fail       = true;
+
+            public function postGenerateSchema(GenerateSchemaEventArgs $event): void
+            {
+                $this->operations[] = $event->getOperation();
+                if ($this->fail) {
+                    $this->fail = false;
+
+                    throw new RuntimeException('Schema generation failed.');
+                }
+            }
+        };
+        $em->getEventManager()->addEventListener([ToolEvents::postGenerateSchema], $listener);
+        $tool = new class ($em) extends SchemaTool {
+            public function getSchemaFromMetadata(array $classes): Schema
+            {
+                try {
+                    return parent::getSchemaFromMetadata($classes);
+                } catch (RuntimeException) {
+                    return parent::getSchemaFromMetadata($classes);
+                }
+            }
+        };
+
+        $tool->getCreateSchemaSql([]);
+        $tool->getSchemaFromMetadata([]);
+
+        self::assertSame([SchemaOperation::Create, SchemaOperation::Create, null], $listener->operations);
+    }
+
+    public function testNestedOperationBeforeTheParentSchemaGenerationRestoresTheOuterOperation(): void
+    {
+        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $listener = new class {
+            public array $operations = [];
+
+            public function postGenerateSchema(GenerateSchemaEventArgs $event): void
+            {
+                $this->operations[] = $event->getOperation();
+            }
+        };
+        $em->getEventManager()->addEventListener([ToolEvents::postGenerateSchema], $listener);
+        $tool = new class ($em) extends SchemaTool {
+            private bool $nested = false;
+
+            public function getSchemaFromMetadata(array $classes): Schema
+            {
+                if (! $this->nested) {
+                    $this->nested = true;
+                    $this->getCreateSchemaSql([]);
+                }
+
+                return parent::getSchemaFromMetadata($classes);
+            }
+        };
+
+        $tool->getDropSchemaSQL([]);
+
+        self::assertSame([SchemaOperation::Create, SchemaOperation::Drop], $listener->operations);
+    }
 
     public function testAddUniqueIndexForUniqueFieldAttribute(): void
     {
@@ -1015,6 +1200,52 @@ class SchemaToolTest extends OrmTestCase
         new SchemaTool($em);
     }
 
+    /** @return iterable<string, array{bool}> */
+    public static function provideSchemaEditorApiUsage(): iterable
+    {
+        yield 'schema editor' => [true];
+        yield 'legacy schema API' => [false];
+    }
+
+    #[IgnoreDeprecations]
+    #[DataProvider('provideSchemaEditorApiUsage')]
+    public function testGetDropSchemaSql(bool $useSchemaEditorApi): void
+    {
+        if ($useSchemaEditorApi && ! method_exists(Schema::class, 'edit')) {
+            self::markTestSkipped('Requires the schema editor API.');
+        }
+
+        $platform       = new PostgreSQLPlatform();
+        $deployedSchema = new Schema(
+            [new DbalTable('DropSchemaWithoutSequence')],
+            [new Sequence('DropSchemaWithoutSequence_id_seq')],
+        );
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn(new SchemaConfig());
+        $schemaManager->method('introspectSchema')->willReturn($deployedSchema);
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        if (method_exists($connection, 'getEventManager')) {
+            $connection->method('getEventManager')->willReturn(new EventManager());
+        }
+
+        $em = $this->createTestEntityManagerWithConnection($connection);
+        $em->getConfiguration()->setUseSchemaEditorApi($useSchemaEditorApi);
+
+        $sql = (new SchemaTool($em))->getDropSchemaSQL([
+            $em->getClassMetadata(DropSchemaWithSequence::class),
+            $em->getClassMetadata(DropSchemaWithoutSequence::class),
+        ]);
+
+        self::assertSame([
+            $platform->getDropSequenceSQL('DropSchemaWithoutSequence_id_seq'),
+            $platform->getDropTableSQL('DropSchemaWithoutSequence'),
+        ], $sql);
+    }
+
     private function getSchemaTableForEntity(string $className): DbalTable
     {
         $em         = $this->getTestEntityManager();
@@ -1756,4 +1987,22 @@ class GH12807IndexLengths
 
     #[Column(length: 255)]
     public string $second = '';
+}
+
+#[Entity]
+class DropSchemaWithSequence
+{
+    #[Id]
+    #[GeneratedValue(strategy: 'SEQUENCE')]
+    #[SequenceGenerator(sequenceName: 'drop_schema_with_sequence_id_seq', allocationSize: 1, initialValue: 1)]
+    #[Column(type: 'integer')]
+    public int $id = 0;
+}
+
+#[Entity]
+class DropSchemaWithoutSequence
+{
+    #[Id]
+    #[Column(type: 'integer')]
+    public int $id = 0;
 }
