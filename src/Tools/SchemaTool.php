@@ -67,6 +67,7 @@ class SchemaTool
     private readonly QuoteStrategy $quoteStrategy;
     private readonly AbstractSchemaManager $schemaManager;
     private readonly ExperimentalSchemaTool|null $experimentalSchemaTool;
+    private SchemaOperation|null $pendingSchemaOperation = null;
 
     /**
      * Initializes a new SchemaTool instance that uses the connection of the
@@ -123,7 +124,7 @@ class SchemaTool
      */
     public function getCreateSchemaSql(array $classes): array
     {
-        $schema = $this->getSchemaFromMetadata($classes);
+        $schema = $this->getSchemaForOperation($classes, SchemaOperation::Create);
 
         return $schema->toSql($this->platform);
     }
@@ -198,8 +199,21 @@ class SchemaTool
      */
     public function getSchemaFromMetadata(array $classes): Schema
     {
+        $operation                    = $this->pendingSchemaOperation;
+        $this->pendingSchemaOperation = null;
+
+        try {
+            return $this->generateSchemaFromMetadata($classes, $operation);
+        } finally {
+            $this->pendingSchemaOperation = $operation;
+        }
+    }
+
+    /** @param list<ClassMetadata<object>> $classes */
+    private function generateSchemaFromMetadata(array $classes, SchemaOperation|null $operation): Schema
+    {
         if ($this->experimentalSchemaTool !== null) {
-            return $this->experimentalSchemaTool->getSchemaFromMetadata($classes);
+            return $this->experimentalSchemaTool->getSchemaFromMetadata($classes, $operation);
         }
 
         Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7373');
@@ -505,7 +519,7 @@ class SchemaTool
             );
         }
 
-        $schemaEventArgs = new GenerateSchemaEventArgs($this->em, $schema);
+        $schemaEventArgs = new GenerateSchemaEventArgs($this->em, $schema, $operation);
         $eventManager->dispatchEvent(
             ToolEvents::postGenerateSchema,
             $schemaEventArgs,
@@ -1081,7 +1095,11 @@ class SchemaTool
      */
     public function getDropSchemaSQL(array $classes): array
     {
-        $schema = $this->getSchemaFromMetadata($classes);
+        $schema = $this->getSchemaForOperation($classes, SchemaOperation::Drop);
+
+        if ($this->experimentalSchemaTool !== null) {
+            return $this->experimentalSchemaTool->getDropSchemaSQL($schema);
+        }
 
         $deployedSchema = $this->schemaManager->introspectSchema();
 
@@ -1151,7 +1169,7 @@ class SchemaTool
         Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7143');
         Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7125');
 
-        $toSchema   = $this->getSchemaFromMetadata($classes);
+        $toSchema   = $this->getSchemaForOperation($classes, SchemaOperation::Update);
         $fromSchema = $this->createSchemaForComparison($toSchema);
 
         $comparator = $this->schemaManager->createComparator((new ComparatorConfig())->withReportModifiedIndexes(false));
@@ -1235,5 +1253,18 @@ class SchemaTool
     private static function getIndexTypeName(mixed $type): string
     {
         return $type instanceof UnitEnum ? $type->name : '';
+    }
+
+    /** @param list<ClassMetadata<object>> $classes */
+    private function getSchemaForOperation(array $classes, SchemaOperation $operation): Schema
+    {
+        $previousOperation            = $this->pendingSchemaOperation;
+        $this->pendingSchemaOperation = $operation;
+
+        try {
+            return $this->getSchemaFromMetadata($classes);
+        } finally {
+            $this->pendingSchemaOperation = $previousOperation;
+        }
     }
 }
