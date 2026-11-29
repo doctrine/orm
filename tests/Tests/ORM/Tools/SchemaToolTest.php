@@ -718,6 +718,24 @@ class SchemaToolTest extends OrmTestCase
         self::assertSame(['field', 'anotherField'], self::getIndexedColumns($tableIndex));
     }
 
+    #[RequiresMethod(Schema::class, 'edit')]
+    public function testJoinedInheritanceWithQuotedId(): void
+    {
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(QuotedJoinedRoot::class),
+            $em->getClassMetadata(QuotedJoinedChild::class),
+        ]);
+
+        $table  = $schema->getTable('quoted_joined_child');
+        $column = $table->getColumn('id');
+
+        self::assertTrue($column->getObjectName()->getIdentifier()->isQuoted());
+        self::assertFalse($column->getAutoincrement());
+    }
+
     #[DataProvider('platformsProvider')]
     public function testQuotedIdentifiersOnPlatform(AbstractPlatform $platform): void
     {
@@ -1805,6 +1823,24 @@ class QuotedEntity
 
     #[Column(name: '`quoted-name`')]
     public string $name = '';
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_root')]
+#[InheritanceType('JOINED')]
+#[DiscriminatorColumn(name: 'dtype', type: 'string')]
+#[DiscriminatorMap(['child' => QuotedJoinedChild::class])]
+abstract class QuotedJoinedRoot
+{
+    #[Id]
+    #[Column(name: '`id`', type: 'integer')]
+    public int $id;
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_child')]
+class QuotedJoinedChild extends QuotedJoinedRoot
+{
 }
 
 #[Entity]
