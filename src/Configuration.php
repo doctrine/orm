@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Doctrine\ORM;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Doctrine\Deprecations\Deprecation;
 use Doctrine\ORM\Cache\CacheConfiguration;
 use Doctrine\ORM\Cache\SecondLevelCachePlugin;
 use Doctrine\ORM\Exception\InvalidEntityRepository;
@@ -59,20 +58,12 @@ class Configuration extends \Doctrine\DBAL\Configuration
 
     public function getUseSchemaEditorApi(): bool
     {
-        return $this->attributes['use_schema_editor_api'] ?? false;
+        return true;
     }
 
+    /** Kept for backwards compatibility; the schema editor API is always enabled. */
     public function setUseSchemaEditorApi(bool $useSchemaEditorApi): void
     {
-        if (! $useSchemaEditorApi) {
-            Deprecation::trigger(
-                'doctrine/orm',
-                'https://github.com/doctrine/orm/pull/12780',
-                'Disabling the schema editor API is deprecated and will be impossible in Doctrine ORM 4.0.',
-            );
-        }
-
-        $this->attributes['use_schema_editor_api'] = $useSchemaEditorApi;
     }
 
     /**
