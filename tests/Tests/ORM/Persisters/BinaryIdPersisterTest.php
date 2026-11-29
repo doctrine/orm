@@ -72,8 +72,6 @@ final class BinaryIdPersisterTest extends OrmTestCase
             isDevMode: true,
         );
 
-        $config->setUseSchemaEditorApi(true);
-
         if (method_exists($config, 'setTypeProvider')) {
             $config->setTypeProvider(self::getTypeRegistry());
         }

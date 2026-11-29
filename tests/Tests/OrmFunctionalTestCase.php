@@ -922,10 +922,6 @@ abstract class OrmFunctionalTestCase extends OrmTestCase
             $config->setClassMetadataFactoryName($metadataFactoryClassName);
         }
 
-        if ($this->getEnv('ENABLE_SCHEMA_EDITOR_API', true)) {
-            $config->setUseSchemaEditorApi(true);
-        }
-
         if ($this->resultCache !== null) {
             $config->setResultCache($this->resultCache);
         }

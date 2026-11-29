@@ -350,6 +350,42 @@ The properties `$indexes` and `$uniqueConstraints` have been removed since they 
 The preferred way of defining indices and unique constraints is by
 using the `\Doctrine\ORM\Mapping\UniqueConstraint` and `\Doctrine\ORM\Mapping\Index` attributes.
 
+## Schema generation always uses the schema editor API
+
+`Doctrine\ORM\Tools\SchemaTool` now always uses the schema editor API.
+`Configuration::getUseSchemaEditorApi()` always returns `true`, and
+`Configuration::setUseSchemaEditorApi()` is a no-op kept for backwards
+compatibility. Calls to either method can be removed.
+
+Doctrine does not generate names for foreign keys that are not named explicitly.
+The database assigns the name. On MySQL, it is derived from the table name. A
+table name that is valid on its own may thus lead to a generated foreign key
+name that exceeds the maximum identifier length, and schema creation then fails.
+
+Name the foreign keys of the affected tables explicitly. For a to-one
+association or a many-to-many association, respectively:
+
+```php
+#[ORM\ManyToOne(targetEntity: Holder::class)]
+#[ORM\JoinColumn(
+    name: 'holder_id',
+    referencedColumnName: 'id',
+    foreignKeyName: 'fk_holder_id', // short enough for MySQL
+)]
+private Holder $holder;
+
+#[ORM\ManyToMany(targetEntity: Phonenumber::class)]
+#[ORM\JoinTable(
+    name: 'users_phonenumbers',
+    foreignKeyName: 'fk_users_phonenumbers_user',
+    inverseForeignKeyName: 'fk_users_phonenumbers_phonenumber',
+)]
+private Collection $phonenumbers;
+```
+
+For a composite foreign key, only one of the `#[JoinColumn]` attributes may
+specify `foreignKeyName`.
+
 # Upgrade to 3.x General Notes
 
 We recommend you upgrade to DBAL 3 first before upgrading to ORM 3. See
