@@ -1124,6 +1124,10 @@ class SchemaTool
     {
         $schema = $this->getSchemaForOperation($classes, SchemaOperation::Drop);
 
+        if ($this->experimentalSchemaTool !== null) {
+            return $this->experimentalSchemaTool->getDropSchemaSQL($schema);
+        }
+
         $deployedSchema = $this->schemaManager->introspectSchema();
 
         foreach ($schema->getTables() as $table) {
