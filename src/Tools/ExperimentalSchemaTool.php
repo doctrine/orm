@@ -282,8 +282,8 @@ final class ExperimentalSchemaTool
                             // TODO: This seems rather hackish, can we optimize it?
                             // New API: modify column using table editor (creates new table object)
                             // This is safe because we'll add the table to schema later after all modifications
-                            $table->modifyColumnByUnquotedName(
-                                $columnName,
+                            $table->modifyColumn(
+                                NameParser::parseUnqualifiedName($columnName),
                                 static function (ColumnEditor $column): void {
                                     $column->setAutoincrement(false);
                                 },
