@@ -406,7 +406,7 @@ final class ExperimentalSchemaTool
             }
 
             if (isset($class->table['options'])) {
-                $table = $table->setOptions($class->table['options']);
+                $table = $table->setOptions($class->table['options'] + $metadataSchemaConfig->getDefaultTableOptions());
             }
 
             $table = $table->create();
