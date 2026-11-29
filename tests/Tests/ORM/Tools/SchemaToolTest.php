@@ -25,7 +25,6 @@ use Doctrine\DBAL\Schema\Sequence;
 use Doctrine\DBAL\Schema\Table as DbalTable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\DiscriminatorColumn;
@@ -280,13 +279,8 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue(self::columnIsIndexed($schema->getTable('cms_users'), 'username'), 'username column should be indexed.');
     }
 
-    /** Only the schema generation based on the schema editor API deprecates custom platform options. */
-    private function expectSchemaEditorApiDeprecation(EntityManagerInterface $em): void
+    private function expectCustomPlatformOptionsDeprecation(): void
     {
-        if (! $em->getConfiguration()->getUseSchemaEditorApi()) {
-            return;
-        }
-
         $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12733');
     }
 
@@ -294,7 +288,7 @@ class SchemaToolTest extends OrmTestCase
     public function testAttributeOptionsArgument(): void
     {
         $em = $this->getTestEntityManager();
-        $this->expectSchemaEditorApiDeprecation($em);
+        $this->expectCustomPlatformOptionsDeprecation();
         $schemaTool = new SchemaTool($em);
 
         $schema = $schemaTool->getSchemaFromMetadata(
@@ -337,7 +331,7 @@ class SchemaToolTest extends OrmTestCase
     public function testPassColumnOptionsToJoinColumn(): void
     {
         $em = $this->getTestEntityManager();
-        $this->expectSchemaEditorApiDeprecation($em);
+        $this->expectCustomPlatformOptionsDeprecation();
         $category = $em->getClassMetadata(GH6830Category::class);
         $board    = $em->getClassMetadata(GH6830Board::class);
 
@@ -871,10 +865,6 @@ class SchemaToolTest extends OrmTestCase
     {
         $em = $this->createTestEntityManagerWithPlatform($platform);
 
-        if (! $em->getConfiguration()->getUseSchemaEditorApi()) {
-            self::markTestSkipped('Requires the schema editor API.');
-        }
-
         $schemaTool = new SchemaTool($em);
 
         $schema = $schemaTool->getSchemaFromMetadata([$em->getClassMetadata(QuotedEntity::class)]);
@@ -1111,10 +1101,6 @@ class SchemaToolTest extends OrmTestCase
 
     public function testConflictingIndexTypeFlagsThrow(): void
     {
-        if (! $this->getTestEntityManager()->getConfiguration()->getUseSchemaEditorApi()) {
-            self::markTestSkipped('Requires the schema editor API.');
-        }
-
         $em         = $this->getTestEntityManager();
         $schemaTool = new SchemaTool($em);
 
@@ -1128,10 +1114,6 @@ class SchemaToolTest extends OrmTestCase
     public function testUniqueConstraintWithIncompatibleFlagThrows(string $flag): void
     {
         $em = $this->getTestEntityManager();
-
-        if (! $em->getConfiguration()->getUseSchemaEditorApi()) {
-            self::markTestSkipped('Requires the schema editor API.');
-        }
 
         $metadata = $em->getClassMetadata(FulltextSpatialFlagIndex::class);
 
@@ -1177,44 +1159,8 @@ class SchemaToolTest extends OrmTestCase
         );
     }
 
-    #[IgnoreDeprecations]
-    public function testNotUsingSchemaEditorApiIsDeprecated(): void
+    public function testGetDropSchemaSql(): void
     {
-        $em = $this->getTestEntityManager();
-        $em->getConfiguration()->setUseSchemaEditorApi(false);
-
-        // Take the expectation after disabling the API, so that this only verifies
-        // the deprecation triggered when the SchemaTool is instantiated.
-        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12780');
-
-        new SchemaTool($em);
-    }
-
-    public function testUsingSchemaEditorApiIsNotDeprecated(): void
-    {
-        $em = $this->getTestEntityManager();
-        $em->getConfiguration()->setUseSchemaEditorApi(true);
-
-        $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12780');
-
-        new SchemaTool($em);
-    }
-
-    /** @return iterable<string, array{bool}> */
-    public static function provideSchemaEditorApiUsage(): iterable
-    {
-        yield 'schema editor' => [true];
-        yield 'legacy schema API' => [false];
-    }
-
-    #[IgnoreDeprecations]
-    #[DataProvider('provideSchemaEditorApiUsage')]
-    public function testGetDropSchemaSql(bool $useSchemaEditorApi): void
-    {
-        if ($useSchemaEditorApi && ! method_exists(Schema::class, 'edit')) {
-            self::markTestSkipped('Requires the schema editor API.');
-        }
-
         $platform       = new PostgreSQLPlatform();
         $deployedSchema = new Schema(
             [new DbalTable('DropSchemaWithoutSequence')],
@@ -1233,7 +1179,6 @@ class SchemaToolTest extends OrmTestCase
         }
 
         $em = $this->createTestEntityManagerWithConnection($connection);
-        $em->getConfiguration()->setUseSchemaEditorApi($useSchemaEditorApi);
 
         $sql = (new SchemaTool($em))->getDropSchemaSQL([
             $em->getClassMetadata(DropSchemaWithSequence::class),

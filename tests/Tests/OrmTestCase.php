@@ -113,10 +113,6 @@ abstract class OrmTestCase extends TestCase
 
         $config = new Configuration();
 
-        if ($this->getEnv('ENABLE_SCHEMA_EDITOR_API', true)) {
-            $config->setUseSchemaEditorApi(true);
-        }
-
         $config->setMetadataCache($metadataCache);
         $config->setQueryCache(self::getSharedQueryCache());
         $config->setMetadataDriverImpl(AttributeDriverFactory::createAttributeDriver([__DIR__ . '/Models/Cache']));
