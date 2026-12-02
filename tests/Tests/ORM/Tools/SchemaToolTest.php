@@ -6,12 +6,13 @@ namespace Doctrine\Tests\ORM\Tools;
 
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\EventManager;
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\Comparator;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
 use Doctrine\DBAL\Schema\ForeignKeyConstraintEditor;
 use Doctrine\DBAL\Schema\Index as DbalIndex;
@@ -97,7 +98,7 @@ class SchemaToolTest extends OrmTestCase
     #[DataProvider('provideSchemaOperations')]
     public function testListenersReceiveTheSchemaOperation(string $method, SchemaOperation|null $operation): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -136,7 +137,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testNestedSchemaGenerationDoesNotReuseTheOuterOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $tool     = new SchemaTool($em);
         $listener = new class ($tool) {
             public array $operations = [];
@@ -165,7 +166,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testFailedSchemaGenerationDoesNotKeepTheOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -204,7 +205,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testRetryingSchemaGenerationKeepsTheOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
             private bool $fail       = true;
@@ -239,7 +240,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testNestedOperationBeforeTheParentSchemaGenerationRestoresTheOuterOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -1303,6 +1304,25 @@ class SchemaToolTest extends OrmTestCase
             $platform->getDropSequenceSQL('DropSchemaWithoutSequence_id_seq'),
             $platform->getDropTableSQL('DropSchemaWithoutSequence'),
         ], $sql);
+    }
+
+    private function createTestEntityManagerWithStubbedSchemaManager(): EntityManagerInterface
+    {
+        $platform = new SQLitePlatform();
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn(new SchemaConfig());
+        $schemaManager->method('introspectSchema')->willReturn(new Schema());
+        $schemaManager->method('createComparator')->willReturn(new Comparator($platform));
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        if (method_exists($connection, 'getEventManager')) {
+            $connection->method('getEventManager')->willReturn(new EventManager());
+        }
+
+        return $this->createTestEntityManagerWithConnection($connection);
     }
 
     private function getSchemaTableForEntity(string $className): DbalTable
