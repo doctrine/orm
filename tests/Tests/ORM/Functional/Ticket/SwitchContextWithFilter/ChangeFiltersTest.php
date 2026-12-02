@@ -89,6 +89,36 @@ final class ChangeFiltersTest extends AbstractTest
         self::assertEquals($companyB['userId'], $order2->user->id, $this->generateMessage('Order2->User2 != User2'));
     }
 
+    public function testChangeFilterParametersBetweenLimitedAndUnlimitedQueries(): void
+    {
+        $this->_em->getConfiguration()->addFilter(CompanySQLFilter::class, CompanySQLFilter::class);
+        $filter = $this->_em->getFilters()->enable(CompanySQLFilter::class);
+
+        ['companyA' => $companyA, 'companyB' => $companyB] = $this->prepareData();
+
+        $filter->setParameter('company', self::COMPANY_A);
+
+        $order1 = $this->_em->find(Order::class, $companyA['orderId']);
+
+        self::assertNotNull($order1->user, $this->generateMessage('Order1->User1 not found'));
+        self::assertEquals($companyA['userId'], $order1->user->id, $this->generateMessage('Order1->User1 != User1'));
+
+        $filter->setParameter('company', self::COMPANY_B);
+
+        $orders = $this->_em->getRepository(Order::class)->findBy(['id' => $companyB['orderId']], null, 1);
+
+        self::assertCount(1, $orders, $this->generateMessage('Order2 not found with limit'));
+        self::assertEquals($companyB['orderId'], $orders[0]->id, $this->generateMessage('Order2 != limited result'));
+
+        $this->_em->clear();
+
+        $order2 = $this->_em->find(Order::class, $companyB['orderId']);
+
+        self::assertNotNull($order2, $this->generateMessage('Order2 not found'));
+        self::assertNotNull($order2->user, $this->generateMessage('Order2->User2 not found'));
+        self::assertEquals($companyB['userId'], $order2->user->id, $this->generateMessage('Order2->User2 != User2'));
+    }
+
     public function testUseQueryBuilder(): void
     {
         $this->_em->getConfiguration()->addFilter(CompanySQLFilter::class, CompanySQLFilter::class);

@@ -49,6 +49,13 @@ class CachedPersisterContext
     public $selectJoinSql;
 
     /**
+     * The hash of the SQL filters that were enabled when the SELECT SQL fragments of this context were generated.
+     *
+     * @var string|null
+     */
+    public $filterHash;
+
+    /**
      * Counter for creating unique SQL table and column aliases.
      *
      * @var int
