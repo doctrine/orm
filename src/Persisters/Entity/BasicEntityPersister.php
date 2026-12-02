@@ -189,9 +189,6 @@ class BasicEntityPersister implements EntityPersister
     /** @var CachedPersisterContext */
     private $noLimitsContext;
 
-    /** @var ?string */
-    private $filterHash = null;
-
     /**
      * Initializes a new <tt>BasicEntityPersister</tt> that uses the given EntityManager
      * and persists instances of the class described by the given ClassMetadata descriptor.
@@ -218,12 +215,12 @@ class BasicEntityPersister implements EntityPersister
 
     final protected function isFilterHashUpToDate(): bool
     {
-        return $this->filterHash === $this->em->getFilters()->getHash();
+        return $this->currentPersisterContext->filterHash === $this->em->getFilters()->getHash();
     }
 
     final protected function updateFilterHash(): void
     {
-        $this->filterHash = $this->em->getFilters()->getHash();
+        $this->currentPersisterContext->filterHash = $this->em->getFilters()->getHash();
     }
 
     /**
