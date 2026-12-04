@@ -10,7 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Tests\DbalTypes\CustomIdObject;
 use Doctrine\Tests\DbalTypes\CustomIdObjectType;
 use Doctrine\Tests\OrmFunctionalTestCase;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
+// The mutable datetime type is deprecated by DBAL, but the ORM still supports
+// it. This test needs a mutable date to check that mutable objects are compared
+// by identity.
+#[IgnoreDeprecations]
 class DatabaseValueComparisonTest extends OrmFunctionalTestCase
 {
     protected function setUp(): void
