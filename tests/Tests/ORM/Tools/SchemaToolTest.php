@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
 use Doctrine\DBAL\Schema\ForeignKeyConstraintEditor;
 use Doctrine\DBAL\Schema\Index as DbalIndex;
@@ -19,6 +20,7 @@ use Doctrine\DBAL\Schema\Name\UnquotedIdentifierFolding;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraintEditor;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\SchemaConfig;
 use Doctrine\DBAL\Schema\Table as DbalTable;
 use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\EnumType;
@@ -716,6 +718,44 @@ class SchemaToolTest extends OrmTestCase
         }
 
         self::assertSame(['field', 'anotherField'], self::getIndexedColumns($tableIndex));
+    }
+
+    #[RequiresMethod(Schema::class, 'edit')]
+    #[IgnoreDeprecations]
+    public function testMappedTableOptionsDoNotDiscardConnectionDefaults(): void
+    {
+        $platform     = new MySQLPlatform();
+        $schemaConfig = new SchemaConfig();
+        $schemaConfig->setDefaultTableOptions([
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'engine'    => 'InnoDB',
+        ]);
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn($schemaConfig);
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        $em = $this->createTestEntityManagerWithConnection($connection);
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(SchemaToolTableOptionsEntity::class),
+        ]);
+        $table  = $schema->getTable('schema_tool_table_options');
+
+        self::assertSame('utf8mb4', $table->getOption('charset'));
+        self::assertSame('utf8mb4_unicode_ci', $table->getOption('collation'));
+        self::assertSame('InnoDB', $table->getOption('engine'));
+        self::assertSame('mapped comment', $table->getOption('comment'));
+
+        $sql = $platform->getCreateTableSQL($table);
+        self::assertStringContainsString('DEFAULT CHARACTER SET utf8mb4', $sql[0]);
+        self::assertStringContainsString('COLLATE `utf8mb4_unicode_ci`', $sql[0]);
+        self::assertStringContainsString('ENGINE = InnoDB', $sql[0]);
+        self::assertStringContainsString("COMMENT = 'mapped comment'", $sql[0]);
     }
 
     #[DataProvider('platformsProvider')]
@@ -1805,6 +1845,15 @@ class QuotedEntity
 
     #[Column(name: '`quoted-name`')]
     public string $name = '';
+}
+
+#[Entity]
+#[Table(name: 'schema_tool_table_options', options: ['comment' => 'mapped comment'])]
+class SchemaToolTableOptionsEntity
+{
+    #[Id]
+    #[Column(type: 'integer')]
+    public int $id;
 }
 
 #[Entity]
