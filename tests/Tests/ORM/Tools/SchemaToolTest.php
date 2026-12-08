@@ -6,12 +6,13 @@ namespace Doctrine\Tests\ORM\Tools;
 
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\EventManager;
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\Comparator;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
 use Doctrine\DBAL\Schema\Index as DbalIndex;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
@@ -73,6 +74,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use RuntimeException;
 
 use function array_map;
@@ -88,7 +90,7 @@ class SchemaToolTest extends OrmTestCase
     #[DataProvider('provideSchemaOperations')]
     public function testListenersReceiveTheSchemaOperation(string $method, SchemaOperation|null $operation): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -127,7 +129,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testNestedSchemaGenerationDoesNotReuseTheOuterOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $tool     = new SchemaTool($em);
         $listener = new class ($tool) {
             public array $operations = [];
@@ -156,7 +158,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testFailedSchemaGenerationDoesNotKeepTheOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -195,7 +197,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testRetryingSchemaGenerationKeepsTheOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
             private bool $fail       = true;
@@ -230,7 +232,7 @@ class SchemaToolTest extends OrmTestCase
 
     public function testNestedOperationBeforeTheParentSchemaGenerationRestoresTheOuterOperation(): void
     {
-        $em       = $this->createTestEntityManagerWithConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        $em       = $this->createTestEntityManagerWithStubbedSchemaManager();
         $listener = new class {
             public array $operations = [];
 
@@ -866,6 +868,62 @@ class SchemaToolTest extends OrmTestCase
         self::assertSame(['field', 'anotherField'], self::getIndexedColumns($tableIndex));
     }
 
+    #[RequiresMethod(Schema::class, 'edit')]
+    #[IgnoreDeprecations]
+    public function testMappedTableOptionsDoNotDiscardConnectionDefaults(): void
+    {
+        $platform     = new MySQLPlatform();
+        $schemaConfig = new SchemaConfig();
+        $schemaConfig->setDefaultTableOptions([
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'engine'    => 'InnoDB',
+        ]);
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn($schemaConfig);
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        $em = $this->createTestEntityManagerWithConnection($connection);
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(SchemaToolTableOptionsEntity::class),
+        ]);
+        $table  = $schema->getTable('schema_tool_table_options');
+
+        self::assertSame('utf8mb4', $table->getOption('charset'));
+        self::assertSame('utf8mb4_unicode_ci', $table->getOption('collation'));
+        self::assertSame('InnoDB', $table->getOption('engine'));
+        self::assertSame('mapped comment', $table->getOption('comment'));
+
+        $sql = $platform->getCreateTableSQL($table);
+        self::assertStringContainsString('DEFAULT CHARACTER SET utf8mb4', $sql[0]);
+        self::assertStringContainsString('COLLATE `utf8mb4_unicode_ci`', $sql[0]);
+        self::assertStringContainsString('ENGINE = InnoDB', $sql[0]);
+        self::assertStringContainsString("COMMENT = 'mapped comment'", $sql[0]);
+    }
+
+    #[RequiresMethod(Schema::class, 'edit')]
+    public function testJoinedInheritanceWithQuotedId(): void
+    {
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(QuotedJoinedRoot::class),
+            $em->getClassMetadata(QuotedJoinedChild::class),
+        ]);
+
+        $table  = $schema->getTable('quoted_joined_child');
+        $column = $table->getColumn('id');
+
+        self::assertTrue($column->getObjectName()->getIdentifier()->isQuoted());
+        self::assertFalse($column->getAutoincrement());
+    }
+
     #[DataProvider('platformsProvider')]
     public function testQuotedIdentifiersOnPlatform(AbstractPlatform $platform): void
     {
@@ -1244,6 +1302,25 @@ class SchemaToolTest extends OrmTestCase
             $platform->getDropSequenceSQL('DropSchemaWithoutSequence_id_seq'),
             $platform->getDropTableSQL('DropSchemaWithoutSequence'),
         ], $sql);
+    }
+
+    private function createTestEntityManagerWithStubbedSchemaManager(): EntityManagerInterface
+    {
+        $platform = new SQLitePlatform();
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn(new SchemaConfig());
+        $schemaManager->method('introspectSchema')->willReturn(new Schema());
+        $schemaManager->method('createComparator')->willReturn(new Comparator($platform));
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        if (method_exists($connection, 'getEventManager')) {
+            $connection->method('getEventManager')->willReturn(new EventManager());
+        }
+
+        return $this->createTestEntityManagerWithConnection($connection);
     }
 
     private function getSchemaTableForEntity(string $className): DbalTable
@@ -1945,6 +2022,33 @@ class QuotedEntity
 
     #[Column(name: '`quoted-name`')]
     public string $name = '';
+}
+
+#[Entity]
+#[Table(name: 'schema_tool_table_options', options: ['comment' => 'mapped comment'])]
+class SchemaToolTableOptionsEntity
+{
+    #[Id]
+    #[Column(type: 'integer')]
+    public int $id;
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_root')]
+#[InheritanceType('JOINED')]
+#[DiscriminatorColumn(name: 'dtype', type: 'string')]
+#[DiscriminatorMap(['child' => QuotedJoinedChild::class])]
+abstract class QuotedJoinedRoot
+{
+    #[Id]
+    #[Column(name: '`id`', type: 'integer')]
+    public int $id;
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_child')]
+class QuotedJoinedChild extends QuotedJoinedRoot
+{
 }
 
 #[Entity]
