@@ -903,6 +903,62 @@ class SchemaToolTest extends OrmTestCase
         self::assertSame(['field', 'anotherField'], self::getIndexedColumns($tableIndex));
     }
 
+    #[RequiresMethod(Schema::class, 'edit')]
+    #[IgnoreDeprecations]
+    public function testMappedTableOptionsDoNotDiscardConnectionDefaults(): void
+    {
+        $platform     = new MySQLPlatform();
+        $schemaConfig = new SchemaConfig();
+        $schemaConfig->setDefaultTableOptions([
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'engine'    => 'InnoDB',
+        ]);
+
+        $schemaManager = $this->createStub(AbstractSchemaManager::class);
+        $schemaManager->method('createSchemaConfig')->willReturn($schemaConfig);
+
+        $connection = $this->createConnectionStub($platform);
+        $connection->method('createSchemaManager')->willReturn($schemaManager);
+
+        $em = $this->createTestEntityManagerWithConnection($connection);
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(SchemaToolTableOptionsEntity::class),
+        ]);
+        $table  = $schema->getTable('schema_tool_table_options');
+
+        self::assertSame('utf8mb4', $table->getOption('charset'));
+        self::assertSame('utf8mb4_unicode_ci', $table->getOption('collation'));
+        self::assertSame('InnoDB', $table->getOption('engine'));
+        self::assertSame('mapped comment', $table->getOption('comment'));
+
+        $sql = $platform->getCreateTableSQL($table);
+        self::assertStringContainsString('DEFAULT CHARACTER SET utf8mb4', $sql[0]);
+        self::assertStringContainsString('COLLATE `utf8mb4_unicode_ci`', $sql[0]);
+        self::assertStringContainsString('ENGINE = InnoDB', $sql[0]);
+        self::assertStringContainsString("COMMENT = 'mapped comment'", $sql[0]);
+    }
+
+    #[RequiresMethod(Schema::class, 'edit')]
+    public function testJoinedInheritanceWithQuotedId(): void
+    {
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setUseSchemaEditorApi(true);
+
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata([
+            $em->getClassMetadata(QuotedJoinedRoot::class),
+            $em->getClassMetadata(QuotedJoinedChild::class),
+        ]);
+
+        $table  = $schema->getTable('quoted_joined_child');
+        $column = $table->getColumn('id');
+
+        self::assertTrue($column->getObjectName()->getIdentifier()->isQuoted());
+        self::assertFalse($column->getAutoincrement());
+    }
+
     #[DataProvider('platformsProvider')]
     public function testQuotedIdentifiersOnPlatform(AbstractPlatform $platform): void
     {
@@ -2055,6 +2111,33 @@ class QuotedEntity
 
     #[Column(name: '`quoted-name`')]
     public string $name = '';
+}
+
+#[Entity]
+#[Table(name: 'schema_tool_table_options', options: ['comment' => 'mapped comment'])]
+class SchemaToolTableOptionsEntity
+{
+    #[Id]
+    #[Column(type: 'integer')]
+    public int $id;
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_root')]
+#[InheritanceType('JOINED')]
+#[DiscriminatorColumn(name: 'dtype', type: 'string')]
+#[DiscriminatorMap(['child' => QuotedJoinedChild::class])]
+abstract class QuotedJoinedRoot
+{
+    #[Id]
+    #[Column(name: '`id`', type: 'integer')]
+    public int $id;
+}
+
+#[Entity]
+#[Table(name: 'quoted_joined_child')]
+class QuotedJoinedChild extends QuotedJoinedRoot
+{
 }
 
 #[Entity]
