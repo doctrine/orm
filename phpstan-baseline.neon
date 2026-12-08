@@ -2569,12 +2569,6 @@ parameters:
 			path: src/Tools/ExperimentalSchemaTool.php
 
 		-
-			message: '#^Parameter \#1 \$columnName of method Doctrine\\DBAL\\Schema\\TableEditor\:\:modifyColumnByUnquotedName\(\) expects non\-empty\-string, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Tools/ExperimentalSchemaTool.php
-
-		-
 			message: '#^Parameter \#2 \$primaryKeyColumns of method Doctrine\\ORM\\Tools\\ExperimentalSchemaTool\:\:addPrimaryKeyConstraint\(\) expects non\-empty\-array\<non\-empty\-string\>, list\<string\> given\.$#'
 			identifier: argument.type
 			count: 2
