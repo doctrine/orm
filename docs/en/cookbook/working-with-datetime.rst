@@ -199,7 +199,7 @@ requiring timezoned datetimes:
     }
 
 This snippet relies on the way object values are compared during change
-detection. A new DateTime is only used during an update if the reference
+detection. A new ``DateTime`` is only used during an update if the reference
 changes between retrieval and flush. The instance can therefore be modified in
 place, here by setting the previous local timezone, without triggering an
 update.
