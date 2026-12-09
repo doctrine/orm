@@ -198,6 +198,25 @@ class ORMInvalidArgumentException extends InvalidArgumentException
             'You should split the parameter into the explicit fields and bind them separately.');
     }
 
+    /**
+     * @param string $className
+     * @param string $field
+     * @param mixed  $value
+     *
+     * @return ORMInvalidArgumentException
+     */
+    public static function invalidSimpleArrayCriteriaValue($className, $field, $value)
+    {
+        return new self(sprintf(
+            'Cannot use a value of type %s as a criterion for the simple_array field "%s::$%s":' .
+            ' the values of a simple_array field are always arrays, so this can never match.' .
+            ' To match an exact array value, wrap it in another array.',
+            get_debug_type($value),
+            $className,
+            $field
+        ));
+    }
+
     /** @return ORMInvalidArgumentException */
     public static function invalidIdentifierBindingEntity(/* string $class */)
     {
