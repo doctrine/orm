@@ -10,6 +10,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Result;
+use Doctrine\DBAL\Types\SimpleArrayType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\Deprecation;
@@ -19,6 +20,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\Mapping\QuoteStrategy;
 use Doctrine\ORM\OptimisticLockException;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Doctrine\ORM\PersistentCollection;
 use Doctrine\ORM\Persisters\Exception\CantUseInOperatorOnCompositeKeys;
 use Doctrine\ORM\Persisters\Exception\InvalidOrientation;
@@ -1972,6 +1974,7 @@ class BasicEntityPersister implements EntityPersister
             if (is_array($value)) {
                 $nonNullValues = array_diff_key($value, array_flip(array_keys($value, null, true)));
                 foreach ($nonNullValues as $item) {
+                    $this->guardSimpleArrayCriteriaValue($field, $item);
                     $types  = array_merge($types, PersisterHelper::inferParameterTypes($field, $item, $this->class, $this->em));
                     $params = array_merge($params, PersisterHelper::convertToParameterValue($item, $this->em));
                 }
@@ -1979,11 +1982,39 @@ class BasicEntityPersister implements EntityPersister
                 continue;
             }
 
+            $this->guardSimpleArrayCriteriaValue($field, $value);
+
             $types  = array_merge($types, PersisterHelper::inferParameterTypes($field, $value, $this->class, $this->em));
             $params = array_merge($params, PersisterHelper::convertToParameterValue($value, $this->em));
         }
 
         return [$params, $types];
+    }
+
+    /**
+     * The database value of a simple_array field is always the implosion of
+     * an array, so a non-array criterion can never match a row. Binding one
+     * would silently convert it to NULL and produce a condition that never
+     * matches, so it is rejected here instead.
+     *
+     * @param string $field
+     * @param mixed  $value
+     */
+    private function guardSimpleArrayCriteriaValue($field, $value): void
+    {
+        if ($value === null || is_array($value)) {
+            return;
+        }
+
+        if (! isset($this->class->fieldMappings[$field])) {
+            return;
+        }
+
+        if (! Type::getType($this->class->fieldMappings[$field]['type']) instanceof SimpleArrayType) {
+            return;
+        }
+
+        throw ORMInvalidArgumentException::invalidSimpleArrayCriteriaValue($this->class->name, $field, $value);
     }
 
     /**
