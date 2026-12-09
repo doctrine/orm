@@ -971,15 +971,17 @@ class BasicEntityPersister implements EntityPersister
                         continue;
                     }
 
-                    $sqlParams = array_merge($sqlParams, PersisterHelper::convertToParameterValue($item, $this->em));
-                    $sqlTypes  = array_merge($sqlTypes, PersisterHelper::inferParameterTypes($field, $item, $this->class, $this->em));
+                    [$itemParams, $itemTypes] = $this->convertCriterionParameter($field, $item);
+                    $sqlParams                = array_merge($sqlParams, $itemParams);
+                    $sqlTypes                 = array_merge($sqlTypes, $itemTypes);
                 }
 
                 continue;
             }
 
-            $sqlParams = array_merge($sqlParams, PersisterHelper::convertToParameterValue($value, $this->em));
-            $sqlTypes  = array_merge($sqlTypes, PersisterHelper::inferParameterTypes($field, $value, $this->class, $this->em));
+            [$valueParams, $valueTypes] = $this->convertCriterionParameter($field, $value);
+            $sqlParams                  = array_merge($sqlParams, $valueParams);
+            $sqlTypes                   = array_merge($sqlTypes, $valueTypes);
         }
 
         return [$sqlParams, $sqlTypes];
@@ -1974,21 +1976,54 @@ class BasicEntityPersister implements EntityPersister
             if (is_array($value)) {
                 $nonNullValues = array_diff_key($value, array_flip(array_keys($value, null, true)));
                 foreach ($nonNullValues as $item) {
-                    $this->guardSimpleArrayCriteriaValue($field, $item);
-                    $types  = array_merge($types, PersisterHelper::inferParameterTypes($field, $item, $this->class, $this->em));
-                    $params = array_merge($params, PersisterHelper::convertToParameterValue($item, $this->em));
+                    [$itemParams, $itemTypes] = $this->convertCriterionParameter($field, $item);
+                    $types                    = array_merge($types, $itemTypes);
+                    $params                   = array_merge($params, $itemParams);
                 }
 
                 continue;
             }
 
-            $this->guardSimpleArrayCriteriaValue($field, $value);
+            [$valueParams, $valueTypes] = $this->convertCriterionParameter($field, $value);
 
-            $types  = array_merge($types, PersisterHelper::inferParameterTypes($field, $value, $this->class, $this->em));
-            $params = array_merge($params, PersisterHelper::convertToParameterValue($value, $this->em));
+            $types  = array_merge($types, $valueTypes);
+            $params = array_merge($params, $valueParams);
         }
 
         return [$params, $types];
+    }
+
+    /**
+     * Converts one criterion value to the parameters and binding types to use
+     * for it.
+     *
+     * @param string $field
+     * @param mixed  $value
+     *
+     * @return array{list<mixed>, list<int|string|null>}
+     */
+    private function convertCriterionParameter($field, $value): array
+    {
+        $this->guardSimpleArrayCriteriaValue($field, $value);
+
+        if (is_array($value) && $this->isSimpleArrayField($field)) {
+            // A candidate that is a complete array value binds whole, so the
+            // field type implodes it and it matches exactly; flattening it
+            // into individual IN values would compare the elements instead.
+            return [[$value], [$this->class->fieldMappings[$field]['type']]];
+        }
+
+        return [
+            PersisterHelper::convertToParameterValue($value, $this->em),
+            PersisterHelper::inferParameterTypes($field, $value, $this->class, $this->em),
+        ];
+    }
+
+    /** @param string $field */
+    private function isSimpleArrayField($field): bool
+    {
+        return isset($this->class->fieldMappings[$field])
+            && Type::getType($this->class->fieldMappings[$field]['type']) instanceof SimpleArrayType;
     }
 
     /**
@@ -2006,11 +2041,7 @@ class BasicEntityPersister implements EntityPersister
             return;
         }
 
-        if (! isset($this->class->fieldMappings[$field])) {
-            return;
-        }
-
-        if (! Type::getType($this->class->fieldMappings[$field]['type']) instanceof SimpleArrayType) {
+        if (! $this->isSimpleArrayField($field)) {
             return;
         }
 
