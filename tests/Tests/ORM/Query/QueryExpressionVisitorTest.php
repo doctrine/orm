@@ -128,6 +128,23 @@ class QueryExpressionVisitorTest extends TestCase
         self::assertEquals('value', $this->visitor->walkValue(new Value('value')));
     }
 
+    public function testRepeatedFieldSkipsAnAlreadyUsedSuffix(): void
+    {
+        $cb   = new CriteriaBuilder();
+        $expr = $this->visitor->walkCompositeExpression($cb->andX(
+            $cb->gte('foo', 1),
+            $cb->eq('foo_2', 2),
+            $cb->lte('foo', 3),
+        ));
+
+        self::assertSame('o.foo >= :foo AND o.foo_2 = :foo_2 AND o.foo <= :foo_3', (string) $expr);
+        self::assertEquals(new ArrayCollection([
+            new Parameter('foo', 1),
+            new Parameter('foo_2', 2),
+            new Parameter('foo_3', 3),
+        ]), $this->visitor->getParameters());
+    }
+
     public function testClearParameters(): void
     {
         $this->visitor->getParameters()->add(new Parameter('field', 'value'));
