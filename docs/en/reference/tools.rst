@@ -60,11 +60,11 @@ Display Help Information
 Type ``php bin/doctrine`` on the command line and you should see an
 overview of the available commands or use the ``--help`` flag to get
 information on the available commands. If you want to know more
-about the use of generate entities for example, you can call:
+about the use of the schema tool for example, you can call:
 
 ::
 
-    $> php bin/doctrine orm:generate-entities --help
+    $> php bin/doctrine orm:schema-tool:create --help
 
 Command Overview
 ~~~~~~~~~~~~~~~~
@@ -74,7 +74,6 @@ The following Commands are currently available:
 
 -  ``help`` Displays help for a command (?)
 -  ``list`` Lists commands
--  ``dbal:import`` Import SQL file(s) directly to Database.
 -  ``dbal:run-sql`` Executes arbitrary SQL directly from the
    command line.
 -  ``orm:clear-cache:metadata`` Clear all metadata cache of the
@@ -279,20 +278,20 @@ To include a new command on Doctrine Console, you need to do modify the
 
     <?php
     // doctrine.php
+    use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
     use Symfony\Component\Console\Application;
 
     // as before ...
 
     // replace the ConsoleRunner::run() statement with:
-    $cli = new Application('Doctrine Command Line Interface', \Doctrine\ORM\Version::VERSION);
+    $cli = new Application('Doctrine Command Line Interface');
     $cli->setCatchExceptions(true);
-    $cli->setHelperSet($helperSet);
 
     // Register All Doctrine Commands
-    ConsoleRunner::addCommands($cli);
+    ConsoleRunner::addCommands($cli, new SingleManagerProvider($entityManager));
 
     // Register your own command
-    $cli->addCommand(new \MyProject\Tools\Console\Commands\MyCustomCommand);
+    $cli->addCommands([new \MyProject\Tools\Console\Commands\MyCustomCommand()]);
 
     // Runs console application
     $cli->run();
@@ -317,14 +316,15 @@ Re-use console application
 
 You are also able to retrieve and re-use the default console application.
 Just call ``ConsoleRunner::createApplication(...)`` with an appropriate
-HelperSet, like it is described in the configuration section.
+``EntityManagerProvider``, like it is described in the setup section.
 
 .. code-block:: php
 
     <?php
+    use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
 
     // Retrieve default console application
-    $cli = ConsoleRunner::createApplication($helperSet);
+    $cli = ConsoleRunner::createApplication(new SingleManagerProvider($entityManager));
 
     // Runs console application
     $cli->run();
