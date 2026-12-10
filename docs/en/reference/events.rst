@@ -393,7 +393,7 @@ A lifecycle event subscriber may look like this:
     <?php
     use Doctrine\ORM\Event\PostUpdateEventArgs;
     use Doctrine\ORM\Events;
-    use Doctrine\EventSubscriber;
+    use Doctrine\Common\EventSubscriber;
 
     class MyEventSubscriber implements EventSubscriber
     {

@@ -50,7 +50,7 @@ configuration:
 
 The ``$name`` is the name the function will be referred to in the
 DQL query. ``$class`` is a string of a class-name which has to
-extend ``Doctrine\ORM\Query\Node\FunctionNode``. This is a class
+extend ``Doctrine\ORM\Query\AST\Functions\FunctionNode``. This is a class
 that offers all the necessary API and methods to implement a UDF.
 
 Instead of providing the function class name, you can also provide

@@ -809,7 +809,7 @@ classes have to implement the base class :
 .. code-block:: php
 
     <?php
-    namespace MyProject\Query\AST;
+    namespace MyProject\Query;
 
     use Doctrine\ORM\Query\AST\Functions\FunctionNode;
     use Doctrine\ORM\Query\TokenType;
@@ -842,7 +842,7 @@ We will register the function by calling and can then use it:
 
     <?php
     $config = $em->getConfiguration();
-    $config->registerNumericFunction('FLOOR', 'MyProject\Query\MysqlFloor');
+    $config->addCustomNumericFunction('FLOOR', 'MyProject\Query\MysqlFloor');
 
     $dql = "SELECT FLOOR(person.salary * 1.75) FROM CompanyPerson person";
 

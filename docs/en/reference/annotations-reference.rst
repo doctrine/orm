@@ -1149,7 +1149,7 @@ Optional attributes:
 -  **allocationSize**: Increment the sequence by the allocation size
    when its fetched. A value larger than 1 allows optimization for
    scenarios where you create more than one new entity per request.
-   Defaults to 10
+   Defaults to 1
 -  **initialValue**: Where the sequence starts, defaults to 1.
 
 Example:
