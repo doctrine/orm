@@ -494,7 +494,9 @@ Get all users visible on a given website that have chosen certain gender:
     <?php
     $query = $em->createQuery('SELECT u FROM User u WHERE u.gender IN (SELECT IDENTITY(agl.gender) FROM Site s JOIN s.activeGenderList agl WHERE s.id = ?1)');
 
-The IDENTITY() DQL function also works for composite primary keys
+For a composite primary key, the second argument to IDENTITY() names the
+mapped field to select. It can also name an identifier association if that
+association uses a single join column.
 
 .. code-block:: php
 
