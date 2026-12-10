@@ -278,6 +278,13 @@ class DDC117Test extends OrmFunctionalTestCase
         self::assertInstanceOf(DDC117ArticleDetails::class, $approveChanges->getArticleDetails());
         self::assertInstanceOf(DDC117Reference::class, $approveChanges->getReference());
         self::assertInstanceOf(DDC117Translation::class, $approveChanges->getTranslation());
+
+        $targetId = $this->_em->createQuery(
+            "SELECT IDENTITY(a.reference, 'target') FROM " . DDC117ApproveChanges::class . ' a'
+            . " WHERE IDENTITY(a.reference, 'source') = :source",
+        )->setParameter('source', $this->article1->id())->getSingleScalarResult();
+
+        self::assertEquals($this->article2->id(), $targetId);
     }
 
     #[Group('DDC-117')]
