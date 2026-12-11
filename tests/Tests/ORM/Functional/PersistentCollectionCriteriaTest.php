@@ -126,4 +126,56 @@ class PersistentCollectionCriteriaTest extends OrmFunctionalTestCase
         $this->assertCount(1, $result);
         $this->assertEquals('Bob', $result[0]->id1);
     }
+
+    public function testCountRespectsMaxResultsAndFirstResultOnExtraLazyCollection(): void
+    {
+        $this->loadTweetFixture();
+
+        $repository = $this->_em->getRepository(User::class);
+        $user       = $repository->findOneBy(['name' => 'ngal']);
+        self::assertNotNull($user);
+
+        $criteria = (defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())
+            ->setMaxResults(1);
+        $tweets   = $user->tweets->matching($criteria);
+
+        self::assertInstanceOf(LazyCriteriaCollection::class, $tweets);
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(1, $tweets);
+        self::assertFalse($tweets->isEmpty());
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(1, $tweets->toArray());
+        self::assertTrue($tweets->isInitialized());
+        self::assertCount(1, $tweets);
+        self::assertFalse($tweets->isEmpty());
+
+        $criteria = (defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())
+            ->setFirstResult(1)
+            ->setMaxResults(5);
+        $tweets   = $user->tweets->matching($criteria);
+
+        self::assertInstanceOf(LazyCriteriaCollection::class, $tweets);
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(1, $tweets);
+        self::assertFalse($tweets->isEmpty());
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(1, $tweets->toArray());
+        self::assertTrue($tweets->isInitialized());
+        self::assertCount(1, $tweets);
+        self::assertFalse($tweets->isEmpty());
+
+        $criteria = (defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())
+            ->setFirstResult(2);
+        $tweets   = $user->tweets->matching($criteria);
+
+        self::assertInstanceOf(LazyCriteriaCollection::class, $tweets);
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(0, $tweets);
+        self::assertTrue($tweets->isEmpty());
+        self::assertFalse($tweets->isInitialized());
+        self::assertCount(0, $tweets->toArray());
+        self::assertTrue($tweets->isInitialized());
+        self::assertCount(0, $tweets);
+        self::assertTrue($tweets->isEmpty());
+    }
 }
