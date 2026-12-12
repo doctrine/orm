@@ -11,6 +11,7 @@ use Doctrine\Tests\Models\CMS\CmsPhonenumber;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\Models\DDC2504\DDC2504ChildClass;
 use Doctrine\Tests\Models\DDC2504\DDC2504OtherClass;
+use Doctrine\Tests\Models\ECommerce\ECommerceProduct;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -51,6 +52,7 @@ class ExtraLazyCollectionTest extends OrmFunctionalTestCase
         $this->useModelSet('tweet');
         $this->useModelSet('cms');
         $this->useModelSet('ddc2504');
+        $this->useModelSet('ecommerce');
 
         parent::setUp();
 
@@ -572,6 +574,140 @@ class ExtraLazyCollectionTest extends OrmFunctionalTestCase
 
         $article = $user->phonenumbers->get($this->phonenumber);
         $this->assertQueryCount(1, 'Getting the same entity should not cause an extra query to be executed');
+    }
+
+    public function testGetIndexByIdentifierDoesNotReturnEntityOfAnotherOwner(): void
+    {
+        $user = $this->_em->find(CmsUser::class, $this->userId2);
+        assert($user instanceof CmsUser);
+
+        $this->getQueryLog()->reset()->enable();
+
+        // The phone number exists, but it belongs to another user.
+        self::assertNull($user->phonenumbers->get($this->phonenumber));
+        self::assertFalse($user->phonenumbers->isInitialized());
+        $this->assertQueryCount(1);
+        self::assertFalse($this->_em->getUnitOfWork()->tryGetById($this->phonenumber, CmsPhonenumber::class));
+    }
+
+    public function testGetIndexByIdentifierDoesNotReturnLoadedEntityOfAnotherOwner(): void
+    {
+        $user        = $this->_em->find(CmsUser::class, $this->userId2);
+        $owner       = $this->_em->find(CmsUser::class, $this->userId);
+        $phonenumber = $this->_em->find(CmsPhonenumber::class, $this->phonenumber);
+        assert($user instanceof CmsUser);
+        assert($owner instanceof CmsUser);
+        assert($phonenumber instanceof CmsPhonenumber);
+
+        $this->getQueryLog()->reset()->enable();
+
+        self::assertNull($user->phonenumbers->get($this->phonenumber));
+        self::assertFalse($user->phonenumbers->isInitialized());
+        $this->assertQueryCount(0, 'An entity in the identity map must not cause a query');
+
+        self::assertSame($phonenumber, $owner->phonenumbers->get($this->phonenumber));
+        self::assertFalse($owner->phonenumbers->isInitialized());
+        $this->assertQueryCount(0, 'An entity in the identity map must not cause a query');
+    }
+
+    public function testGetIndexByIdentifierOnInitializedCollectionDoesNotReturnEntityOfAnotherOwner(): void
+    {
+        $user = $this->_em->find(CmsUser::class, $this->userId2);
+        assert($user instanceof CmsUser);
+
+        $user->phonenumbers->initialize();
+
+        self::assertNull($user->phonenumbers->get($this->phonenumber));
+    }
+
+    public function testGetIndexByIdentifierManyToManyOwningSideDoesNotReturnUnrelatedEntity(): void
+    {
+        $class                                         = $this->_em->getClassMetadata(CmsUser::class);
+        $class->associationMappings['groups']->indexBy = 'id';
+
+        $user   = $this->_em->find(CmsUser::class, $this->userId2);
+        $group2 = $this->_em->getRepository(CmsGroup::class)->findOneBy(['name' => 'Test2']);
+        assert($user instanceof CmsUser);
+        assert($group2 instanceof CmsGroup);
+
+        $this->getQueryLog()->reset()->enable();
+
+        // Group "Test2" is in the identity map, but the user is not a member of it.
+        self::assertNull($user->groups->get($group2->id));
+        self::assertFalse($user->groups->isInitialized());
+        $this->assertQueryCount(1);
+
+        // The user is a member of this group.
+        $group1 = $user->groups->get($this->groupId);
+        self::assertInstanceOf(CmsGroup::class, $group1);
+        self::assertSame($this->groupId, $group1->id);
+        self::assertFalse($user->groups->isInitialized());
+        $this->assertQueryCount(2);
+
+        $user->groups->initialize();
+        self::assertNull($user->groups->get($group2->id));
+    }
+
+    public function testGetIndexByIdentifierUnidirectionalSelfReferencingManyToMany(): void
+    {
+        $class                                          = $this->_em->getClassMetadata(ECommerceProduct::class);
+        $class->associationMappings['related']->fetch   = ClassMetadata::FETCH_EXTRA_LAZY;
+        $class->associationMappings['related']->indexBy = 'id';
+
+        $product1 = new ECommerceProduct();
+        $product1->setName('p1');
+        $product2 = new ECommerceProduct();
+        $product2->setName('p2');
+        $product3 = new ECommerceProduct();
+        $product3->setName('p3');
+        $product1->getRelated()->add($product2);
+        $this->_em->persist($product1);
+        $this->_em->persist($product2);
+        $this->_em->persist($product3);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $product1 = $this->_em->find(ECommerceProduct::class, $product1->getId());
+        $product3 = $this->_em->find(ECommerceProduct::class, $product3->getId());
+        assert($product1 instanceof ECommerceProduct);
+        assert($product3 instanceof ECommerceProduct);
+
+        // Product 3 is in the identity map, but product 1 is not related to it.
+        self::assertNull($product1->getRelated()->get($product3->getId()));
+        self::assertFalse($product1->getRelated()->isInitialized());
+
+        $related = $product1->getRelated()->get($product2->getId());
+        self::assertInstanceOf(ECommerceProduct::class, $related);
+        self::assertSame($product2->getId(), $related->getId());
+        self::assertFalse($product1->getRelated()->isInitialized());
+    }
+
+    public function testGetIndexByIdentifierManyToManyInverseSideDoesNotReturnUnrelatedEntity(): void
+    {
+        $class                                        = $this->_em->getClassMetadata(CmsGroup::class);
+        $class->associationMappings['users']->indexBy = 'id';
+
+        $group2 = $this->_em->getRepository(CmsGroup::class)->findOneBy(['name' => 'Test2']);
+        $user2  = $this->_em->find(CmsUser::class, $this->userId2);
+        assert($group2 instanceof CmsGroup);
+        assert($user2 instanceof CmsUser);
+
+        $this->getQueryLog()->reset()->enable();
+
+        // User 2 is in the identity map, but is not a member of group "Test2".
+        self::assertNull($group2->users->get($this->userId2));
+        self::assertFalse($group2->users->isInitialized());
+        $this->assertQueryCount(1);
+
+        // User 1 is a member of group "Test2".
+        $user1 = $group2->users->get($this->userId);
+        self::assertInstanceOf(CmsUser::class, $user1);
+        self::assertSame($this->userId, $user1->getId());
+        self::assertFalse($group2->users->isInitialized());
+        $this->assertQueryCount(2);
+
+        $group2->users->initialize();
+        self::assertNull($group2->users->get($this->userId2));
     }
 
     #[Group('DDC-1398')]
