@@ -266,6 +266,23 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
     }
 
     /**
+     * The many-to-many persister can select a unidirectional association by index
+     * only if the index is the single identifier field of the target entity.
+     */
+    private function isIndexLookupSupported(): bool
+    {
+        $mapping = $this->getMapping();
+
+        if (! $mapping->isManyToManyOwningSide() || $mapping->inversedBy !== null) {
+            return true;
+        }
+
+        assert($this->typeClass !== null);
+
+        return $this->typeClass->identifier === [$mapping->indexBy()];
+    }
+
+    /**
      * Gets a boolean flag indicating whether this collection is dirty which means
      * its state needs to be synchronized with the database.
      */
@@ -369,11 +386,27 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
             ! $this->initialized
             && $this->getMapping()->fetch === ClassMetadata::FETCH_EXTRA_LAZY
             && isset($this->getMapping()->indexBy)
+            && $this->isIndexLookupSupported()
         ) {
             assert($this->em !== null);
             assert($this->typeClass !== null);
-            if (! $this->typeClass->isIdentifierComposite && $this->typeClass->isIdentifier($this->getMapping()->indexBy)) {
-                return $this->em->find($this->typeClass->name, $key);
+            $mapping = $this->getMapping();
+
+            // Reuse an entity that is already loaded. EntityManager::find() cannot be used here:
+            // it ignores the association and it would return entities of other owners.
+            if (
+                $mapping->isOneToMany()
+                && ! $this->typeClass->isIdentifierComposite
+                && $this->typeClass->isIdentifier($mapping->indexBy)
+            ) {
+                $entity = $this->getUnitOfWork()->tryGetById($key, $this->typeClass->rootEntityName);
+
+                // An uninitialized proxy has no loaded fields: let the persister check the owner.
+                if ($entity instanceof $this->typeClass->name && ! $this->em->isUninitializedObject($entity)) {
+                    return $this->typeClass->propertyAccessors[$mapping->mappedBy]->getValue($entity) === $this->getOwner()
+                        ? $entity
+                        : null;
+                }
             }
 
             return $this->getUnitOfWork()->getCollectionPersister($this->getMapping())->get($this, $key);
