@@ -72,6 +72,7 @@ use function array_key_exists;
 use function array_keys;
 use function array_map;
 use function array_sum;
+use function array_unique;
 use function array_values;
 use function assert;
 use function count;
@@ -903,8 +904,9 @@ class UnitOfWork implements PropertyChangedListener
             };
 
             foreach ($entitiesToProcess as $entity) {
-                // Ignore uninitialized proxy objects
-                if ($this->isUninitializedObject($entity)) {
+                // Ignore uninitialized proxy objects, unless some of their fields were
+                // loaded (partial objects): changes to those must be computed as well.
+                if ($this->isUninitializedObject($entity) && ! $this->hasPartiallyLoadedFields($entity)) {
                     continue;
                 }
 
@@ -2610,7 +2612,41 @@ class UnitOfWork implements PropertyChangedListener
                 );
             }
 
-            if ($this->isUninitializedObject($entity)) {
+            $isPartialData = isset($hints['isPartial']) && $hints['isPartial'];
+            $loadedFields  = $this->partialObjectLoadedFields[$oid] ?? null;
+
+            if ($isPartialData && $loadedFields !== null && $this->isUninitializedObject($entity)) {
+                // Partial data for an entity that is still a native lazy object, either a
+                // reference proxy or an already partially loaded entity: keep it lazy, so
+                // that its other fields are still loaded on access, and only add what was
+                // loaded now.
+                $isRefresh = isset($hints[Query::HINT_REFRESH]);
+
+                if (! $isRefresh) {
+                    // Fields that are loaded already may hold changes not flushed yet.
+                    $existingData = array_intersect_key(
+                        $this->originalEntityData[$oid] ?? [],
+                        array_flip($loadedFields),
+                    );
+                }
+
+                $this->originalEntityData[$oid] = $existingData + $data + ($this->originalEntityData[$oid] ?? []);
+                $this->markAsPartiallyLoaded($entity, array_values(array_unique([
+                    ...$loadedFields,
+                    ...array_keys(array_intersect_key($data, $class->fieldMappings)),
+                ])));
+
+                if ($loadedFields !== [] && ! $isRefresh) {
+                    // The associations were already hydrated with the fields loaded before.
+                    foreach ($data as $field => $value) {
+                        if (isset($class->fieldMappings[$field]) && ! array_key_exists($field, $existingData)) {
+                            $class->propertyAccessors[$field]->setValue($entity, $value);
+                        }
+                    }
+
+                    return $entity;
+                }
+            } elseif ($this->isUninitializedObject($entity)) {
                 if ($this->em->getConfiguration()->isNativeLazyObjectsEnabled()) {
                     $class->reflClass->markLazyObjectAsInitialized($entity);
                 } else {
@@ -2638,18 +2674,21 @@ class UnitOfWork implements PropertyChangedListener
                 return $entity;
             }
 
-            // Merge rather than replace when initializing a partial proxy: existing partial-load
-            // snapshot values take priority so the changeset can detect changes made before lazy
-            // init fired. Fields not yet loaded (not in $existingData) are added from $data.
-            // For regular proxies and explicit refreshes $existingData is empty, so this is
-            // equivalent to a plain assignment.
-            $this->originalEntityData[$oid] = $existingData + $data;
+            if (! $isPartialData) {
+                // Merge rather than replace when initializing a partial proxy: existing partial-load
+                // snapshot values take priority so the changeset can detect changes made before lazy
+                // init fired. Fields not yet loaded (not in $existingData) are added from $data.
+                // For regular proxies and explicit refreshes $existingData is empty, so this is
+                // equivalent to a plain assignment.
+                $this->originalEntityData[$oid] = $existingData + $data;
 
-            // Whichever way we got here (lazy ghost initializer, find(), or an explicit
-            // refresh()), $data is always a complete row: the early return above is the
-            // only path left for a caller supplying anything less. The entity can no
-            // longer be considered partially loaded.
-            unset($this->partialObjectLoadedFields[$oid]);
+                // $data is a complete row, so the entity can no longer be considered partially loaded.
+                unset($this->partialObjectLoadedFields[$oid]);
+            } elseif (! $this->isUninitializedObject($entity)) {
+                // A partial query refreshing an entity: keep the original data of the fields
+                // that were not selected, otherwise their changes would never be computed.
+                $this->originalEntityData[$oid] = $existingData + $data + ($this->originalEntityData[$oid] ?? []);
+            }
         } else {
             $allowsPartialLazyObject = $this->em->getConfiguration()->isNativeLazyObjectsEnabled()
                 && isset($hints['isPartial']) && $hints['isPartial'];
@@ -3281,6 +3320,15 @@ class UnitOfWork implements PropertyChangedListener
         }
 
         $this->partialObjectLoadedFields[spl_object_id($entity)] = $loadedFields;
+    }
+
+    /**
+     * Whether the entity is a native lazy object of which some, but not
+     * necessarily all, fields have been loaded.
+     */
+    private function hasPartiallyLoadedFields(object $entity): bool
+    {
+        return ($this->partialObjectLoadedFields[spl_object_id($entity)] ?? []) !== [];
     }
 
     /* PropertyChangedListener implementation */

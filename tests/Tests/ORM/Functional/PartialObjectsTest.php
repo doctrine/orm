@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Functional;
 
+use Doctrine\ORM\Query;
 use Doctrine\Tests\Models\CMS\CmsAddress;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
@@ -103,5 +104,140 @@ class PartialObjectsTest extends OrmFunctionalTestCase
 
         self::assertEquals('Bob', $user->name);
         self::assertEquals('alice', $username);
+    }
+
+    public function testChangeToLoadedFieldOfUninitializedPartialObjectIsFlushed(): void
+    {
+        if (! $this->_em->getConfiguration()->isNativeLazyObjectsEnabled()) {
+            $this->markTestSkipped('Test requires native lazy objects to be enabled.');
+        }
+
+        $userId = $this->createUser();
+
+        $user = $this->loadPartialUser($userId);
+        self::assertTrue($this->_em->getUnitOfWork()->isUninitializedObject($user));
+
+        $user->name = 'Bob';
+        $this->_em->flush();
+
+        self::assertTrue($this->_em->getUnitOfWork()->isUninitializedObject($user));
+
+        // Nothing changed since the last flush.
+        $this->getQueryLog()->reset()->enable();
+        $this->_em->flush();
+        $this->assertQueryCount(0);
+
+        // Lazy initialization must keep the flushed value.
+        self::assertSame('alice', $user->username);
+        self::assertSame('Bob', $user->name);
+
+        $this->_em->clear();
+
+        $user = $this->_em->find(CmsUser::class, $userId);
+        self::assertSame('Bob', $user->name);
+        self::assertSame('alice', $user->username);
+    }
+
+    public function testPartialQueryKeepsReferenceProxyLazy(): void
+    {
+        if (! $this->_em->getConfiguration()->isNativeLazyObjectsEnabled()) {
+            $this->markTestSkipped('Test requires native lazy objects to be enabled.');
+        }
+
+        $userId = $this->createUser();
+
+        $reference = $this->_em->getReference(CmsUser::class, $userId);
+        $user      = $this->loadPartialUser($userId);
+
+        self::assertSame($reference, $user);
+        self::assertTrue($this->_em->getUnitOfWork()->isUninitializedObject($user));
+        self::assertSame('Alice', $user->name);
+
+        $user->name = 'Bob';
+
+        // Accessing a field that was not selected loads it.
+        self::assertSame('alice', $user->username);
+        self::assertSame('Bob', $user->name);
+
+        $user->username = 'bob';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $user = $this->_em->find(CmsUser::class, $userId);
+        self::assertSame('Bob', $user->name);
+        self::assertSame('bob', $user->username);
+    }
+
+    public function testPartialQueryDoesNotOverwriteChangesOfPartialObject(): void
+    {
+        if (! $this->_em->getConfiguration()->isNativeLazyObjectsEnabled()) {
+            $this->markTestSkipped('Test requires native lazy objects to be enabled.');
+        }
+
+        $userId = $this->createUser();
+
+        $user       = $this->loadPartialUser($userId);
+        $user->name = 'Bob';
+
+        $dql = 'SELECT PARTIAL u.{id, name, status} FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
+        self::assertSame($user, $this->_em->createQuery($dql)->setParameter(1, $userId)->getSingleResult());
+
+        self::assertTrue($this->_em->getUnitOfWork()->isUninitializedObject($user));
+        self::assertSame('Bob', $user->name);
+        self::assertSame('developer', $user->status);
+
+        $user->status = 'manager';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $user = $this->_em->find(CmsUser::class, $userId);
+        self::assertSame('Bob', $user->name);
+        self::assertSame('manager', $user->status);
+    }
+
+    public function testRefreshWithPartialQueryKeepsTrackingFieldsThatWereNotSelected(): void
+    {
+        $userId = $this->createUser();
+
+        $user       = $this->_em->find(CmsUser::class, $userId);
+        $user->name = 'Bob';
+
+        $dql = 'SELECT PARTIAL u.{id, name} FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
+        $this->_em->createQuery($dql)
+            ->setParameter(1, $userId)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
+
+        // The selected field is refreshed.
+        self::assertSame('Alice', $user->name);
+
+        $user->username = 'bob';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $user = $this->_em->find(CmsUser::class, $userId);
+        self::assertSame('Alice', $user->name);
+        self::assertSame('bob', $user->username);
+    }
+
+    private function createUser(): int
+    {
+        $user           = new CmsUser();
+        $user->name     = 'Alice';
+        $user->username = 'alice';
+        $user->status   = 'developer';
+
+        $this->_em->persist($user);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        return $user->id;
+    }
+
+    private function loadPartialUser(int $userId): CmsUser
+    {
+        $dql = 'SELECT PARTIAL u.{id, name} FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
+
+        return $this->_em->createQuery($dql)->setParameter(1, $userId)->getSingleResult();
     }
 }
