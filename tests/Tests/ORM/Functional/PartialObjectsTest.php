@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Functional;
 
+use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\Query;
 use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsArticle;
 use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 use function array_key_exists;
 use function array_keys;
 
 class PartialObjectsTest extends OrmFunctionalTestCase
 {
+    use VerifyDeprecations;
+
     protected function setUp(): void
     {
         $this->useModelSet('cms');
@@ -249,6 +254,64 @@ class PartialObjectsTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         self::assertSame('Admins', $this->_em->find(CmsGroup::class, $group->id)->name);
+    }
+
+    #[IgnoreDeprecations]
+    public function testPartialQueryWithoutVersionSelectsVersion(): void
+    {
+        $articleId = $this->createArticle();
+
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12833');
+
+        $dql     = 'SELECT PARTIAL a.{id, topic} FROM ' . CmsArticle::class . ' a WHERE a.id = ?1';
+        $article = $this->_em->createQuery($dql)->setParameter(1, $articleId)->getSingleResult();
+
+        self::assertSame(1, $this->_em->getUnitOfWork()->getOriginalEntityData($article)['version']);
+
+        $article->topic = 'Changed';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $article = $this->_em->find(CmsArticle::class, $articleId);
+        self::assertSame('Changed', $article->topic);
+        self::assertSame('Text', $article->text);
+        self::assertSame(2, $article->version);
+    }
+
+    public function testPartialQueryWithVersionDoesNotTriggerDeprecation(): void
+    {
+        $articleId = $this->createArticle();
+
+        $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12833');
+
+        $dql     = 'SELECT PARTIAL a.{id, topic, version} FROM ' . CmsArticle::class . ' a WHERE a.id = ?1';
+        $article = $this->_em->createQuery($dql)->setParameter(1, $articleId)->getSingleResult();
+
+        $article->topic = 'Changed';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        self::assertSame('Changed', $this->_em->find(CmsArticle::class, $articleId)->topic);
+    }
+
+    private function createArticle(): int
+    {
+        $user           = new CmsUser();
+        $user->name     = 'Alice';
+        $user->username = 'alice';
+        $user->status   = 'developer';
+
+        $article        = new CmsArticle();
+        $article->topic = 'Topic';
+        $article->text  = 'Text';
+        $article->user  = $user;
+
+        $this->_em->persist($user);
+        $this->_em->persist($article);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        return $article->id;
     }
 
     private function createUser(): int

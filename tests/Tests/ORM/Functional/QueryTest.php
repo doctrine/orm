@@ -182,7 +182,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('select partial u.{id, username}, partial a.{id, topic} from ' . CmsUser::class . ' u join u.articles a ORDER BY a.topic');
+        $query = $this->_em->createQuery('select partial u.{id, username}, partial a.{id, topic, version} from ' . CmsUser::class . ' u join u.articles a ORDER BY a.topic');
         $users = $query->getArrayResult();
 
         $this->assertEquals([
@@ -194,10 +194,12 @@ class QueryTest extends OrmFunctionalTestCase
                     [
                         'id' => $article1->id,
                         'topic' => 'Doctrine 2',
+                        'version' => 1,
                     ],
                     [
                         'id' => $article2->id,
                         'topic' => 'Symfony 2',
+                        'version' => 1,
                     ],
                 ],
             ],

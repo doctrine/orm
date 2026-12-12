@@ -98,6 +98,15 @@ it through configuration:
 $configuration->setUseSchemaEditorApi(true);
 ```
 
+## Deprecate partial objects of versioned entities without the version field
+
+Updating a versioned entity checks the version that was loaded, so the partial
+field selection of a versioned entity now always includes its version field,
+which array results then contain too.
+Omitting it from the selection, like `PARTIAL a.{id, topic}` instead of
+`PARTIAL a.{id, topic, version}`, is deprecated and will be impossible in
+Doctrine ORM 4.0.
+
 ## Deprecate custom column platform options in mapping `options`
 
 Any key of the `options` of a field, join column or discriminator column mapping
