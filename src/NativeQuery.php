@@ -52,7 +52,7 @@ class NativeQuery extends AbstractQuery
             $value = $this->processParameterValue($parameter->getValue());
             $type  = $parameter->getValue() === $value
                 ? $parameter->getType()
-                : ParameterTypeInferer::inferType($value);
+                : $this->getEntityIdentifierType($parameter->getValue()) ?? ParameterTypeInferer::inferType($value);
 
             $parameters[$name] = $value;
             $types[$name]      = $type;
