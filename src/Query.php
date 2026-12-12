@@ -429,7 +429,7 @@ class Query extends AbstractQuery
             $processedValue,
             $originalValue === $processedValue
                 ? $parameter->getType()
-                : ParameterTypeInferer::inferType($processedValue),
+                : $this->getEntityIdentifierType($originalValue) ?? ParameterTypeInferer::inferType($processedValue),
         ];
     }
 
