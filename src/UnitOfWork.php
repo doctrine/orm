@@ -2644,6 +2644,8 @@ class UnitOfWork implements PropertyChangedListener
                         }
                     }
 
+                    $this->forgetPartialLoadIfInitialized($entity, $oid);
+
                     return $entity;
                 }
             } elseif ($this->isUninitializedObject($entity)) {
@@ -2942,10 +2944,26 @@ class UnitOfWork implements PropertyChangedListener
             }
         }
 
+        $this->forgetPartialLoadIfInitialized($entity, $oid);
+
         // defer invoking of postLoad event to hydration complete step
         $this->hydrationCompleteHandler->deferPostLoadInvoking($class, $entity);
 
         return $entity;
+    }
+
+    /**
+     * When hydrating a partial object sets all of its properties, PHP marks the
+     * lazy object as initialized. Its original data then holds every property
+     * like that of any loaded entity, so it is no longer tracked as partially
+     * loaded: otherwise computeChangeSet() would treat it as an object that was
+     * initialized without its data and schedule an update of all its fields.
+     */
+    private function forgetPartialLoadIfInitialized(object $entity, int $oid): void
+    {
+        if (isset($this->partialObjectLoadedFields[$oid]) && ! $this->isUninitializedObject($entity)) {
+            unset($this->partialObjectLoadedFields[$oid]);
+        }
     }
 
     public function triggerEagerLoads(): void

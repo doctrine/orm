@@ -6,6 +6,7 @@ namespace Doctrine\Tests\ORM\Functional;
 
 use Doctrine\ORM\Query;
 use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
@@ -218,6 +219,36 @@ class PartialObjectsTest extends OrmFunctionalTestCase
         $user = $this->_em->find(CmsUser::class, $userId);
         self::assertSame('Alice', $user->name);
         self::assertSame('bob', $user->username);
+    }
+
+    public function testPartialQueryThatLoadsAllPropertiesDoesNotScheduleUpdates(): void
+    {
+        if (! $this->_em->getConfiguration()->isNativeLazyObjectsEnabled()) {
+            $this->markTestSkipped('Test requires native lazy objects to be enabled.');
+        }
+
+        $group       = new CmsGroup();
+        $group->name = 'Developers';
+        $this->_em->persist($group);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        // Selecting all fields and hydrating the collection sets every property,
+        // so PHP marks the lazy object as initialized.
+        $dql   = 'SELECT PARTIAL g.{id, name} FROM ' . CmsGroup::class . ' g WHERE g.id = ?1';
+        $group = $this->_em->createQuery($dql)->setParameter(1, $group->id)->getSingleResult();
+
+        self::assertFalse($this->_em->getUnitOfWork()->isUninitializedObject($group));
+
+        $this->getQueryLog()->reset()->enable();
+        $this->_em->flush();
+        $this->assertQueryCount(0);
+
+        $group->name = 'Admins';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        self::assertSame('Admins', $this->_em->find(CmsGroup::class, $group->id)->name);
     }
 
     private function createUser(): int
