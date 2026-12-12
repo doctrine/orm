@@ -269,6 +269,40 @@ class ValueObjectsTest extends OrmFunctionalTestCase
         self::assertEquals('Karl', $person->name);
     }
 
+    public function testPartialDqlOnEmbeddedObjectsFieldOfReference(): void
+    {
+        if (! $this->_em->getConfiguration()->isNativeLazyObjectsEnabled()) {
+            $this->markTestSkipped('Test requires native lazy objects to be enabled.');
+        }
+
+        $person = new DDC93Person('Karl', new DDC93Address('Foo', '12345', 'Gosport', new DDC93Country('England')));
+        $this->_em->persist($person);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $uow       = $this->_em->getUnitOfWork();
+        $reference = $this->_em->getReference(DDC93Person::class, $person->id);
+
+        $dql    = 'SELECT PARTIAL p.{id,address.city} FROM ' . __NAMESPACE__ . '\\DDC93Person p WHERE p.id = :id';
+        $person = $this->_em->createQuery($dql)
+            ->setParameter('id', $person->id)
+            ->getSingleResult();
+
+        self::assertSame($reference, $person);
+        self::assertTrue($uow->isUninitializedObject($person));
+        self::assertTrue($uow->isUninitializedObject($person->address));
+
+        self::assertSame('Gosport', $person->address->city);
+        self::assertTrue($uow->isUninitializedObject($person));
+
+        // Accessing an unloaded embedded field loads the entity.
+        self::assertSame('Foo', $person->address->street);
+        self::assertFalse($uow->isUninitializedObject($person));
+        self::assertSame('12345', $person->address->zip);
+        self::assertSame('England', $person->address->country->name);
+        self::assertSame('Karl', $person->name);
+    }
+
     public function testDqlWithNonExistentEmbeddableField(): void
     {
         $this->expectException(QueryException::class);
