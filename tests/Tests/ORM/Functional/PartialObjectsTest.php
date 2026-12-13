@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Functional;
 
+use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsArticle;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 use function array_key_exists;
 use function array_keys;
 
 class PartialObjectsTest extends OrmFunctionalTestCase
 {
+    use VerifyDeprecations;
+
     protected function setUp(): void
     {
         $this->useModelSet('cms');
@@ -103,5 +108,20 @@ class PartialObjectsTest extends OrmFunctionalTestCase
 
         self::assertEquals('Bob', $user->name);
         self::assertEquals('alice', $username);
+    }
+
+    #[IgnoreDeprecations]
+    public function testPartialSelectionOfVersionedEntityWithoutVersionIsDeprecated(): void
+    {
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12838');
+
+        $this->_em->createQuery('SELECT PARTIAL a.{id, topic} FROM ' . CmsArticle::class . ' a')->getSQL();
+    }
+
+    public function testPartialSelectionOfVersionedEntityWithVersionIsNotDeprecated(): void
+    {
+        $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/pull/12838');
+
+        $this->_em->createQuery('SELECT PARTIAL a.{id, topic, version} FROM ' . CmsArticle::class . ' a')->getSQL();
     }
 }

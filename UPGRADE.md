@@ -27,6 +27,16 @@ At this point, we recommend upgrading to PHP 8.4 first and then directly from
 ORM 2.19 to 3.5 and up so that you can skip the lazy ghost proxy generation
 and directly start using native lazy objects.
 
+# Upgrade to 3.9
+
+## Deprecate partial selections of versioned entities without the version field
+
+Updating a versioned entity checks the version that was loaded, so the partial
+field selection of a versioned entity has to contain its version field.
+Omitting it, like `PARTIAL a.{id, topic}` instead of
+`PARTIAL a.{id, topic, version}`, is deprecated and will be impossible in
+Doctrine ORM 4.0.
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns
