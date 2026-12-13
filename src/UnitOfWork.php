@@ -72,6 +72,7 @@ use function array_key_exists;
 use function array_keys;
 use function array_map;
 use function array_sum;
+use function array_unique;
 use function array_values;
 use function assert;
 use function count;
@@ -903,8 +904,9 @@ class UnitOfWork implements PropertyChangedListener
             };
 
             foreach ($entitiesToProcess as $entity) {
-                // Ignore uninitialized proxy objects
-                if ($this->isUninitializedObject($entity)) {
+                // Ignore uninitialized proxy objects, unless some of their fields were
+                // loaded (partial objects): changes to those must be computed as well.
+                if ($this->isUninitializedObject($entity) && ! $this->hasPartiallyLoadedFields($entity)) {
                     continue;
                 }
 
@@ -1338,6 +1340,7 @@ class UnitOfWork implements PropertyChangedListener
                 $this->entityIdentifiers[$oid],
                 $this->originalEntityData[$oid],
                 $this->entityStates[$oid],
+                $this->partialObjectLoadedFields[$oid],
             );
 
             // Entity with this $oid after deletion treated as NEW, even if the $oid
@@ -2148,6 +2151,7 @@ class UnitOfWork implements PropertyChangedListener
                     $this->entityIdentifiers[$oid],
                     $this->entityStates[$oid],
                     $this->originalEntityData[$oid],
+                    $this->partialObjectLoadedFields[$oid],
                 );
                 break;
             case self::STATE_NEW:
@@ -2608,7 +2612,48 @@ class UnitOfWork implements PropertyChangedListener
                 );
             }
 
-            if ($this->isUninitializedObject($entity)) {
+            $isPartialData = isset($hints['isPartial']) && $hints['isPartial'];
+            $loadedFields  = $this->partialObjectLoadedFields[$oid] ?? null;
+
+            if ($isPartialData && $loadedFields !== null && $this->isUninitializedObject($entity)) {
+                // Partial data for an entity that is still a native lazy object, either a
+                // reference proxy or an already partially loaded entity: keep it lazy, so
+                // that its other fields are still loaded on access, and only add what was
+                // loaded now.
+                $isRefresh = isset($hints[Query::HINT_REFRESH]);
+
+                if ($loadedFields === []) {
+                    // A reference proxy: its embedded objects are not set yet.
+                    $this->setEmbeddableGhosts($class, $entity, $id);
+                }
+
+                if (! $isRefresh) {
+                    // Fields that are loaded already may hold changes not flushed yet.
+                    $existingData = array_intersect_key(
+                        $this->originalEntityData[$oid] ?? [],
+                        array_flip($loadedFields),
+                    );
+                }
+
+                $this->originalEntityData[$oid] = $existingData + $data + ($this->originalEntityData[$oid] ?? []);
+                $this->markAsPartiallyLoaded($entity, array_values(array_unique([
+                    ...$loadedFields,
+                    ...array_keys(array_intersect_key($data, $class->fieldMappings)),
+                ])));
+
+                if ($loadedFields !== [] && ! $isRefresh) {
+                    // The associations were already hydrated with the fields loaded before.
+                    foreach ($data as $field => $value) {
+                        if (isset($class->fieldMappings[$field]) && ! array_key_exists($field, $existingData)) {
+                            $class->propertyAccessors[$field]->setValue($entity, $value);
+                        }
+                    }
+
+                    $this->forgetPartialLoadIfInitialized($class, $entity, $oid);
+
+                    return $entity;
+                }
+            } elseif ($this->isUninitializedObject($entity)) {
                 if ($this->em->getConfiguration()->isNativeLazyObjectsEnabled()) {
                     $class->reflClass->markLazyObjectAsInitialized($entity);
                 } else {
@@ -2636,50 +2681,28 @@ class UnitOfWork implements PropertyChangedListener
                 return $entity;
             }
 
-            // Merge rather than replace when initializing a partial proxy: existing partial-load
-            // snapshot values take priority so the changeset can detect changes made before lazy
-            // init fired. Fields not yet loaded (not in $existingData) are added from $data.
-            // For regular proxies and explicit refreshes $existingData is empty, so this is
-            // equivalent to a plain assignment.
-            $this->originalEntityData[$oid] = $existingData + $data;
+            if (! $isPartialData) {
+                // Merge rather than replace when initializing a partial proxy: existing partial-load
+                // snapshot values take priority so the changeset can detect changes made before lazy
+                // init fired. Fields not yet loaded (not in $existingData) are added from $data.
+                // For regular proxies and explicit refreshes $existingData is empty, so this is
+                // equivalent to a plain assignment.
+                $this->originalEntityData[$oid] = $existingData + $data;
 
-            // Whichever way we got here (lazy ghost initializer, find(), or an explicit
-            // refresh()), $data is always a complete row: the early return above is the
-            // only path left for a caller supplying anything less. The entity can no
-            // longer be considered partially loaded.
-            unset($this->partialObjectLoadedFields[$oid]);
+                // $data is a complete row, so the entity can no longer be considered partially loaded.
+                unset($this->partialObjectLoadedFields[$oid]);
+            } elseif (! $this->isUninitializedObject($entity)) {
+                // A partial query refreshing an entity: keep the original data of the fields
+                // that were not selected, otherwise their changes would never be computed.
+                $this->originalEntityData[$oid] = $existingData + $data + ($this->originalEntityData[$oid] ?? []);
+            }
         } else {
             $allowsPartialLazyObject = $this->em->getConfiguration()->isNativeLazyObjectsEnabled()
                 && isset($hints['isPartial']) && $hints['isPartial'];
             if ($allowsPartialLazyObject) {
                 $entity = $this->em->getProxyFactory()->getProxy($class->name, $id, false);
 
-                // For each embeddable create a lazy ghost whose initializer
-                // loads the parent entity, so that only accessing an unloaded
-                // embedded field triggers a SELECT rather than loading eagerly.
-                // embeddedClasses is ordered: top-level entries appear before
-                // nested ones (which carry a declaredField), so the loop can
-                // safely reference already-created parent ghosts.
-                $embeddableGhosts = [];
-                foreach ($class->embeddedClasses as $property => $embeddableMapping) {
-                    $embeddableGhost             = $this->em->getProxyFactory()->getEmbeddableProxy(
-                        $embeddableMapping->class,
-                        $entity,
-                        $id,
-                    );
-                    $embeddableGhosts[$property] = $embeddableGhost;
-
-                    if ($embeddableMapping->declaredField !== null) {
-                        // Nested embeddable: wire it onto its parent embeddable ghost.
-                        PropertyAccessorFactory::createPropertyAccessor(
-                            $class->embeddedClasses[$embeddableMapping->declaredField]->class,
-                            $embeddableMapping->originalField,
-                        )->setValue($embeddableGhosts[$embeddableMapping->declaredField], $embeddableGhost);
-                    } else {
-                        // Top-level embeddable: wire it directly onto the entity ghost.
-                        $class->propertyAccessors[$property]->setValue($entity, $embeddableGhost);
-                    }
-                }
+                $this->setEmbeddableGhosts($class, $entity, $id);
             } else {
                 $entity = $class->newInstance();
             }
@@ -2901,10 +2924,64 @@ class UnitOfWork implements PropertyChangedListener
             }
         }
 
+        $this->forgetPartialLoadIfInitialized($class, $entity, $oid);
+
         // defer invoking of postLoad event to hydration complete step
         $this->hydrationCompleteHandler->deferPostLoadInvoking($class, $entity);
 
         return $entity;
+    }
+
+    /**
+     * Sets a lazy ghost for each embedded object of a partially loaded entity, whose
+     * initializer loads the entity, so that only accessing an embedded field that was
+     * not loaded triggers a SELECT.
+     *
+     * @param ClassMetadata<object> $class
+     * @param mixed[]               $id
+     */
+    private function setEmbeddableGhosts(ClassMetadata $class, object $entity, array $id): void
+    {
+        // embeddedClasses is ordered: top-level entries appear before
+        // nested ones (which carry a declaredField), so the loop can
+        // safely reference already-created parent ghosts.
+        $embeddableGhosts = [];
+        foreach ($class->embeddedClasses as $property => $embeddableMapping) {
+            $embeddableGhost             = $this->em->getProxyFactory()->getEmbeddableProxy(
+                $embeddableMapping->class,
+                $entity,
+                $id,
+            );
+            $embeddableGhosts[$property] = $embeddableGhost;
+
+            if ($embeddableMapping->declaredField !== null) {
+                // Nested embeddable: wire it onto its parent embeddable ghost.
+                PropertyAccessorFactory::createPropertyAccessor(
+                    $class->embeddedClasses[$embeddableMapping->declaredField]->class,
+                    $embeddableMapping->originalField,
+                )->setValue($embeddableGhosts[$embeddableMapping->declaredField], $embeddableGhost);
+            } else {
+                // Top-level embeddable: wire it directly onto the entity ghost.
+                $class->propertyAccessors[$property]->setValue($entity, $embeddableGhost);
+            }
+        }
+    }
+
+    /**
+     * When hydrating a partial object sets all of its properties, PHP marks the
+     * lazy object as initialized. Its original data then holds every property
+     * like that of any loaded entity, so it is no longer tracked as partially
+     * loaded: otherwise computeChangeSet() would treat it as an object that was
+     * initialized without its data and schedule an update of all its fields.
+     *
+     * @param ClassMetadata<object> $class
+     */
+    private function forgetPartialLoadIfInitialized(ClassMetadata $class, object $entity, int $oid): void
+    {
+        // Partial loads are only tracked with native lazy objects, see markAsPartiallyLoaded().
+        if (isset($this->partialObjectLoadedFields[$oid]) && ! $class->reflClass->isUninitializedLazyObject($entity)) {
+            unset($this->partialObjectLoadedFields[$oid]);
+        }
     }
 
     public function triggerEagerLoads(): void
@@ -3279,6 +3356,15 @@ class UnitOfWork implements PropertyChangedListener
         }
 
         $this->partialObjectLoadedFields[spl_object_id($entity)] = $loadedFields;
+    }
+
+    /**
+     * Whether the entity is a native lazy object of which some, but not
+     * necessarily all, fields have been loaded.
+     */
+    private function hasPartiallyLoadedFields(object $entity): bool
+    {
+        return ($this->partialObjectLoadedFields[spl_object_id($entity)] ?? []) !== [];
     }
 
     /* PropertyChangedListener implementation */

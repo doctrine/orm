@@ -675,6 +675,11 @@ final class Parser
                     $deferredItem['token'],
                 );
             }
+
+            if ($class->isVersioned && ! in_array($class->versionField, $expr->partialFieldSet, true)) {
+                // Updating a versioned entity requires the version that was loaded.
+                $expr->partialFieldSet[] = $class->versionField;
+            }
         }
     }
 

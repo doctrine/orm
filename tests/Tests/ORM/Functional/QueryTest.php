@@ -194,10 +194,12 @@ class QueryTest extends OrmFunctionalTestCase
                     [
                         'id' => $article1->id,
                         'topic' => 'Doctrine 2',
+                        'version' => 1,
                     ],
                     [
                         'id' => $article2->id,
                         'topic' => 'Symfony 2',
+                        'version' => 1,
                     ],
                 ],
             ],
