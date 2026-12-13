@@ -65,6 +65,14 @@ class NonStrictReadWriteCachedEntityPersister extends AbstractEntityPersister
     {
         $this->persister->update($entity);
 
+        // A partial object only knows the fields it loaded, so a cache entry
+        // built from it would lack the others: evict the entry instead.
+        if ($this->uow->isUninitializedObject($entity)) {
+            $this->queuedCache['delete'][] = new EntityCacheKey($this->class->rootEntityName, $this->uow->getEntityIdentifier($entity));
+
+            return;
+        }
+
         $this->queuedCache['update'][] = $entity;
     }
 
