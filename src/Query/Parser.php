@@ -675,6 +675,15 @@ final class Parser
                     $deferredItem['token'],
                 );
             }
+
+            if ($class->isVersioned && ! in_array($class->versionField, $expr->partialFieldSet, true)) {
+                Deprecation::trigger(
+                    'doctrine/orm',
+                    'https://github.com/doctrine/orm/pull/12838',
+                    'Omitting the version field from the partial field selection of versioned class %s is deprecated and will be impossible in Doctrine ORM 4.0.',
+                    $class->name,
+                );
+            }
         }
     }
 
