@@ -6,6 +6,7 @@ namespace Doctrine\Tests\ORM\Functional;
 
 use Doctrine\ORM\Query;
 use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsArticle;
 use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
@@ -249,6 +250,45 @@ class PartialObjectsTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         self::assertSame('Admins', $this->_em->find(CmsGroup::class, $group->id)->name);
+    }
+
+    public function testPartialQueryWithoutVersionSelectsVersion(): void
+    {
+        $articleId = $this->createArticle();
+
+        $dql     = 'SELECT PARTIAL a.{id, topic} FROM ' . CmsArticle::class . ' a WHERE a.id = ?1';
+        $article = $this->_em->createQuery($dql)->setParameter(1, $articleId)->getSingleResult();
+
+        self::assertSame(1, $this->_em->getUnitOfWork()->getOriginalEntityData($article)['version']);
+
+        $article->topic = 'Changed';
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $article = $this->_em->find(CmsArticle::class, $articleId);
+        self::assertSame('Changed', $article->topic);
+        self::assertSame('Text', $article->text);
+        self::assertSame(2, $article->version);
+    }
+
+    private function createArticle(): int
+    {
+        $user           = new CmsUser();
+        $user->name     = 'Alice';
+        $user->username = 'alice';
+        $user->status   = 'developer';
+
+        $article        = new CmsArticle();
+        $article->topic = 'Topic';
+        $article->text  = 'Text';
+        $article->user  = $user;
+
+        $this->_em->persist($user);
+        $this->_em->persist($article);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        return $article->id;
     }
 
     private function createUser(): int

@@ -98,6 +98,13 @@ it through configuration:
 $configuration->setUseSchemaEditorApi(true);
 ```
 
+## Partial selections of versioned entities include the version field
+
+Updating a versioned entity checks the version that was loaded, so the partial
+field selection of a versioned entity now always includes its version field,
+like `PARTIAL a.{id, topic}` selects `version` too. Array results then contain
+it as well.
+
 ## Deprecate custom column platform options in mapping `options`
 
 Any key of the `options` of a field, join column or discriminator column mapping
