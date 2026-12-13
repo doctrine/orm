@@ -2622,6 +2622,11 @@ class UnitOfWork implements PropertyChangedListener
                 // loaded now.
                 $isRefresh = isset($hints[Query::HINT_REFRESH]);
 
+                if ($loadedFields === []) {
+                    // A reference proxy: its embedded objects are not set yet.
+                    $this->setEmbeddableGhosts($class, $entity, $id);
+                }
+
                 if (! $isRefresh) {
                     // Fields that are loaded already may hold changes not flushed yet.
                     $existingData = array_intersect_key(
@@ -2697,32 +2702,7 @@ class UnitOfWork implements PropertyChangedListener
             if ($allowsPartialLazyObject) {
                 $entity = $this->em->getProxyFactory()->getProxy($class->name, $id, false);
 
-                // For each embeddable create a lazy ghost whose initializer
-                // loads the parent entity, so that only accessing an unloaded
-                // embedded field triggers a SELECT rather than loading eagerly.
-                // embeddedClasses is ordered: top-level entries appear before
-                // nested ones (which carry a declaredField), so the loop can
-                // safely reference already-created parent ghosts.
-                $embeddableGhosts = [];
-                foreach ($class->embeddedClasses as $property => $embeddableMapping) {
-                    $embeddableGhost             = $this->em->getProxyFactory()->getEmbeddableProxy(
-                        $embeddableMapping->class,
-                        $entity,
-                        $id,
-                    );
-                    $embeddableGhosts[$property] = $embeddableGhost;
-
-                    if ($embeddableMapping->declaredField !== null) {
-                        // Nested embeddable: wire it onto its parent embeddable ghost.
-                        PropertyAccessorFactory::createPropertyAccessor(
-                            $class->embeddedClasses[$embeddableMapping->declaredField]->class,
-                            $embeddableMapping->originalField,
-                        )->setValue($embeddableGhosts[$embeddableMapping->declaredField], $embeddableGhost);
-                    } else {
-                        // Top-level embeddable: wire it directly onto the entity ghost.
-                        $class->propertyAccessors[$property]->setValue($entity, $embeddableGhost);
-                    }
-                }
+                $this->setEmbeddableGhosts($class, $entity, $id);
             } else {
                 $entity = $class->newInstance();
             }
@@ -2950,6 +2930,41 @@ class UnitOfWork implements PropertyChangedListener
         $this->hydrationCompleteHandler->deferPostLoadInvoking($class, $entity);
 
         return $entity;
+    }
+
+    /**
+     * Sets a lazy ghost for each embedded object of a partially loaded entity, whose
+     * initializer loads the entity, so that only accessing an embedded field that was
+     * not loaded triggers a SELECT.
+     *
+     * @param ClassMetadata<object> $class
+     * @param mixed[]               $id
+     */
+    private function setEmbeddableGhosts(ClassMetadata $class, object $entity, array $id): void
+    {
+        // embeddedClasses is ordered: top-level entries appear before
+        // nested ones (which carry a declaredField), so the loop can
+        // safely reference already-created parent ghosts.
+        $embeddableGhosts = [];
+        foreach ($class->embeddedClasses as $property => $embeddableMapping) {
+            $embeddableGhost             = $this->em->getProxyFactory()->getEmbeddableProxy(
+                $embeddableMapping->class,
+                $entity,
+                $id,
+            );
+            $embeddableGhosts[$property] = $embeddableGhost;
+
+            if ($embeddableMapping->declaredField !== null) {
+                // Nested embeddable: wire it onto its parent embeddable ghost.
+                PropertyAccessorFactory::createPropertyAccessor(
+                    $class->embeddedClasses[$embeddableMapping->declaredField]->class,
+                    $embeddableMapping->originalField,
+                )->setValue($embeddableGhosts[$embeddableMapping->declaredField], $embeddableGhost);
+            } else {
+                // Top-level embeddable: wire it directly onto the entity ghost.
+                $class->propertyAccessors[$property]->setValue($entity, $embeddableGhost);
+            }
+        }
     }
 
     /**
