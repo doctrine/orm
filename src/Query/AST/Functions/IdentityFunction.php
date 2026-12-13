@@ -43,15 +43,18 @@ class IdentityFunction extends FunctionNode
         $joinColumn = reset($assoc->joinColumns);
 
         if ($this->fieldMapping !== null) {
-            if (! isset($targetEntity->fieldMappings[$this->fieldMapping])) {
+            if (isset($targetEntity->fieldMappings[$this->fieldMapping])) {
+                $referencedColumnName = $targetEntity->fieldMappings[$this->fieldMapping]->columnName;
+            } elseif ($targetEntity->isIdentifier($this->fieldMapping) && $targetEntity->isAssociationWithSingleJoinColumn($this->fieldMapping)) {
+                $referencedColumnName = $targetEntity->getSingleAssociationJoinColumnName($this->fieldMapping);
+            } else {
                 throw new QueryException(sprintf('Undefined reference field mapping "%s"', $this->fieldMapping));
             }
 
-            $field      = $targetEntity->fieldMappings[$this->fieldMapping];
             $joinColumn = null;
 
             foreach ($assoc->joinColumns as $mapping) {
-                if ($mapping->referencedColumnName === $field->columnName) {
+                if ($mapping->referencedColumnName === $referencedColumnName) {
                     $joinColumn = $mapping;
 
                     break;
