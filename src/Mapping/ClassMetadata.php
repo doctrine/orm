@@ -52,6 +52,7 @@ use function func_num_args;
 use function implode;
 use function in_array;
 use function interface_exists;
+use function is_a;
 use function is_string;
 use function is_subclass_of;
 use function ltrim;
@@ -855,15 +856,19 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
         foreach ($this->embeddedClasses as $property => $embeddedClass) {
             if (isset($embeddedClass->declaredField)) {
                 assert($embeddedClass->originalField !== null);
-                $childAccessor = PropertyAccessorFactory::createPropertyAccessor(
-                    $this->embeddedClasses[$embeddedClass->declaredField]->class,
+                $parentEmbeddableClass = $this->embeddedClasses[$embeddedClass->declaredField]->class;
+                $declaringClass        = isset($embeddedClass->declared) && is_a($parentEmbeddableClass, $embeddedClass->declared, true)
+                    ? $embeddedClass->declared
+                    : $parentEmbeddableClass;
+                $childAccessor         = PropertyAccessorFactory::createPropertyAccessor(
+                    $declaringClass,
                     $embeddedClass->originalField,
                 );
 
                 $parentAccessors[$property] = new EmbeddablePropertyAccessor(
                     $parentAccessors[$embeddedClass->declaredField],
                     $childAccessor,
-                    $this->embeddedClasses[$embeddedClass->declaredField]->class,
+                    $parentEmbeddableClass,
                 );
 
                 continue;
@@ -882,7 +887,10 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
             if (isset($mapping->declaredField) && isset($parentAccessors[$mapping->declaredField])) {
                 assert($mapping->originalField !== null);
                 assert($mapping->originalClass !== null);
-                $accessor = PropertyAccessorFactory::createPropertyAccessor($mapping->originalClass, $mapping->originalField);
+                $declaringClass = isset($mapping->declared) && is_a($mapping->originalClass, $mapping->declared, true)
+                    ? $mapping->declared
+                    : $mapping->originalClass;
+                $accessor       = PropertyAccessorFactory::createPropertyAccessor($declaringClass, $mapping->originalField);
 
                 if ($mapping->enumType !== null) {
                     $accessor = new EnumPropertyAccessor(

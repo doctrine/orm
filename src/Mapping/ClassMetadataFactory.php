@@ -509,6 +509,8 @@ class ClassMetadataFactory extends AbstractClassMetadataFactory
                     'originalField' => $embeddableClass->originalField ?: $property,
                 ],
             );
+
+            $parentClass->embeddedClasses[$prefix . '.' . $property]->declared = $embeddableClass->declared;
         }
     }
 

@@ -15,6 +15,10 @@ class PropertyAccessorFactory
     {
         $reflectionProperty = new ReflectionProperty($className, $propertyName);
 
+        if ($reflectionProperty->isReadOnly() && $reflectionProperty->class !== $className) {
+            $reflectionProperty = new ReflectionProperty($reflectionProperty->class, $propertyName);
+        }
+
         $accessor = PHP_VERSION_ID >= 80400
             ? RawValuePropertyAccessor::fromReflectionProperty($reflectionProperty)
             : ObjectCastPropertyAccessor::fromReflectionProperty($reflectionProperty);

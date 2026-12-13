@@ -82,6 +82,7 @@ use function extension_loaded;
 use function get_debug_type;
 use function implode;
 use function in_array;
+use function is_a;
 use function is_array;
 use function is_object;
 use function phpversion;
@@ -2956,8 +2957,13 @@ class UnitOfWork implements PropertyChangedListener
 
             if ($embeddableMapping->declaredField !== null) {
                 // Nested embeddable: wire it onto its parent embeddable ghost.
+                $parentEmbeddableClass = $class->embeddedClasses[$embeddableMapping->declaredField]->class;
+                $declaringClass        = isset($embeddableMapping->declared)
+                    && is_a($parentEmbeddableClass, $embeddableMapping->declared, true)
+                    ? $embeddableMapping->declared
+                    : $parentEmbeddableClass;
                 PropertyAccessorFactory::createPropertyAccessor(
-                    $class->embeddedClasses[$embeddableMapping->declaredField]->class,
+                    $declaringClass,
                     $embeddableMapping->originalField,
                 )->setValue($embeddableGhosts[$embeddableMapping->declaredField], $embeddableGhost);
             } else {
