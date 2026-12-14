@@ -1295,7 +1295,15 @@ class QueryBuilder implements Stringable
             throw new Query\QueryException('No aliases are set before invoking addCriteria().');
         }
 
-        $visitor = new QueryExpressionVisitor($this->getAllAliases());
+        $parameterNames = [];
+        foreach ($this->parameters as $parameter) {
+            $parameterNames[$parameter->getName()] = true;
+        }
+
+        $visitor = new QueryExpressionVisitor(
+            $allAliases,
+            static fn (string $name): bool => isset($parameterNames[$name]),
+        );
 
         $whereExpression = $criteria->getWhereExpression();
         if ($whereExpression) {

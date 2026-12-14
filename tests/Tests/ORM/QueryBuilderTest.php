@@ -7,6 +7,7 @@ namespace Doctrine\Tests\ORM;
 use BadMethodCallException;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\Common\Collections\Expr\Comparison as CriteriaComparison;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\Cache;
@@ -592,6 +593,96 @@ class QueryBuilderTest extends OrmTestCase
         self::assertEquals('alias1.field = :field AND alias1.field = :field_1', (string) $qb->getDQLPart('where'));
         self::assertNotNull($qb->getParameter('field'));
         self::assertNotNull($qb->getParameter('field_1'));
+    }
+
+    public function testAddSeparateCriteriaWithTheSameField(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('u')->from(CmsUser::class, 'u');
+
+        $lowerBound = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        $lowerBound->where(Criteria::expr()->gte('id', 10));
+        $upperBound = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        $upperBound->where(Criteria::expr()->lte('id', 20));
+
+        $qb->addCriteria($lowerBound)->addCriteria($upperBound);
+
+        self::assertSame('u.id >= :id AND u.id <= :id_1', (string) $qb->getDQLPart('where'));
+        self::assertCount(2, $qb->getParameters());
+        self::assertSame(10, $qb->getParameter('id')->getValue());
+        self::assertSame(20, $qb->getParameter('id_1')->getValue());
+    }
+
+    public function testAddCriteriaPreservesExistingParametersAndSkipsOccupiedSuffixes(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('u')->from(CmsUser::class, 'u')
+            ->where('u.username = :u_name AND u.name = :u_name_1')
+            ->setParameter('u_name', 'username', Types::STRING)
+            ->setParameter('u_name_1', 'name', Types::STRING);
+
+        $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        $criteria->where(Criteria::expr()->neq('u.name', 'excluded'));
+
+        $qb->addCriteria($criteria);
+
+        self::assertSame(
+            '(u.username = :u_name AND u.name = :u_name_1) AND u.name <> :u_name_2',
+            (string) $qb->getDQLPart('where'),
+        );
+        self::assertCount(3, $qb->getParameters());
+        self::assertSame('username', $qb->getParameter('u_name')->getValue());
+        self::assertSame(Types::STRING, $qb->getParameter('u_name')->getType());
+        self::assertSame('name', $qb->getParameter('u_name_1')->getValue());
+        self::assertSame(Types::STRING, $qb->getParameter('u_name_1')->getType());
+        self::assertSame('excluded', $qb->getParameter('u_name_2')->getValue());
+    }
+
+    public function testAddCriteriaWithoutBindingsPreservesExistingParameters(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('u')->from(CmsUser::class, 'u')->setParameter('group', 1);
+
+        $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        $criteria->where(Criteria::expr()->andX(
+            Criteria::expr()->eq('name', null),
+            Criteria::expr()->neq('username', null),
+            Criteria::expr()->memberOf(':group', 'u.groups'),
+        ));
+
+        $qb->addCriteria($criteria);
+
+        self::assertSame(
+            'u.name IS NULL AND u.username IS NOT NULL AND :group MEMBER OF u.groups',
+            (string) $qb->getDQLPart('where'),
+        );
+        self::assertCount(1, $qb->getParameters());
+        self::assertSame(1, $qb->getParameter('group')->getValue());
+    }
+
+    public function testInvalidCriteriaDoesNotPartiallyAddParameters(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('u')->from(CmsUser::class, 'u')
+            ->where('u.id = :id')->setParameter('id', 1);
+        $dql        = $qb->getDQL();
+        $parameters = $qb->getParameters()->toArray();
+
+        $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        $criteria->where(Criteria::expr()->andX(
+            Criteria::expr()->eq('name', 'name'),
+            new CriteriaComparison('username', 'invalid', 'username'),
+        ));
+
+        try {
+            $qb->addCriteria($criteria);
+            self::fail('The invalid comparison should have thrown an exception.');
+        } catch (RuntimeException $exception) {
+            self::assertSame('Unknown comparison operator: invalid', $exception->getMessage());
+        }
+
+        self::assertSame($dql, $qb->getDQL());
+        self::assertSame($parameters, $qb->getParameters()->toArray());
     }
 
     #[Group('DDC-2844')]

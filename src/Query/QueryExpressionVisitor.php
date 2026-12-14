@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM\Query;
 
+use Closure;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Expr\Comparison;
 use Doctrine\Common\Collections\Expr\CompositeExpression;
@@ -12,6 +13,7 @@ use Doctrine\Common\Collections\Expr\Value;
 use RuntimeException;
 
 use function count;
+use function max;
 use function str_replace;
 use function str_starts_with;
 
@@ -32,9 +34,13 @@ class QueryExpressionVisitor extends ExpressionVisitor
     /** @var list<mixed> */
     private array $parameters = [];
 
-    /** @param mixed[] $queryAliases */
+    /**
+     * @param mixed[]                      $queryAliases
+     * @param (Closure(string): bool)|null $isParameterNameUsed
+     */
     public function __construct(
         private readonly array $queryAliases,
+        private readonly Closure|null $isParameterNameUsed = null,
     ) {
         $this->expr = new Expr();
     }
@@ -95,12 +101,16 @@ class QueryExpressionVisitor extends ExpressionVisitor
         }
 
         $parameterName = str_replace('.', '_', $comparison->getField());
+        $baseName      = $parameterName;
+        $suffix        = max(1, count($this->parameters));
+        $usedNames     = [];
 
         foreach ($this->parameters as $parameter) {
-            if ($parameter->getName() === $parameterName) {
-                $parameterName .= '_' . count($this->parameters);
-                break;
-            }
+            $usedNames[$parameter->getName()] = true;
+        }
+
+        while (isset($usedNames[$parameterName]) || ($this->isParameterNameUsed !== null && ($this->isParameterNameUsed)($parameterName))) {
+            $parameterName = $baseName . '_' . $suffix++;
         }
 
         $parameter   = new Parameter($parameterName, $this->walkValue($comparison->getValue()));
