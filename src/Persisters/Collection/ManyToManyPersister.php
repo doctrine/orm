@@ -92,12 +92,25 @@ class ManyToManyPersister extends AbstractCollectionPersister
             throw new BadMethodCallException('Selecting a collection by index is only supported on indexed collections.');
         }
 
-        $persister = $this->uow->getEntityPersister($mapping->targetEntity);
         $mappedKey = $mapping->isOwningSide()
             ? $mapping->inversedBy
             : $mapping->mappedBy;
 
-        assert($mappedKey !== null);
+        if ($mappedKey === null) {
+            // Unidirectional association: there is no property on the target entity that points to the owner.
+            // Check the join table (this applies the SQL filters), then let the entity manager load the entity.
+            $targetClass = $this->em->getClassMetadata($mapping->targetEntity);
+
+            if ($targetClass->identifier !== [$mapping->indexBy()]) {
+                throw new BadMethodCallException('Selecting a unidirectional association by index is only supported if it is indexed by a single identifier field.');
+            }
+
+            return $this->containsKey($collection, $index)
+                ? $this->em->find($mapping->targetEntity, $index)
+                : null;
+        }
+
+        $persister = $this->uow->getEntityPersister($mapping->targetEntity);
 
         return $persister->load(
             [$mappedKey => $collection->getOwner(), $mapping->indexBy() => $index],
