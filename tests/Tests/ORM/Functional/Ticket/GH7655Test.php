@@ -24,7 +24,7 @@ final class GH7655Test extends OrmFunctionalTestCase
     }
 
     #[DataProvider('provideBetweenPredicates')]
-    public function testParenthesizedLeftOperand(string $predicate, int $expectedId): void
+    public function testBetweenWithArithmeticLeftOperand(string $predicate, int $expectedId): void
     {
         $item = $this->_em->createQuery('SELECT i FROM ' . GH7655Item::class . ' i WHERE ' . $predicate)
             ->getSingleResult();
@@ -40,6 +40,9 @@ final class GH7655Test extends OrmFunctionalTestCase
 
         yield 'arithmetic BETWEEN' => ['(i.id - 1) BETWEEN 2 AND 4', 4];
         yield 'arithmetic NOT BETWEEN' => ['(i.id - 1) NOT BETWEEN 2 AND 4', 1];
+        yield 'multiplication after parentheses' => ['(i.id - 1) * 2 BETWEEN 2 AND 8', 4];
+        yield 'multiplication after parentheses with NOT BETWEEN' => ['(i.id - 1) * 2 NOT BETWEEN 5 AND 7', 1];
+        yield 'addition before parentheses' => ['i.id + (i.id - 1) BETWEEN 6 AND 8', 4];
         yield 'subquery BETWEEN' => [$subquery . ' BETWEEN 2 AND 4', 4];
         yield 'subquery NOT BETWEEN' => [$subquery . ' NOT BETWEEN 2 AND 4', 1];
     }
