@@ -11,6 +11,7 @@ use Doctrine\Tests\Models\Generic\DateTimeModel;
 use Doctrine\Tests\Models\Tweet\Tweet;
 use Doctrine\Tests\Models\Tweet\User;
 use Doctrine\Tests\OrmFunctionalTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function defined;
 
@@ -184,5 +185,73 @@ class EntityRepositoryCriteriaTest extends OrmFunctionalTestCase
         self::assertTrue($tweets->contains($tweet));
 
         self::assertFalse($tweets->isInitialized());
+    }
+
+    #[DataProvider('countLimitOffsetProvider')]
+    public function testCountRespectsMaxResultsAndFirstResult(
+        int|null $firstResult,
+        int|null $maxResults,
+        int $expectedCount,
+        bool $expectedEmpty,
+    ): void {
+        $this->loadFixture();
+        $repository = $this->_em->getRepository(DateTimeModel::class);
+
+        $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
+        if ($firstResult !== null) {
+            $criteria->setFirstResult($firstResult);
+        }
+
+        if ($maxResults !== null) {
+            $criteria->setMaxResults($maxResults);
+        }
+
+        $dates = $repository->matching($criteria);
+        self::assertInstanceOf(LazyCriteriaCollection::class, $dates);
+        self::assertFalse($dates->isInitialized());
+        self::assertCount($expectedCount, $dates);
+        self::assertSame($expectedEmpty, $dates->isEmpty());
+        self::assertFalse($dates->isInitialized());
+
+        self::assertCount($expectedCount, $dates->toArray());
+        self::assertTrue($dates->isInitialized());
+        self::assertCount($expectedCount, $dates);
+        self::assertSame($expectedEmpty, $dates->isEmpty());
+    }
+
+    /** @return array<string, array{int|null, int|null, int, bool}> */
+    public static function countLimitOffsetProvider(): array
+    {
+        return [
+            'max results lower than total' => [null, 2, 2, false],
+            'max results higher than total' => [null, 5, 3, false],
+            'zero max results' => [null, 0, 0, true],
+            'first result within total' => [2, null, 1, false],
+            'first result exceeds total' => [5, null, 0, true],
+            'first result and lower max results' => [1, 1, 1, false],
+            'first result and higher max results' => [2, 5, 1, false],
+        ];
+    }
+
+    public function testCountRespectsMaxResultsWithWhereConstraint(): void
+    {
+        $this->loadFixture();
+        $repository = $this->_em->getRepository(DateTimeModel::class);
+
+        // 2 rows match <= today, capped to 1
+        $criteria = (defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())
+            ->where(Criteria::expr()->lte('datetime', new DateTimeImmutable('today')))
+            ->setMaxResults(1);
+        $dates    = $repository->matching($criteria);
+
+        self::assertInstanceOf(LazyCriteriaCollection::class, $dates);
+        self::assertFalse($dates->isInitialized());
+        self::assertCount(1, $dates);
+        self::assertFalse($dates->isEmpty());
+        self::assertFalse($dates->isInitialized());
+        self::assertCount(1, $dates->toArray());
+        self::assertTrue($dates->isInitialized());
+        self::assertCount(1, $dates);
+        self::assertFalse($dates->isEmpty());
     }
 }

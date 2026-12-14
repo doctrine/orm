@@ -11,6 +11,9 @@ use Doctrine\Common\Collections\ReadableCollection;
 use Doctrine\Common\Collections\Selectable;
 use Doctrine\ORM\Persisters\Entity\EntityPersister;
 
+use function max;
+use function min;
+
 /**
  * A lazy collection that allows a fast count when using criteria object
  * Once count gets executed once without collection being initialized, result
@@ -47,7 +50,23 @@ class LazyCriteriaCollection extends AbstractLazyCollection implements Selectabl
             return $this->count;
         }
 
-        return $this->count = $this->entityPersister->count($this->criteria);
+        $maxResults = $this->criteria->getMaxResults();
+        if ($maxResults === 0) {
+            return $this->count = 0;
+        }
+
+        $count = $this->entityPersister->count($this->criteria);
+
+        $firstResult = $this->criteria->getFirstResult();
+        if ($firstResult !== null && $firstResult > 0) {
+            $count = max(0, $count - $firstResult);
+        }
+
+        if ($maxResults !== null && $maxResults > 0) {
+            $count = min($count, $maxResults);
+        }
+
+        return $this->count = $count;
     }
 
     /**
@@ -88,6 +107,12 @@ class LazyCriteriaCollection extends AbstractLazyCollection implements Selectabl
 
     protected function doInitialize(): void
     {
+        if ($this->criteria->getMaxResults() === 0) {
+            $this->collection = new ArrayCollection();
+
+            return;
+        }
+
         $elements         = $this->entityPersister->loadCriteria($this->criteria);
         $this->collection = new ArrayCollection($elements);
     }

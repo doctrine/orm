@@ -122,6 +122,129 @@ class LazyCriteriaCollectionTest extends TestCase
 
         self::assertFalse($this->lazyCriteriaCollection->isEmpty());
     }
+
+    public function testCountRespectsMaxResultsWhenLowerThanTotal(): void
+    {
+        $this->criteria->setMaxResults(3);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(10);
+
+        self::assertSame(3, $this->lazyCriteriaCollection->count());
+        self::assertSame(3, $this->lazyCriteriaCollection->count());
+        self::assertFalse($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountRespectsMaxResultsWhenHigherThanTotal(): void
+    {
+        $this->criteria->setMaxResults(10);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(3);
+
+        self::assertSame(3, $this->lazyCriteriaCollection->count());
+    }
+
+    public function testCountRespectsZeroMaxResults(): void
+    {
+        $this->criteria->setMaxResults(0);
+        $this->persister->expects(self::never())->method('count');
+
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountRespectsZeroMaxResultsWithPositiveFirstResult(): void
+    {
+        $this->criteria->setFirstResult(5)->setMaxResults(0);
+        $this->persister->expects(self::never())->method('count');
+
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+    }
+
+    public function testIsEmptyRespectsZeroMaxResultsWithoutPriorCount(): void
+    {
+        $this->criteria->setMaxResults(0);
+        $this->persister->expects(self::never())->method('count');
+
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testInitializeShortCircuitsOnZeroMaxResults(): void
+    {
+        $this->criteria->setMaxResults(0);
+        $this->persister->expects(self::never())->method('loadCriteria');
+        $this->persister->expects(self::never())->method('count');
+
+        self::assertSame([], $this->lazyCriteriaCollection->toArray());
+        self::assertTrue($this->lazyCriteriaCollection->isInitialized());
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountRespectsZeroFirstResult(): void
+    {
+        $this->criteria->setFirstResult(0);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(10);
+
+        self::assertSame(10, $this->lazyCriteriaCollection->count());
+    }
+
+    public function testCountRespectsFirstResult(): void
+    {
+        $this->criteria->setFirstResult(4);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(10);
+
+        self::assertSame(6, $this->lazyCriteriaCollection->count());
+        self::assertFalse($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountReturnsZeroWhenFirstResultEqualsTotal(): void
+    {
+        $this->criteria->setFirstResult(4);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(4);
+
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountReturnsZeroWhenFirstResultExceedsTotal(): void
+    {
+        $this->criteria->setFirstResult(10);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(4);
+
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testIsEmptyReturnsTrueWhenFirstResultExceedsTotalWithoutPriorCount(): void
+    {
+        $this->criteria->setFirstResult(10);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(4);
+
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountReturnsZeroWhenFirstResultExceedsTotalWithMaxResults(): void
+    {
+        $this->criteria->setFirstResult(10)->setMaxResults(5);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(4);
+
+        self::assertSame(0, $this->lazyCriteriaCollection->count());
+        self::assertTrue($this->lazyCriteriaCollection->isEmpty());
+    }
+
+    public function testCountRespectsFirstResultAndMaxResultsTogether(): void
+    {
+        $this->criteria->setFirstResult(7)->setMaxResults(5);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(10);
+
+        self::assertSame(3, $this->lazyCriteriaCollection->count());
+    }
+
+    public function testCountRespectsFirstResultAndLowerMaxResultsTogether(): void
+    {
+        $this->criteria->setFirstResult(2)->setMaxResults(3);
+        $this->persister->expects(self::once())->method('count')->with($this->criteria)->willReturn(10);
+
+        self::assertSame(3, $this->lazyCriteriaCollection->count());
+    }
 }
 
 class LazyCriteriaCollectionTestObject
