@@ -123,6 +123,8 @@ class SchemaValidator
             array_push($ce, ...$this->validatePropertiesTypes($class));
         }
 
+        $joinColumnAssociations = [];
+
         foreach ($class->associationMappings as $fieldName => $assoc) {
             if (! class_exists($assoc->targetEntity) || $cmf->isTransient($assoc->targetEntity)) {
                 $ce[] = "The target entity '" . $assoc->targetEntity . "' specified on " . $class->name . '#' . $fieldName . ' is unknown or not an entity.';
@@ -245,8 +247,27 @@ class SchemaValidator
                                 "' are missing.";
                     }
                 } elseif ($assoc->isToOneOwningSide()) {
+                    $tableClass = $class->name;
+                    if ($class->isInheritanceTypeJoined() && isset($assoc->inherited)) {
+                        $tableClass = $assoc->inherited;
+                    }
+
                     $identifierColumns = $targetMetadata->getIdentifierColumnNames();
                     foreach ($assoc->joinColumns as $joinColumn) {
+                        $previousField = $joinColumnAssociations[$tableClass][$joinColumn->name] ?? null;
+                        if ($previousField === null) {
+                            $joinColumnAssociations[$tableClass][$joinColumn->name] = $fieldName;
+                        } elseif ($previousField !== $fieldName) {
+                            $ce[] = sprintf(
+                                "The join column '%s' is shared by associations '%s#%s' and '%s#%s'.",
+                                $joinColumn->name,
+                                $class->name,
+                                $previousField,
+                                $class->name,
+                                $fieldName,
+                            );
+                        }
+
                         if (! in_array($joinColumn->referencedColumnName, $identifierColumns, true)) {
                             $ce[] = "The referenced column name '" . $joinColumn->referencedColumnName . "' " .
                                     "has to be a primary key column on the target entity class '" . $targetMetadata->name . "'.";

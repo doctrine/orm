@@ -31,7 +31,7 @@ class City
 
     /** @var Admin1 */
     #[JoinColumn(name: 'admin1', referencedColumnName: 'id')]
-    #[JoinColumn(name: 'country', referencedColumnName: 'country')]
+    #[JoinColumn(name: 'admin1_country', referencedColumnName: 'country')]
     #[ManyToOne(targetEntity: 'Admin1')]
     #[Cache]
     public $admin1;
