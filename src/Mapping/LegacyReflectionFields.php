@@ -16,6 +16,7 @@ use Traversable;
 
 use function array_keys;
 use function assert;
+use function is_a;
 use function is_string;
 use function str_contains;
 use function str_replace;
@@ -69,7 +70,11 @@ class LegacyReflectionFields implements ArrayAccess, IteratorAggregate
             assert(is_string($fieldName));
 
             if (isset($this->classMetadata->fieldMappings[$field]) && $this->classMetadata->fieldMappings[$field]->originalClass !== null) {
-                $className = $this->classMetadata->fieldMappings[$field]->originalClass;
+                $originalClass = $this->classMetadata->fieldMappings[$field]->originalClass;
+                $declared      = $this->classMetadata->fieldMappings[$field]->declared;
+                $className     = $declared !== null && is_a($originalClass, $declared, true)
+                    ? $declared
+                    : $originalClass;
             } elseif (isset($this->classMetadata->fieldMappings[$field]) && $this->classMetadata->fieldMappings[$field]->declared !== null) {
                 $className = $this->classMetadata->fieldMappings[$field]->declared;
             } elseif (isset($this->classMetadata->associationMappings[$field]) && $this->classMetadata->associationMappings[$field]->declared !== null) {
