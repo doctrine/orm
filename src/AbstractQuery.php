@@ -398,6 +398,30 @@ abstract class AbstractQuery
     }
 
     /**
+     * Returns the DBAL type of the identifier of an entity that is bound as a parameter.
+     *
+     * Returns null for other values, for composite identifiers and for identifiers that are associations.
+     */
+    protected function getEntityIdentifierType(mixed $value): string|null
+    {
+        if (! is_object($value) || $value instanceof BackedEnum || $value instanceof ClassMetadata) {
+            return null;
+        }
+
+        try {
+            $metadata = $this->em->getClassMetadata(DefaultProxyClassNameResolver::getClass($value));
+        } catch (MappingException | ORMMappingException) {
+            return null;
+        }
+
+        if ($metadata->isIdentifierComposite || ! isset($metadata->fieldMappings[$metadata->identifier[0]])) {
+            return null;
+        }
+
+        return $metadata->fieldMappings[$metadata->identifier[0]]->type;
+    }
+
+    /**
      * If no mapping is detected, trying to resolve the value as a Traversable
      */
     private function potentiallyProcessIterable(mixed $value): mixed
@@ -1032,8 +1056,12 @@ abstract class AbstractQuery
         $types      = [];
 
         foreach ($this->getParameters() as $parameter) {
-            $parameters[$parameter->getName()] = $this->processParameterValue($parameter->getValue());
-            $types[$parameter->getName()]      = $parameter->getType();
+            $value                             = $parameter->getValue();
+            $processedValue                    = $this->processParameterValue($value);
+            $parameters[$parameter->getName()] = $processedValue;
+            $types[$parameter->getName()]      = ! $parameter->typeWasSpecified() && $processedValue !== $value
+                ? $this->getEntityIdentifierType($value) ?? $parameter->getType()
+                : $parameter->getType();
         }
 
         $sql = $this->getSQL();
