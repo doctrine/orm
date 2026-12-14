@@ -2581,10 +2581,6 @@ final class Parser
             $this->lexer->resetPeek();
         }
 
-        if ($token->type === TokenType::T_BETWEEN) {
-            return $this->BetweenExpression();
-        }
-
         if ($token->type === TokenType::T_LIKE) {
             return $this->LikeExpression();
         }
@@ -2610,7 +2606,15 @@ final class Parser
             return $this->EmptyCollectionComparisonExpression();
         }
 
-        return $this->ComparisonExpression();
+        // Arithmetic can continue after a path, function call or closing parenthesis.
+        $leftExpr = $this->ArithmeticExpression();
+        $operator = $this->lexer->isNextToken(TokenType::T_NOT) ? $this->lexer->glimpse() : $this->lexer->lookahead;
+
+        if ($operator?->type === TokenType::T_BETWEEN) {
+            return $this->finishBetweenExpression($leftExpr);
+        }
+
+        return $this->finishComparisonExpression($leftExpr);
     }
 
     /**
@@ -3048,8 +3052,12 @@ final class Parser
      */
     public function BetweenExpression(): AST\BetweenExpression
     {
-        $not        = false;
-        $arithExpr1 = $this->ArithmeticExpression();
+        return $this->finishBetweenExpression($this->ArithmeticExpression());
+    }
+
+    private function finishBetweenExpression(AST\ArithmeticExpression $expression): AST\BetweenExpression
+    {
+        $not = false;
 
         if ($this->lexer->isNextToken(TokenType::T_NOT)) {
             $this->match(TokenType::T_NOT);
@@ -3057,11 +3065,11 @@ final class Parser
         }
 
         $this->match(TokenType::T_BETWEEN);
-        $arithExpr2 = $this->ArithmeticExpression();
+        $lowerBound = $this->ArithmeticExpression();
         $this->match(TokenType::T_AND);
-        $arithExpr3 = $this->ArithmeticExpression();
+        $upperBound = $this->ArithmeticExpression();
 
-        return new AST\BetweenExpression($arithExpr1, $arithExpr2, $arithExpr3, $not);
+        return new AST\BetweenExpression($expression, $lowerBound, $upperBound, $not);
     }
 
     /**
@@ -3071,7 +3079,11 @@ final class Parser
     {
         $this->lexer->glimpse();
 
-        $leftExpr  = $this->ArithmeticExpression();
+        return $this->finishComparisonExpression($this->ArithmeticExpression());
+    }
+
+    private function finishComparisonExpression(AST\ArithmeticExpression $leftExpr): AST\ComparisonExpression
+    {
         $operator  = $this->ComparisonOperator();
         $rightExpr = $this->isNextAllAnySome()
             ? $this->QuantifiedExpression()
