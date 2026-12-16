@@ -69,6 +69,7 @@ class TypedNoDefaultPropertyAccessorTest extends OrmTestCase
         self::assertTrue($reflection->isUninitializedLazyObject($object), 'setValue(null) initialized the lazy object');
     }
 
+    #[RequiresPhp('>= 8.4.0')]
     public function testSetNullOnHookedPropertyLeavesItUninitialized(): void
     {
         $accessor = PropertyAccessorFactory::createPropertyAccessor(User::class, 'first');
