@@ -27,6 +27,42 @@ At this point, we recommend upgrading to PHP 8.4 first and then directly from
 ORM 2.19 to 3.5 and up so that you can skip the lazy ghost proxy generation
 and directly start using native lazy objects.
 
+# Upgrade to 3.9
+
+## Deprecate array access on association mappings
+
+Array access on instances of `Doctrine\ORM\Mapping\AssociationMapping` and its
+subclasses is deprecated and will be removed in Doctrine ORM 4.0.
+Read properties directly, for example `$mapping->targetEntity`. For computed
+values, call the corresponding method, such as `$mapping->type()`,
+`$mapping->isOwningSide()` or `$mapping->isCascadePersist()`.
+
+When assigning `$mapping->joinColumns`, pass a list of `JoinColumnMapping`
+objects. For `$mapping->joinTable`, pass a `JoinTableMapping` object.
+
+```diff
+-$target = $mapping['targetEntity'];
++$target = $mapping->targetEntity;
+
+-$type = $mapping['type'];
++$type = $mapping->type();
+
+-if (isset($mapping['inherited'])) {
++if (isset($mapping->inherited)) {
+     // ...
+ }
+
+-$mapping['joinColumns'] = [
+-    ['name' => 'user_id', 'referencedColumnName' => 'id'],
+-];
++$mapping->joinColumns = [
++    JoinColumnMapping::fromMappingArray(['name' => 'user_id', 'referencedColumnName' => 'id']),
++];
+
+-$mapping['joinTable'] = ['name' => 'users_groups'];
++$mapping->joinTable = JoinTableMapping::fromMappingArray(['name' => 'users_groups']);
+```
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns
