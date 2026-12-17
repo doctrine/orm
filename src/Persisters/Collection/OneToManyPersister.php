@@ -15,6 +15,7 @@ use Doctrine\ORM\PersistentCollection;
 use Doctrine\ORM\Utility\PersisterHelper;
 
 use function array_fill;
+use function array_intersect;
 use function array_keys;
 use function array_reverse;
 use function array_values;
@@ -184,7 +185,7 @@ class OneToManyPersister extends AbstractCollectionPersister
 
         if ($targetClass->isInheritanceTypeSingleTable()) {
             $discriminatorColumn = $targetClass->getDiscriminatorColumn();
-            $discriminatorValues = $targetClass->discriminatorValue ? [$targetClass->discriminatorValue] : array_keys($targetClass->discriminatorMap);
+            $discriminatorValues = array_keys(array_intersect($targetClass->discriminatorMap, [$targetClass->name, ...$targetClass->subClasses]));
             $statement          .= ' AND ' . $discriminatorColumn->name . ' IN (' . implode(', ', array_fill(0, count($discriminatorValues), '?')) . ')';
             foreach ($discriminatorValues as $discriminatorValue) {
                 $parameters[] = $discriminatorValue;
