@@ -828,7 +828,7 @@ deprecated and will no longer be possible in 4.0.
 Using array access on instances of the following classes is deprecated:
 
 - `Doctrine\ORM\Mapping\DiscriminatorColumnMapping`
-- `Doctrine\ORM\Mapping\EmbedClassMapping`
+- `Doctrine\ORM\Mapping\EmbeddedClassMapping`
 - `Doctrine\ORM\Mapping\FieldMapping`
 - `Doctrine\ORM\Mapping\JoinColumnMapping`
 - `Doctrine\ORM\Mapping\JoinTableMapping`
