@@ -56,6 +56,7 @@ use Doctrine\ORM\Utility\IdentifierFlattener;
 use Doctrine\Persistence\PropertyChangedListener;
 use Exception;
 use InvalidArgumentException;
+use ReflectionClass;
 use RuntimeException;
 use Stringable;
 use Symfony\Component\Uid\AbstractUid;
@@ -64,6 +65,7 @@ use UnexpectedValueException;
 
 use function array_chunk;
 use function array_combine;
+use function array_diff;
 use function array_diff_key;
 use function array_filter;
 use function array_flip;
@@ -325,6 +327,14 @@ class UnitOfWork implements PropertyChangedListener
      * @var array<int, list<string>>
      */
     private array $partialObjectLoadedFields = [];
+
+    /**
+     * Deferred inverse-side to-one associations, keyed by owner object id then field,
+     * resolved by initializeLazyInverseAssociations() when the owner ghost initializes.
+     *
+     * @var array<int, array<string, AssociationMapping>>
+     */
+    private array $pendingLazyInverseToOne = [];
 
     /**
      * Map of Entity Class-Names and corresponding IDs that should eager loaded when requested.
@@ -1341,6 +1351,7 @@ class UnitOfWork implements PropertyChangedListener
                 $this->originalEntityData[$oid],
                 $this->entityStates[$oid],
                 $this->partialObjectLoadedFields[$oid],
+                $this->pendingLazyInverseToOne[$oid],
             );
 
             // Entity with this $oid after deletion treated as NEW, even if the $oid
@@ -2152,6 +2163,7 @@ class UnitOfWork implements PropertyChangedListener
                     $this->entityStates[$oid],
                     $this->originalEntityData[$oid],
                     $this->partialObjectLoadedFields[$oid],
+                    $this->pendingLazyInverseToOne[$oid],
                 );
                 break;
             case self::STATE_NEW:
@@ -2492,6 +2504,7 @@ class UnitOfWork implements PropertyChangedListener
         $this->extraUpdates                     =
         $this->readOnlyObjects                  =
         $this->partialObjectLoadedFields        =
+        $this->pendingLazyInverseToOne          =
         $this->pendingCollectionElementRemovals =
         $this->visitedCollections               =
         $this->eagerLoadingEntities             =
@@ -2571,6 +2584,8 @@ class UnitOfWork implements PropertyChangedListener
         // Used to avoid overwriting user-modified fields and to preserve the partial snapshot
         // in originalEntityData for correct changeset computation.
         $existingData = [];
+
+        $lazyInverseToOne = [];
 
         if (isset($this->identityMap[$class->rootEntityName][$idHash])) {
             $entity = $this->identityMap[$class->rootEntityName][$idHash];
@@ -2699,10 +2714,26 @@ class UnitOfWork implements PropertyChangedListener
         } else {
             $allowsPartialLazyObject = $this->em->getConfiguration()->isNativeLazyObjectsEnabled()
                 && isset($hints['isPartial']) && $hints['isPartial'];
+
+            if (! $allowsPartialLazyObject) {
+                $lazyInverseToOne = $this->getDeferrableInverseToOneFields($class, $hints);
+            }
+
             if ($allowsPartialLazyObject) {
                 $entity = $this->em->getProxyFactory()->getProxy($class->name, $id, false);
 
                 $this->setEmbeddableGhosts($class, $entity, $id);
+            } elseif ($lazyInverseToOne !== []) {
+                // The inverse side has no FK here and may legitimately be null, so it cannot
+                // be a target proxy. Hydrate the owner as a lazy ghost with the inverse
+                // properties deferred; accessing one runs initializeLazyInverseAssociations().
+                $uow    = $this;
+                $entity = $class->reflClass->newLazyGhost(
+                    static function (object $object) use ($uow): void {
+                        $uow->initializeLazyInverseAssociations($object);
+                    },
+                    ReflectionClass::SKIP_INITIALIZATION_ON_SERIALIZE,
+                );
             } else {
                 $entity = $class->newInstance();
             }
@@ -2759,7 +2790,14 @@ class UnitOfWork implements PropertyChangedListener
                             continue 2;
                         }
 
-                        // Inverse side of x-to-one can never be lazy
+                        // Inverse side of x-to-one is eager — unless the owner is a lazy ghost
+                        // for exactly this; then defer it (see initializeLazyInverseAssociations()).
+                        if (isset($lazyInverseToOne[$field])) {
+                            $this->pendingLazyInverseToOne[$oid][$field] = $assoc;
+
+                            continue 2;
+                        }
+
                         $class->propertyAccessors[$field]->setValue($entity, $this->getEntityPersister($assoc->targetEntity)->loadOneToOneEntity($assoc, $entity));
 
                         continue 2;
@@ -2924,12 +2962,89 @@ class UnitOfWork implements PropertyChangedListener
             }
         }
 
+        if (isset($this->pendingLazyInverseToOne[$oid])) {
+            // Track every other property as loaded so change computation still processes the
+            // ghost but skips the deferred fields until they resolve (see computeChangeSets()).
+            $this->markAsPartiallyLoaded($entity, array_values(array_diff(
+                array_keys($class->propertyAccessors),
+                array_keys($this->pendingLazyInverseToOne[$oid]),
+            )));
+        }
+
         $this->forgetPartialLoadIfInitialized($class, $entity, $oid);
 
         // defer invoking of postLoad event to hydration complete step
         $this->hydrationCompleteHandler->deferPostLoadInvoking($class, $entity);
 
         return $entity;
+    }
+
+    /**
+     * Inverse-side to-one associations to defer: lazy and not fetch-joined. Empty unless enabled.
+     *
+     * @param ClassMetadata<object> $class
+     * @param array<string, mixed>  $hints
+     *
+     * @return array<string, AssociationMapping>
+     */
+    private function getDeferrableInverseToOneFields(ClassMetadata $class, array $hints): array
+    {
+        $config = $this->em->getConfiguration();
+
+        if (! $config->isLazyInverseToOneAssociationsEnabled() || ! $config->isNativeLazyObjectsEnabled()) {
+            return [];
+        }
+
+        $fields = [];
+
+        foreach ($class->associationMappings as $field => $assoc) {
+            if (! $assoc->isToOne() || $assoc->isOwningSide()) {
+                continue;
+            }
+
+            if ($assoc->fetch !== ClassMetadata::FETCH_LAZY) {
+                continue;
+            }
+
+            // Already resolved by a fetch join for this query.
+            if (isset($hints['fetchAlias'], $hints['fetched'][$hints['fetchAlias']][$field])) {
+                continue;
+            }
+
+            $fields[$field] = $assoc;
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Resolves the owner ghost's deferred inverse-side to-one associations (the SELECT
+     * skipped during hydration), assigning each loaded entity or null.
+     *
+     * @internal Called by the lazy-ghost initializer closure only.
+     */
+    public function initializeLazyInverseAssociations(object $entity): void
+    {
+        $oid = spl_object_id($entity);
+
+        if (! isset($this->pendingLazyInverseToOne[$oid])) {
+            return;
+        }
+
+        $pending = $this->pendingLazyInverseToOne[$oid];
+        unset($this->pendingLazyInverseToOne[$oid]);
+
+        $class = $this->em->getClassMetadata($entity::class);
+
+        foreach ($pending as $field => $assoc) {
+            $value = $this->getEntityPersister($assoc->targetEntity)->loadOneToOneEntity($assoc, $entity);
+
+            $class->propertyAccessors[$field]->setValue($entity, $value);
+            $this->originalEntityData[$oid][$field] = $value;
+        }
+
+        // Fully loaded now: stop tracking it as partial, or a spurious update would be forced.
+        unset($this->partialObjectLoadedFields[$oid]);
     }
 
     /**

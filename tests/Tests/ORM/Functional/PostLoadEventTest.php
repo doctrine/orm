@@ -48,9 +48,9 @@ class PostLoadEventTest extends OrmFunctionalTestCase
     {
         $mockListener = $this->createMock(PostLoadListener::class);
 
-        // CmsUser and CmsAddres, because it's a ToOne inverse side on CmsUser
+        // CmsUser; CmsAddress (inverse side) adds one unless its load is deferred.
         $mockListener
-            ->expects(self::exactly(2))
+            ->expects(self::exactly($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled() ? 1 : 2))
             ->method('postLoad');
 
         $eventManager = $this->_em->getEventManager();
@@ -67,9 +67,9 @@ class PostLoadEventTest extends OrmFunctionalTestCase
     {
         $mockListener = $this->createMock(PostLoadListener::class);
 
-        // CmsUser (root), CmsAddress (ToOne inverse side), CmsEmail (joined association)
+        // CmsUser + CmsEmail (joined); CmsAddress (inverse side) adds one unless deferred.
         $mockListener
-            ->expects(self::exactly(3))
+            ->expects(self::exactly($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled() ? 2 : 3))
             ->method('postLoad');
 
         $eventManager = $this->_em->getEventManager();
@@ -86,9 +86,9 @@ class PostLoadEventTest extends OrmFunctionalTestCase
     {
         $mockListener = $this->createMock(PostLoadListener::class);
 
-        // CmsUser (root), CmsAddress (ToOne inverse side), 2 CmsPhonenumber (joined association)
+        // CmsUser + 2 CmsPhonenumber (joined); CmsAddress (inverse side) adds one unless deferred.
         $mockListener
-            ->expects(self::exactly(4))
+            ->expects(self::exactly($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled() ? 3 : 4))
             ->method('postLoad');
 
         $eventManager = $this->_em->getEventManager();
