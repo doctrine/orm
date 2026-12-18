@@ -17,7 +17,6 @@ use Doctrine\ORM\Utility\PersisterHelper;
 use function array_fill;
 use function array_keys;
 use function array_reverse;
-use function array_values;
 use function assert;
 use function count;
 use function defined;
@@ -249,8 +248,16 @@ class OneToManyPersister extends AbstractCollectionPersister
         $sql = $query->getSQL();
         assert(is_string($sql));
         $statement  = 'INSERT INTO ' . $tempTable . ' (' . $idColumnList . ') ' . $sql;
-        $parameters = array_values($sourceClass->getIdentifierValues($collection->getOwner()));
-        $numDeleted = $this->conn->executeStatement($statement, $parameters);
+        $identifier = $this->uow->getEntityIdentifier($collection->getOwner());
+        $parameters = [];
+        $types      = [];
+
+        foreach ($this->em->getMetadataFactory()->getOwningSide($mapping)->joinColumns as $joinColumn) {
+            $parameters[] = $identifier[$sourceClass->getFieldForColumn($joinColumn->referencedColumnName)];
+            $types[]      = PersisterHelper::getTypeOfColumn($joinColumn->referencedColumnName, $sourceClass, $this->em);
+        }
+
+        $numDeleted = $this->conn->executeStatement($statement, $parameters, $types);
 
         // 3) Delete records on each table in the hierarchy
         $classNames = [...$targetClass->parentClasses, ...[$targetClass->name], ...$targetClass->subClasses];
