@@ -6,7 +6,10 @@ namespace Doctrine\Tests\ORM\Functional;
 
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Column;
+use Doctrine\ORM\Mapping\Embeddable;
+use Doctrine\ORM\Mapping\Embedded;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
@@ -14,16 +17,17 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\OneToOne;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use RuntimeException;
+
+use function restore_error_handler;
+use function set_error_handler;
+
+use const E_WARNING;
 
 /**
- * The inverse side of a one-to-one association has no foreign key in its own row. When it
- * is not fetch-joined (e.g. a plain DQL select), it was historically loaded eagerly during
- * hydration — one extra SELECT per row, even when the association was never used. With
- * native lazy objects the owner is hydrated as a lazy ghost instead, deferring that SELECT
- * until the property is read and still resolving correctly to the related entity or null.
- *
- * find() by identifier is unaffected: the persister already LEFT JOINs the inverse side
- * into a single query there, so there is no extra query to defer.
+ * With the opt-in enabled, the inverse side of a one-to-one association (no FK in its own row,
+ * not fetch-joined) is deferred to first access instead of eagerly loaded during hydration.
+ * find() is unaffected: the persister already LEFT JOINs the inverse side into one query.
  */
 #[Group('GH-lazy-inverse-to-one')]
 class LazyInverseOneToOneLoadingTest extends OrmFunctionalTestCase
@@ -195,6 +199,119 @@ class LazyInverseOneToOneLoadingTest extends OrmFunctionalTestCase
         self::assertInstanceOf(LazyInverseCustomer::class, $cart->customer);
         $this->assertQueryCount(1);
     }
+
+    public function testInverseSideStillResolvesAfterClear(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Heidi', withCart: true);
+
+        $customer = $this->findCustomerByDql($customerId);
+        $this->_em->clear();
+
+        // Resolves after clear(): the pending mappings live in the initializer, not UoW state.
+        self::assertInstanceOf(LazyInverseCart::class, $customer->cart);
+    }
+
+    public function testReQueryDoesNotDiscardPendingScalarEdit(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Ivan', withCart: true);
+
+        $customer       = $this->findCustomerByDql($customerId);
+        $customer->name = 'Edited';
+
+        // Re-querying returns the same instance without clobbering the unflushed edit.
+        $again = $this->findCustomerByDql($customerId);
+        self::assertSame($customer, $again);
+        self::assertSame('Edited', $again->name);
+    }
+
+    public function testFlushDoesNotWarnForOwnerWithEmbeddable(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $this->createSchemaForModels(
+            LazyInverseEmbeddedCustomer::class,
+            LazyInverseEmbeddedCart::class,
+        );
+
+        $customer = new LazyInverseEmbeddedCustomer('Metropolis');
+        $this->_em->persist($customer);
+        $this->_em->persist(new LazyInverseEmbeddedCart($customer));
+        $this->_em->flush();
+        $id = $customer->id;
+        $this->_em->clear();
+
+        $customer = $this->_em
+            ->createQuery('SELECT c FROM ' . LazyInverseEmbeddedCustomer::class . ' c WHERE c.id = :id')
+            ->setParameter('id', $id)
+            ->getSingleResult();
+
+        // Flush must not warn: the partial-load field list excludes the embeddable root.
+        set_error_handler(static function (int $errno, string $errstr): bool {
+            throw new RuntimeException($errstr);
+        }, E_WARNING);
+        try {
+            $this->_em->flush();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame('Metropolis', $customer->address->city);
+    }
+
+    public function testPerQueryEagerFetchModeIsHonoured(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Judy', withCart: true);
+
+        $query = $this->_em
+            ->createQuery('SELECT c FROM ' . LazyInverseCustomer::class . ' c WHERE c.id = :id')
+            ->setParameter('id', $customerId);
+        $query->setFetchMode(LazyInverseCustomer::class, 'cart', ClassMetadata::FETCH_EAGER);
+        $customer = $query->getSingleResult();
+
+        // A per-query eager fetch mode overrides the lazy mapping, so the cart is already loaded.
+        $this->getQueryLog()->reset()->enable();
+        self::assertInstanceOf(LazyInverseCart::class, $customer->cart);
+        $this->assertQueryCount(0);
+    }
+
+    public function testFailedInverseLoadCanBeRetried(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Mallory', withCart: true);
+
+        $listener = new class {
+            public bool $shouldThrow = true;
+
+            public function postLoad(PostLoadEventArgs $args): void
+            {
+                if ($args->getObject() instanceof LazyInverseCart && $this->shouldThrow) {
+                    $this->shouldThrow = false;
+
+                    throw new RuntimeException('boom');
+                }
+            }
+        };
+        $this->_em->getEventManager()->addEventListener([Events::postLoad], $listener);
+
+        $customer = $this->findCustomerByDql($customerId);
+
+        try {
+            $customer->cart;
+            self::fail('The first access was expected to throw.');
+        } catch (RuntimeException) {
+            // First attempt failed while initializing the ghost.
+        }
+
+        // A second access must retry the load rather than silently yield null.
+        self::assertInstanceOf(LazyInverseCart::class, $customer->cart);
+    }
 }
 
 #[Entity]
@@ -230,6 +347,57 @@ class LazyInverseCart
     public LazyInverseCustomer $customer;
 
     public function __construct(LazyInverseCustomer $customer)
+    {
+        $this->customer = $customer;
+        $customer->cart = $this;
+    }
+}
+
+#[Embeddable]
+class LazyInverseAddress
+{
+    public function __construct(
+        #[Column(type: 'string')]
+        public string $city,
+    ) {
+    }
+}
+
+#[Entity]
+class LazyInverseEmbeddedCustomer
+{
+    /** @var int */
+    #[Id]
+    #[Column(type: 'integer')]
+    #[GeneratedValue]
+    public $id;
+
+    #[Embedded(class: LazyInverseAddress::class)]
+    public LazyInverseAddress $address;
+
+    #[OneToOne(targetEntity: LazyInverseEmbeddedCart::class, mappedBy: 'customer')]
+    public LazyInverseEmbeddedCart|null $cart = null;
+
+    public function __construct(string $city)
+    {
+        $this->address = new LazyInverseAddress($city);
+    }
+}
+
+#[Entity]
+class LazyInverseEmbeddedCart
+{
+    /** @var int */
+    #[Id]
+    #[Column(type: 'integer')]
+    #[GeneratedValue]
+    public $id;
+
+    #[OneToOne(targetEntity: LazyInverseEmbeddedCustomer::class, inversedBy: 'cart')]
+    #[JoinColumn(nullable: false)]
+    public LazyInverseEmbeddedCustomer $customer;
+
+    public function __construct(LazyInverseEmbeddedCustomer $customer)
     {
         $this->customer = $customer;
         $customer->cart = $this;
