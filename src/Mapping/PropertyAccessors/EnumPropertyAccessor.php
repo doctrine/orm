@@ -47,7 +47,7 @@ class EnumPropertyAccessor implements PropertyAccessor
     private function fromEnum($enum) // phpcs:ignore
     {
         if (is_array($enum)) {
-            return array_map(static function (BackedEnum $enum) {
+            return array_map(static function (BackedEnum $enum): int|string {
                 return $enum->value;
             }, $enum);
         }
