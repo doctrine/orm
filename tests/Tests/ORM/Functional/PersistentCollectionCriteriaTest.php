@@ -124,6 +124,9 @@ class PersistentCollectionCriteriaTest extends OrmFunctionalTestCase
         $result = $parent->associatedEntities->matching($criteria);
 
         $this->assertCount(1, $result);
-        $this->assertEquals('Bob', $result[0]->id1);
+        self::assertSame('Bob', $result->first()->id1);
+        self::assertFalse($parent->associatedEntities->isInitialized());
+        // The rot13 column stores Bob as Obo. The object hydrator indexes by the stored value.
+        self::assertSame(['Obo'], $result->getKeys());
     }
 }

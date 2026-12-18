@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM;
 
+use BackedEnum;
 use Doctrine\Common\Collections\AbstractLazyCollection;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -18,6 +19,7 @@ use UnexpectedValueException;
 
 use function array_combine;
 use function array_diff_key;
+use function array_key_exists;
 use function array_map;
 use function array_values;
 use function array_walk;
@@ -584,7 +586,7 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
         if ($association->isManyToMany()) {
             $persister = $this->getUnitOfWork()->getCollectionPersister($association);
 
-            return new ArrayCollection($persister->loadCriteria($this, $criteria));
+            return new ArrayCollection($this->indexLoadedElements($persister->loadCriteria($this, $criteria)));
         }
 
         $builder         = Criteria::expr();
@@ -600,8 +602,51 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
         $persister = $this->getUnitOfWork()->getEntityPersister($association->targetEntity);
 
         return $association->fetch === ClassMetadata::FETCH_EXTRA_LAZY
-            ? new LazyCriteriaCollection($persister, $criteria)
-            : new ArrayCollection($persister->loadCriteria($criteria));
+            ? new LazyCriteriaCollection($persister, $criteria, isset($association->indexBy) ? $this->indexLoadedElements(...) : null)
+            : new ArrayCollection($this->indexLoadedElements($persister->loadCriteria($criteria)));
+    }
+
+    /**
+     * Keys the elements loaded by matching() with the indexBy field of the association,
+     * like they are keyed when the collection is loaded or already initialized.
+     *
+     * @param array<int, mixed> $elements
+     *
+     * @return array<array-key, mixed>
+     */
+    private function indexLoadedElements(array $elements): array
+    {
+        $association = $this->getMapping();
+
+        $indexBy = $association->indexBy ?? null;
+
+        assert($this->typeClass !== null);
+
+        // A loaded collection is not indexed by an association either.
+        if ($indexBy === null || ! $this->typeClass->hasField($indexBy)) {
+            return $elements;
+        }
+
+        assert($this->em !== null);
+
+        $type       = $this->typeClass->getTypeOfField($indexBy);
+        $connection = $this->em->getConnection();
+        $uow        = $this->getUnitOfWork();
+        $indexed    = [];
+        foreach ($elements as $element) {
+            // ObjectHydrator uses the database column as the key, so read the loaded value, not unflushed changes.
+            $data  = $uow->getOriginalEntityData($element);
+            $value = array_key_exists($indexBy, $data) ? $data[$indexBy] : $this->typeClass->getFieldValue($element, $indexBy);
+            $key   = $connection->convertToDatabaseValue($value instanceof BackedEnum ? $value->value : $value, $type);
+
+            if ($key === null) {
+                $indexed[] = $element;
+            } else {
+                $indexed[$key] = $element;
+            }
+        }
+
+        return $indexed;
     }
 
     /**
