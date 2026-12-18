@@ -1817,10 +1817,10 @@ class SqlWalker
     public function walkDeleteClause(AST\DeleteClause $deleteClause): string
     {
         $class     = $this->em->getClassMetadata($deleteClause->abstractSchemaName);
-        $tableName = $class->getTableName();
-        $sql       = 'DELETE FROM ' . $this->quoteStrategy->getTableName($class, $this->platform);
+        $tableName = $this->quoteStrategy->getTableName($class, $this->platform);
+        $sql       = 'DELETE FROM ' . $tableName;
 
-        $this->setSQLTableAlias($tableName, $tableName, $deleteClause->aliasIdentificationVariable);
+        $this->setSQLTableAlias($class->getTableName(), $tableName, $deleteClause->aliasIdentificationVariable);
         $this->rootAliases[] = $deleteClause->aliasIdentificationVariable;
 
         return $sql;
@@ -1832,10 +1832,10 @@ class SqlWalker
     public function walkUpdateClause(AST\UpdateClause $updateClause): string
     {
         $class     = $this->em->getClassMetadata($updateClause->abstractSchemaName);
-        $tableName = $class->getTableName();
-        $sql       = 'UPDATE ' . $this->quoteStrategy->getTableName($class, $this->platform);
+        $tableName = $this->quoteStrategy->getTableName($class, $this->platform);
+        $sql       = 'UPDATE ' . $tableName;
 
-        $this->setSQLTableAlias($tableName, $tableName, $updateClause->aliasIdentificationVariable);
+        $this->setSQLTableAlias($class->getTableName(), $tableName, $updateClause->aliasIdentificationVariable);
         $this->rootAliases[] = $updateClause->aliasIdentificationVariable;
 
         return $sql . ' SET ' . implode(', ', array_map($this->walkUpdateItem(...), $updateClause->updateItems));

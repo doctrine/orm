@@ -182,4 +182,13 @@ class UpdateSqlGenerationTest extends OrmTestCase
             "UPDATE company_contracts SET fixPrice = (SELECT c0_.salary FROM company_employees c0_ INNER JOIN company_persons c1_ ON c0_.id = c1_.id LEFT JOIN company_managers c2_ ON c0_.id = c2_.id WHERE c1_.id = 2) WHERE (id = 1) AND discr IN ('fix')",
         );
     }
+
+    #[Group('GH-11744')]
+    public function testIdentityFunctionWithQuotedTableName(): void
+    {
+        $this->assertSqlGeneration(
+            'UPDATE Doctrine\Tests\Models\Quote\Phone p SET p.number = 1234 WHERE IDENTITY(p.user) IN (1, 2)',
+            'UPDATE "quote-phone" SET "phone-number" = 1234 WHERE "quote-phone"."user-id" IN (1, 2)',
+        );
+    }
 }
