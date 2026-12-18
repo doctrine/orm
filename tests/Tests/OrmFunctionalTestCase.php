@@ -957,6 +957,10 @@ abstract class OrmFunctionalTestCase extends OrmTestCase
 
         if (PHP_VERSION_ID >= 80400 && $this->getEnv('ENABLE_NATIVE_LAZY_OBJECTS', true)) {
             $config->enableNativeLazyObjects(true);
+
+            if ($this->getEnv('ENABLE_LAZY_INVERSE_TO_ONE', false)) {
+                $config->enableLazyInverseToOneAssociations(true);
+            }
         }
 
         $mappingDriver ??= AttributeDriverFactory::createAttributeDriver([

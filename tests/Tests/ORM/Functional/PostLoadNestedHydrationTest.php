@@ -190,7 +190,11 @@ class PostLoadNestedHydrationTest extends OrmFunctionalTestCase
         $this->eagerPhonenumbersQuery()->getResult();
 
         self::assertCount(3, $this->postLoadedOf(CmsUser::class));
-        self::assertCount(3, $this->postLoadedOf(CmsAddress::class));
+        // The inverse-side CmsAddress is not loaded during hydration when its load is deferred.
+        self::assertCount(
+            $this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled() ? 0 : 3,
+            $this->postLoadedOf(CmsAddress::class),
+        );
         self::assertCount(6, $this->postLoadedOf(CmsPhonenumber::class));
     }
 
@@ -198,21 +202,39 @@ class PostLoadNestedHydrationTest extends OrmFunctionalTestCase
     {
         $this->eagerPhonenumbersQuery()->getResult();
 
+        if ($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled()) {
+            // With the inverse side deferred, CmsAddress is not post-loaded during hydration and
+            // the phonenumbers load as one batch, so all users post-load before any phonenumber.
+            $expected = [
+                CmsUser::class,
+                CmsUser::class,
+                CmsUser::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+            ];
+        } else {
+            $expected = [
+                CmsAddress::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsUser::class,
+                CmsAddress::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsUser::class,
+                CmsAddress::class,
+                CmsPhonenumber::class,
+                CmsPhonenumber::class,
+                CmsUser::class,
+            ];
+        }
+
         self::assertSame(
-            [
-                CmsAddress::class,
-                CmsPhonenumber::class,
-                CmsPhonenumber::class,
-                CmsUser::class,
-                CmsAddress::class,
-                CmsPhonenumber::class,
-                CmsPhonenumber::class,
-                CmsUser::class,
-                CmsAddress::class,
-                CmsPhonenumber::class,
-                CmsPhonenumber::class,
-                CmsUser::class,
-            ],
+            $expected,
             array_map(static fn (object $entity): string => $entity::class, $this->postLoaded),
         );
     }

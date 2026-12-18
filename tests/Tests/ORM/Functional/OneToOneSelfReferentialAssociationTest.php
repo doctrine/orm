@@ -65,7 +65,15 @@ class OneToOneSelfReferentialAssociationTest extends OrmFunctionalTestCase
         $id = $this->createFixture();
 
         $customer = $this->_em->find(ECommerceCustomer::class, $id);
-        self::assertFalse($this->isUninitializedObject($customer->getMentor()));
+
+        if ($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled()) {
+            // A lazy ghost, but find() loaded its data, so reading it needs no extra query.
+            $this->getQueryLog()->reset()->enable();
+            self::assertSame('Obi-wan Kenobi', $customer->getMentor()->getName());
+            $this->assertQueryCount(0);
+        } else {
+            self::assertFalse($this->isUninitializedObject($customer->getMentor()));
+        }
     }
 
     public function testEagerLoadsAssociation(): void
