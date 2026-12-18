@@ -434,7 +434,7 @@ attribute to establish the relationship between the two classes.
     {
         #[Embedded(class: Address::class)]
         private $address;
-
+    }
 
 .. _attrref_embedded:
 
@@ -444,9 +444,10 @@ attribute to establish the relationship between the two classes.
 The embedded attribute is required on an entity's member variable,
 in order to specify that it is an embedded class.
 
-Required parameters:
-
--  **class**: The embeddable class
+Doctrine can infer the embeddable class from a property declared with a single
+class type, such as ``private Address $address``. For an untyped property or
+a union type such as ``Address|Location``, specify the ``class`` argument
+explicitly.
 
 .. _attrref_entity:
 
