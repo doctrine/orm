@@ -7,6 +7,8 @@ namespace Doctrine\ORM\Persisters\Collection;
 use BadMethodCallException;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\Expr\Comparison;
+use Doctrine\Common\Collections\Expr\CompositeExpression;
+use Doctrine\Common\Collections\Expr\Expression;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Cache\Persister\CompatOrderings;
@@ -15,17 +17,19 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\InverseSideMapping;
 use Doctrine\ORM\Mapping\ManyToManyAssociationMapping;
 use Doctrine\ORM\PersistentCollection;
-use Doctrine\ORM\Persisters\SqlValueVisitor;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Utility\PersisterHelper;
+use RuntimeException;
 use SortDirection;
 
 use function array_fill;
+use function array_keys;
 use function array_pop;
 use function assert;
 use function count;
 use function implode;
 use function in_array;
+use function is_array;
 use function reset;
 use function sprintf;
 
@@ -243,32 +247,13 @@ class ManyToManyPersister extends AbstractCollectionPersister
             $paramTypes[]   = PersisterHelper::getTypeOfColumn($value, $ownerMetadata, $this->em);
         }
 
-        $parameters = $this->expandCriteriaParameters($criteria);
+        $expression = $criteria->getWhereExpression();
+        if ($expression !== null) {
+            $whereClauses[] = $this->getCriteriaCondition($expression, $targetClass);
 
-        foreach ($parameters as $parameter) {
-            [$name, $value, $operator] = $parameter;
-
-            $field = $this->quoteStrategy->getColumnName($name, $targetClass, $this->platform);
-
-            if ($value === null && ($operator === Comparison::EQ || $operator === Comparison::NEQ)) {
-                $whereClauses[] = sprintf('te.%s %s NULL', $field, $operator === Comparison::EQ ? 'IS' : 'IS NOT');
-            } elseif ($operator === Comparison::IN || $operator === Comparison::NIN) {
-                $whereClauses[] = sprintf('te.%s %s (%s)', $field, $operator === Comparison::IN ? 'IN' : 'NOT IN', implode(', ', array_fill(0, count($value), '?')));
-                foreach ($value as $item) {
-                    foreach (PersisterHelper::convertToParameterValue($item, $this->em) as $itemValue) {
-                        $params[] = $itemValue;
-                    }
-
-                    foreach (PersisterHelper::inferParameterTypes($name, $item, $targetClass, $this->em) as $itemType) {
-                        $paramTypes[] = $itemType;
-                    }
-                }
-            } else {
-                $whereClauses[] = sprintf('te.%s %s ?', $field, $operator);
-
-                $params     = [...$params, ...PersisterHelper::convertToParameterValue($value, $this->em)];
-                $paramTypes = [...$paramTypes, ...PersisterHelper::inferParameterTypes($name, $value, $targetClass, $this->em)];
-            }
+            [$criteriaParams, $criteriaTypes] = $this->uow->getEntityPersister($targetClass->name)->expandCriteriaParameters($criteria);
+            $params                           = [...$params, ...$criteriaParams];
+            $paramTypes                       = [...$paramTypes, ...$criteriaTypes];
         }
 
         $tableName = $this->quoteStrategy->getTableName($targetClass, $this->platform);
@@ -724,27 +709,54 @@ class ManyToManyPersister extends AbstractCollectionPersister
         return [$quotedJoinTable, $whereClauses, $params, $types];
     }
 
-    /**
-     * Expands Criteria Parameters by walking the expressions and grabbing all
-     * parameters and types from it.
-     *
-     * @return mixed[][]
-     */
-    private function expandCriteriaParameters(Criteria $criteria): array
+    /** @param ClassMetadata<object> $targetClass */
+    private function getCriteriaCondition(Expression $expression, ClassMetadata $targetClass): string
     {
-        $expression = $criteria->getWhereExpression();
+        if ($expression instanceof CompositeExpression) {
+            $conditions = [];
+            foreach ($expression->getExpressionList() as $child) {
+                $conditions[] = $this->getCriteriaCondition($child, $targetClass);
+            }
 
-        if ($expression === null) {
-            return [];
+            return match ($expression->getType()) {
+                CompositeExpression::TYPE_AND => '(' . implode(' AND ', $conditions) . ')',
+                CompositeExpression::TYPE_OR => '(' . implode(' OR ', $conditions) . ')',
+                CompositeExpression::TYPE_NOT => 'NOT (' . $conditions[0] . ')',
+                default => throw new RuntimeException('Unknown composite ' . $expression->getType()),
+            };
         }
 
-        $valueVisitor = new SqlValueVisitor();
+        assert($expression instanceof Comparison);
+        $field    = 'te.' . $this->quoteStrategy->getColumnName($expression->getField(), $targetClass, $this->platform);
+        $value    = $expression->getValue()->getValue();
+        $operator = $expression->getOperator();
 
-        $expression->visit($valueVisitor);
+        if ($value === null && ($operator === Comparison::EQ || $operator === Comparison::NEQ)) {
+            return $field . ($operator === Comparison::EQ ? ' IS NULL' : ' IS NOT NULL');
+        }
 
-        [, $types] = $valueVisitor->getParamsAndTypes();
+        if ($operator !== Comparison::IN && $operator !== Comparison::NIN) {
+            return $field . ' ' . $operator . ' ?';
+        }
 
-        return $types;
+        $negate = $operator === Comparison::NIN;
+        $values = is_array($value) ? $value : [$value];
+        if ($values === []) {
+            return $negate ? '1=1' : '1=0';
+        }
+
+        $nonNullCount = count($values) - count(array_keys($values, null, true));
+        $nullClause   = $field . ($negate ? ' IS NOT NULL' : ' IS NULL');
+        if ($nonNullCount === 0) {
+            return $nullClause;
+        }
+
+        $inClause = sprintf('%s %s (%s)', $field, $negate ? 'NOT IN' : 'IN', implode(', ', array_fill(0, $nonNullCount, '?')));
+        if ($nonNullCount === count($values)) {
+            return $inClause;
+        }
+
+        return '(' . $inClause . ($negate ? ' AND ' : ' OR ') . $nullClause . ')';
     }
 
     private function getOrderingSql(Criteria $criteria, ClassMetadata $targetClass): string

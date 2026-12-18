@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Functional;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\Common\Collections\Expr\Expression;
 use Doctrine\ORM\LazyCriteriaCollection;
 use Doctrine\Tests\Models\Generic\DateTimeModel;
 use Doctrine\Tests\Models\Tweet\Tweet;
 use Doctrine\Tests\Models\Tweet\User;
 use Doctrine\Tests\OrmFunctionalTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function defined;
 
@@ -129,6 +132,47 @@ class EntityRepositoryCriteriaTest extends OrmFunctionalTestCase
         ));
 
         self::assertCount(1, $dates);
+    }
+
+    /** @param Closure(): Expression $expression */
+    #[DataProvider('listComparisonsWithNullOrEmptyLists')]
+    public function testListComparisonsWithNullOrEmptyListsOnRepository(Closure $expression, int $expectedCount): void
+    {
+        $this->loadNullFieldFixtures();
+        $repository = $this->_em->getRepository(DateTimeModel::class);
+
+        self::assertCount($expectedCount, $repository->matching(Criteria::create()->where($expression())));
+    }
+
+    /** @param Closure(): Expression $expression */
+    #[DataProvider('listComparisonsWithNullOrEmptyLists')]
+    public function testListComparisonsWithNullOrEmptyListsOnQueryBuilder(Closure $expression, int $expectedCount): void
+    {
+        $this->loadNullFieldFixtures();
+
+        $result = $this->_em->createQueryBuilder()
+            ->select('d')
+            ->from(DateTimeModel::class, 'd')
+            ->addCriteria(Criteria::create()->where($expression()))
+            ->getQuery()
+            ->getResult();
+
+        self::assertCount($expectedCount, $result);
+    }
+
+    /** @return iterable<string, array{Closure(): Expression, int}> */
+    public static function listComparisonsWithNullOrEmptyLists(): iterable
+    {
+        // one row has a NULL time, the other one has a time
+        yield 'IN empty list' => [static fn () => Criteria::expr()->in('time', []), 0];
+        yield 'negated IN empty list' => [static fn () => Criteria::expr()->not(Criteria::expr()->in('time', [])), 2];
+        yield 'IN only NULL' => [static fn () => Criteria::expr()->in('time', [null]), 1];
+        yield 'NOT IN empty list' => [static fn () => Criteria::expr()->notIn('time', []), 2];
+        yield 'NOT IN only NULL' => [static fn () => Criteria::expr()->notIn('time', [null]), 1];
+        yield 'IN NULL and a time' => [static fn () => Criteria::expr()->in('time', [null, '01:00:00']), 1];
+        yield 'IN NULL and the stored time' => [static fn () => Criteria::expr()->in('time', [null, '00:00:00']), 2];
+        yield 'NOT IN NULL and a time' => [static fn () => Criteria::expr()->notIn('time', [null, '01:00:00']), 1];
+        yield 'NOT IN NULL and the stored time' => [static fn () => Criteria::expr()->notIn('time', [null, '00:00:00']), 0];
     }
 
     public function testCanCountWithoutLoadingCollection(): void

@@ -167,6 +167,29 @@ class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
         );
     }
 
+    public function testSelectConditionStatementNotInWithNullAndEmptyLists(): void
+    {
+        self::assertEquals(
+            't0.id IS NOT NULL',
+            $this->persister->getSelectConditionStatementSQL('id', [null], null, Comparison::NIN),
+        );
+
+        self::assertEquals(
+            '(t0.id NOT IN (?) AND t0.id IS NOT NULL)',
+            $this->persister->getSelectConditionStatementSQL('id', [null, 123], null, Comparison::NIN),
+        );
+
+        self::assertEquals(
+            't0.id NOT IN (?, ?)',
+            $this->persister->getSelectConditionStatementSQL('id', [123, 234], null, Comparison::NIN),
+        );
+
+        self::assertEquals(
+            '1=1',
+            $this->persister->getSelectConditionStatementSQL('id', [], null, Comparison::NIN),
+        );
+    }
+
     public function testCountCondition(): void
     {
         $persister = new BasicEntityPersister($this->entityManager, $this->entityManager->getClassMetadata(NonAlphaColumnsEntity::class));
