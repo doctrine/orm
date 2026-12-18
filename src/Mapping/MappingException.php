@@ -374,7 +374,7 @@ class MappingException extends PersistenceMappingException implements ORMExcepti
             'The entries ' . implode(', ', $entries) . " in discriminator map of class '" . $className . "' is duplicated. " .
             'If the discriminator map is automatically generated you have to convert it to an explicit discriminator map now. ' .
             'The entries of the current map are: @DiscriminatorMap({' . implode(', ', array_map(
-                static fn ($a, $b) => sprintf("'%s': '%s'", $a, $b),
+                static fn ($a, $b): string => sprintf("'%s': '%s'", $a, $b),
                 array_keys($map),
                 array_values($map),
             )) . '})',

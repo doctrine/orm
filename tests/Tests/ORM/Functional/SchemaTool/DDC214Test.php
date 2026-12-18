@@ -81,7 +81,7 @@ class DDC214Test extends OrmFunctionalTestCase
 
         $sql = $this->_em->getConnection()->getDatabasePlatform()->getAlterSchemaSQL($schemaDiff);
 
-        $sql = array_filter($sql, static fn ($sql) => ! str_contains($sql, 'DROP'));
+        $sql = array_filter($sql, static fn ($sql): bool => ! str_contains($sql, 'DROP'));
 
         self::assertCount(0, $sql, 'SQL: ' . implode(PHP_EOL, $sql));
     }

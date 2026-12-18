@@ -162,7 +162,7 @@ final class CursorPage implements Page
     public function getItemsWithCursors(): array
     {
         return array_map(
-            fn (mixed $item) => new CursorItem($item, $this->getCursorForItem($item)),
+            fn (mixed $item): CursorItem => new CursorItem($item, $this->getCursorForItem($item)),
             $this->items,
         );
     }

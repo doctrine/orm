@@ -25,7 +25,7 @@ class DBAL483Test extends OrmFunctionalTestCase
 
         $updateSql = $this->getUpdateSchemaSqlForModels($class);
 
-        $updateSql = array_filter($updateSql, static fn ($sql) => str_contains($sql, 'DBAL483'));
+        $updateSql = array_filter($updateSql, static fn ($sql): bool => str_contains($sql, 'DBAL483'));
 
         self::assertCount(0, $updateSql);
     }

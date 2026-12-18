@@ -61,7 +61,7 @@ class GH11345Test extends OrmFunctionalTestCase
         // Collect only UPDATE statements in execution order.
         $updateSqls = array_values(array_filter(
             array_column($this->getQueryLog()->queries, 'sql'),
-            static fn (string $sql) => str_starts_with(strtoupper($sql), 'UPDATE'),
+            static fn (string $sql): bool => str_starts_with(strtoupper($sql), 'UPDATE'),
         ));
 
         self::assertCount(3, $updateSqls);
@@ -96,7 +96,7 @@ class GH11345Test extends OrmFunctionalTestCase
         // Collect only UPDATE statements in execution order.
         $updates = array_values(array_filter(
             $this->getQueryLog()->queries,
-            static fn (array $q) => str_starts_with(strtoupper($q['sql']), 'UPDATE'),
+            static fn (array $q): bool => str_starts_with(strtoupper($q['sql']), 'UPDATE'),
         ));
 
         self::assertCount(3, $updates);
