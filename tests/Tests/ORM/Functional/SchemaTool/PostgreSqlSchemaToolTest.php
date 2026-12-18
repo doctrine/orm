@@ -46,7 +46,7 @@ class PostgreSqlSchemaToolTest extends OrmFunctionalTestCase
             DDC1657Screen::class,
             DDC1657Avatar::class,
         );
-        $sql = array_filter($sql, static fn ($sql) => str_starts_with($sql, 'DROP SEQUENCE stonewood.'));
+        $sql = array_filter($sql, static fn ($sql): bool => str_starts_with($sql, 'DROP SEQUENCE stonewood.'));
 
         self::assertCount(0, $sql, implode("\n", $sql));
     }

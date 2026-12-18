@@ -149,7 +149,7 @@ class DDC2602PostLoadListener
             $fieldSelection = new DDC2602FieldSelection();
 
             $fieldSelection->field      = $field;
-            $fieldSelection->choiceList = $field->choiceList->filter(static fn ($choice) => in_array($choice->id, $choiceList, true));
+            $fieldSelection->choiceList = $field->choiceList->filter(static fn ($choice): bool => in_array($choice->id, $choiceList, true));
 
             $fieldList->add($fieldSelection);
         }

@@ -265,7 +265,7 @@ abstract class OrmTestCase extends TestCase
             ->setConstructorArgs([[], $this->createDriverStub($platform), self::createDbalConfiguration()])
             ->onlyMethods(['quote'])
             ->getMock();
-        $connection->method('quote')->willReturnCallback(static fn (string $input) => sprintf("'%s'", $input));
+        $connection->method('quote')->willReturnCallback(static fn (string $input): string => sprintf("'%s'", $input));
 
         return $connection;
     }

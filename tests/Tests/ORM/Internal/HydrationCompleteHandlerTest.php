@@ -61,7 +61,7 @@ class HydrationCompleteHandlerTest extends TestCase
                 $metadata,
                 Events::postLoad,
                 $entity,
-                self::callback(static fn (LifecycleEventArgs $args) => $entity === $args->getObject() && $entityManager === $args->getObjectManager()),
+                self::callback(static fn (LifecycleEventArgs $args): bool => $entity === $args->getObject() && $entityManager === $args->getObjectManager()),
                 $listenersFlag,
             );
 
@@ -115,7 +115,7 @@ class HydrationCompleteHandlerTest extends TestCase
                 self::logicalOr($metadata1, $metadata2),
                 Events::postLoad,
                 self::logicalOr($entity1, $entity2),
-                self::callback(static fn (LifecycleEventArgs $args) => in_array($args->getObject(), [$entity1, $entity2], true)
+                self::callback(static fn (LifecycleEventArgs $args): bool => in_array($args->getObject(), [$entity1, $entity2], true)
                     && $entityManager === $args->getObjectManager()),
                 $listenersFlag,
             );
