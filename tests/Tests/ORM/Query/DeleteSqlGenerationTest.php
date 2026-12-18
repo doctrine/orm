@@ -270,4 +270,13 @@ class DeleteSqlGenerationTest extends OrmTestCase
             'DELETE FROM cms_users WHERE (SELECT COUNT(*) FROM cms_users_groups c0_ WHERE c0_.user_id = cms_users.id) = 10',
         );
     }
+
+    #[Group('GH-11744')]
+    public function testIdentityFunctionWithQuotedTableName(): void
+    {
+        $this->assertSqlGeneration(
+            'DELETE Doctrine\Tests\Models\Quote\Phone p WHERE IDENTITY(p.user) IN (1, 2)',
+            'DELETE FROM "quote-phone" WHERE "quote-phone"."user-id" IN (1, 2)',
+        );
+    }
 }
