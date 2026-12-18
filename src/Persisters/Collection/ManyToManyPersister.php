@@ -609,20 +609,22 @@ class ManyToManyPersister extends AbstractCollectionPersister
         $params          = [];
         $types           = [];
 
-        $joinNeeded = ! in_array($indexBy, $targetClass->identifier, true);
+        $joinNeeded = $targetClass->isIdentifierComposite || ! in_array($indexBy, $targetClass->identifier, true);
 
-        if ($joinNeeded) { // extra join needed if indexBy is not a @id
+        if ($joinNeeded) { // extra join needed if indexBy is not the whole @id
             $joinConditions = [];
 
             foreach ($joinColumns as $joinTableColumn) {
-                $joinConditions[] = 't.' . $joinTableColumn->name . ' = tr.' . $joinTableColumn->referencedColumnName;
+                $joinColumnName   = $this->quoteStrategy->getJoinColumnName($joinTableColumn, $targetClass, $this->platform);
+                $refColumnName    = $this->quoteStrategy->getReferencedJoinColumnName($joinTableColumn, $targetClass, $this->platform);
+                $joinConditions[] = 't.' . $joinColumnName . ' = tr.' . $refColumnName;
             }
 
             $tableName        = $this->quoteStrategy->getTableName($targetClass, $this->platform);
             $quotedJoinTable .= ' JOIN ' . $tableName . ' tr ON ' . implode(' AND ', $joinConditions);
             $columnName       = $targetClass->getColumnName($indexBy);
 
-            $whereClauses[] = 'tr.' . $columnName . ' = ?';
+            $whereClauses[] = 'tr.' . $this->quoteStrategy->getColumnName($indexBy, $targetClass, $this->platform) . ' = ?';
             $params[]       = $key;
             $types[]        = PersisterHelper::getTypeOfColumn($columnName, $targetClass, $this->em);
         }
