@@ -77,6 +77,35 @@ class QueryExpressionVisitorTest extends TestCase
         ];
     }
 
+    public function testWalkInAndNotInWithNullValues(): void
+    {
+        $cb = new CriteriaBuilder();
+        $qb = new QueryBuilder();
+
+        self::assertEquals($qb->isNull('o.field'), $this->visitor->walkComparison($cb->in('field', [null])));
+        self::assertEquals($qb->isNotNull('o.field'), $this->visitor->walkComparison($cb->notIn('field', [null])));
+        self::assertCount(0, $this->visitor->getParameters());
+
+        $in = $this->visitor->walkComparison($cb->in('field', [null, 1, 2]));
+        self::assertEquals($qb->orX($qb->in('o.field', ':' . $this->visitor->getParameters()->last()->getName()), $qb->isNull('o.field')), $in);
+
+        $notIn = $this->visitor->walkComparison($cb->notIn('field', [2, null]));
+        self::assertEquals($qb->andX($qb->notIn('o.field', ':' . $this->visitor->getParameters()->last()->getName()), $qb->isNotNull('o.field')), $notIn);
+
+        self::assertSame(
+            [[1, 2], [2]],
+            $this->visitor->getParameters()->map(static fn (Parameter $parameter): mixed => $parameter->getValue())->getValues(),
+        );
+    }
+
+    public function testWalkNotInWithEmptyList(): void
+    {
+        $cb = new CriteriaBuilder();
+
+        self::assertEquals(new QueryBuilder\Comparison('1', '=', '1'), $this->visitor->walkComparison($cb->notIn('field', [])));
+        self::assertCount(0, $this->visitor->getParameters());
+    }
+
     public function testWalkAndCompositeExpression(): void
     {
         $cb   = new CriteriaBuilder();

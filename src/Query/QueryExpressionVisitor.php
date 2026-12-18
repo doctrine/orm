@@ -11,7 +11,10 @@ use Doctrine\Common\Collections\Expr\ExpressionVisitor;
 use Doctrine\Common\Collections\Expr\Value;
 use RuntimeException;
 
+use function array_filter;
+use function array_values;
 use function count;
+use function is_array;
 use function str_replace;
 use function str_starts_with;
 
@@ -108,14 +111,8 @@ class QueryExpressionVisitor extends ExpressionVisitor
 
         switch ($comparison->getOperator()) {
             case Comparison::IN:
-                $this->parameters[] = $parameter;
-
-                return $this->expr->in($field, $placeholder);
-
             case Comparison::NIN:
-                $this->parameters[] = $parameter;
-
-                return $this->expr->notIn($field, $placeholder);
+                return $this->walkListComparison($comparison->getOperator() === Comparison::NIN, $field, $placeholder, $parameter);
 
             case Comparison::EQ:
             case Comparison::IS:
@@ -171,6 +168,40 @@ class QueryExpressionVisitor extends ExpressionVisitor
 
                 throw new RuntimeException('Unknown comparison operator: ' . $comparison->getOperator());
         }
+    }
+
+    /**
+     * Treat NULL as a value and empty lists as constants, including when negated.
+     */
+    private function walkListComparison(bool $negate, string $field, string $placeholder, Parameter $parameter): mixed
+    {
+        $values = $parameter->getValue();
+
+        if ($values === []) {
+            return new Expr\Comparison('1', '=', $negate ? '1' : '0');
+        }
+
+        if (is_array($values)) {
+            $nonNullValues = array_values(array_filter($values, static fn (mixed $value): bool => $value !== null));
+            $hasNull       = count($nonNullValues) !== count($values);
+
+            if ($nonNullValues === []) {
+                return $negate ? $this->expr->isNotNull($field) : $this->expr->isNull($field);
+            }
+
+            if ($hasNull) {
+                $parameter->setValue($nonNullValues);
+                $this->parameters[] = $parameter;
+
+                return $negate
+                    ? $this->expr->andX($this->expr->notIn($field, $placeholder), $this->expr->isNotNull($field))
+                    : $this->expr->orX($this->expr->in($field, $placeholder), $this->expr->isNull($field));
+            }
+        }
+
+        $this->parameters[] = $parameter;
+
+        return $negate ? $this->expr->notIn($field, $placeholder) : $this->expr->in($field, $placeholder);
     }
 
     public function walkValue(Value $value): mixed

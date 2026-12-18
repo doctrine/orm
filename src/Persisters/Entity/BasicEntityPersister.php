@@ -1695,7 +1695,7 @@ class BasicEntityPersister implements EntityPersister
                 }
 
                 if ($value === []) {
-                    $selectedColumns[] = '1=0';
+                    $selectedColumns[] = $comparison === Comparison::NIN ? '1=1' : '1=0';
                     continue;
                 }
 
@@ -1707,7 +1707,11 @@ class BasicEntityPersister implements EntityPersister
                 $in = $column . ' ' . sprintf(self::$comparisonMap[$comparison], $placeholders);
 
                 if ($nullKeys) {
-                    if ($nonNullValues) {
+                    if ($comparison === Comparison::NIN) {
+                        $selectedColumns[] = $nonNullValues
+                            ? sprintf('(%s AND %s IS NOT NULL)', $in, $column)
+                            : $column . ' IS NOT NULL';
+                    } elseif ($nonNullValues) {
                         $selectedColumns[] = sprintf('(%s OR %s IS NULL)', $in, $column);
                     } else {
                         $selectedColumns[] = $column . ' IS NULL';
