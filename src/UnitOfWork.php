@@ -56,7 +56,6 @@ use Doctrine\ORM\Utility\IdentifierFlattener;
 use Doctrine\Persistence\PropertyChangedListener;
 use Exception;
 use InvalidArgumentException;
-use ReflectionClass;
 use RuntimeException;
 use Stringable;
 use Symfony\Component\Uid\AbstractUid;
@@ -2725,18 +2724,15 @@ class UnitOfWork implements PropertyChangedListener
 
                 $this->setEmbeddableGhosts($class, $entity, $id);
             } elseif ($lazyInverseToOne !== []) {
-                // The inverse side has no FK here and may legitimately be null, so it cannot
-                // be a target proxy. Hydrate the owner as a lazy ghost with the inverse
-                // properties deferred; accessing one runs initializeLazyInverseAssociations().
-                // The pending mappings are captured in the initializer so they survive a
-                // clear()/detach() and a failed load can be retried.
+                // The inverse side has no FK and may be null, so it cannot be a proxy: defer it
+                // on a lazy ghost instead. No SKIP_INITIALIZATION_ON_SERIALIZE, as it has no FK
+                // to reload from after unserialize.
                 $uow     = $this;
                 $pending = $lazyInverseToOne;
                 $entity  = $class->reflClass->newLazyGhost(
                     static function (object $object) use ($uow, $pending): void {
                         $uow->initializeLazyInverseAssociations($object, $pending);
                     },
-                    ReflectionClass::SKIP_INITIALIZATION_ON_SERIALIZE,
                 );
             } else {
                 $entity = $class->newInstance();
@@ -2909,6 +2905,10 @@ class UnitOfWork implements PropertyChangedListener
                     if ($assoc->inversedBy !== null && $assoc->isOneToOne() && $newValue !== null) {
                         $inverseAssoc = $targetClass->associationMappings[$assoc->inversedBy];
                         $targetClass->propertyAccessors[$inverseAssoc->fieldName]->setValue($newValue, $entity);
+
+                        // The back-reference may complete a deferred-inverse ghost; clear its
+                        // stale partial-load tracking so the unchanged owner does not flush an UPDATE.
+                        $this->forgetPartialLoadIfInitialized($targetClass, $newValue, spl_object_id($newValue));
                     }
 
                     break;

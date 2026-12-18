@@ -20,7 +20,9 @@ use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 
 use function restore_error_handler;
+use function serialize;
 use function set_error_handler;
+use function unserialize;
 
 use const E_WARNING;
 
@@ -306,11 +308,43 @@ class LazyInverseOneToOneLoadingTest extends OrmFunctionalTestCase
             $customer->cart;
             self::fail('The first access was expected to throw.');
         } catch (RuntimeException) {
-            // First attempt failed while initializing the ghost.
         }
 
-        // A second access must retry the load rather than silently yield null.
+        // A second access retries the load rather than yielding null.
         self::assertInstanceOf(LazyInverseCart::class, $customer->cart);
+    }
+
+    public function testNoPhantomUpdateWhenOwningSideHydratedSeparately(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Nancy', withCart: true);
+
+        // Hydrating the owning side separately completes the ghost via its back-reference;
+        // this must not leave stale partial-load tracking that fabricates an UPDATE.
+        $this->findCustomerByDql($customerId);
+        $this->_em->createQuery('SELECT ca FROM ' . LazyInverseCart::class . ' ca')->getResult();
+
+        $this->getQueryLog()->reset()->enable();
+        $this->_em->flush();
+        $this->assertQueryCount(0);
+
+        // Nor on any later flush.
+        $this->_em->flush();
+        $this->assertQueryCount(0);
+    }
+
+    public function testSerializingAnUnresolvedGhostKeepsItsInverseSide(): void
+    {
+        $this->skipWithoutNativeLazyObjects();
+
+        $customerId = $this->persistCustomer('Olivia', withCart: true);
+
+        // The unaccessed inverse side must survive the serialize round trip, not become null.
+        $customer = $this->findCustomerByDql($customerId);
+        $restored = unserialize(serialize($customer));
+
+        self::assertInstanceOf(LazyInverseCart::class, $restored->cart);
     }
 }
 
