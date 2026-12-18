@@ -31,12 +31,14 @@ use RuntimeException;
 
 use function array_diff;
 use function array_keys;
+use function array_unique;
 use function assert;
 use function count;
 use function implode;
 use function in_array;
 use function is_string;
 use function method_exists;
+use function preg_quote;
 use function preg_replace;
 use function reset;
 use function sprintf;
@@ -319,6 +321,13 @@ class LimitSubqueryOutputWalker extends SqlOutputWalker
         $selects = [];
         foreach ($orderByPathExpressions as $pathExpression) {
             assert($pathExpression->field !== null);
+
+            if ($pathExpression->type === PathExpression::TYPE_SINGLE_VALUED_ASSOCIATION) {
+                // The join columns are selected only for object hydration, but the
+                // outer query orders by them.
+                $this->getQuery()->setHint(Query::HINT_INCLUDE_META_COLUMNS, true);
+            }
+
             $idVar = $pathExpression->identificationVariable;
             $field = $pathExpression->field;
             if (! isset($selects[$idVar])) {
@@ -388,7 +397,10 @@ class LimitSubqueryOutputWalker extends SqlOutputWalker
         string $innerSql,
     ): string {
         [$searchPatterns, $replacements] = $this->generateSqlAliasReplacements();
-        $orderByItems                    = [];
+        // The inner query may have visited associations used only in WHERE.
+        $this->orderByPathExpressions = [];
+
+        $orderByItems = [];
 
         foreach ($orderByClause->orderByItems as $orderByItem) {
             // Walk order by item to get string representation of it and
@@ -464,6 +476,43 @@ class LimitSubqueryOutputWalker extends SqlOutputWalker
             // Compose search and replace patterns
             $searchPatterns[] = sprintf(self::ORDER_BY_PATH_EXPRESSION, $sqlTableAliasForFieldAlias, $columnName);
             $replacements[]   = $fieldAlias;
+        }
+
+        // A joined subclass can declare a different association with the same join column name.
+        $metaAliases = [];
+        foreach ($this->rsm->metaMappings as $columnAlias => $columnName) {
+            if (! isset($this->rsm->declaringClasses[$columnAlias])) {
+                continue;
+            }
+
+            $dqlAlias = $this->rsm->columnOwnerMap[$columnAlias];
+            $declared = $this->rsm->declaringClasses[$columnAlias];
+
+            $metaAliases[$dqlAlias][$declared][$columnName] = $columnAlias;
+        }
+
+        foreach ($metadataList as $dqlAlias => $class) {
+            foreach ($class->associationMappings as $assoc) {
+                if (! $assoc->isToOneOwningSide()) {
+                    continue;
+                }
+
+                $owningClass = isset($assoc->inherited) ? $this->em->getClassMetadata($assoc->inherited) : $class;
+                $tableAlias  = $this->getSQLTableAlias($owningClass->getTableName(), $dqlAlias);
+                $columns     = $metaAliases[$dqlAlias][$owningClass->name] ?? [];
+                foreach ($assoc->joinColumns as $joinColumn) {
+                    if (! isset($columns[$joinColumn->name])) {
+                        continue;
+                    }
+
+                    // IDENTITY() quotes the join column, a path expression uses its raw name.
+                    $columnName = $this->quoteStrategy->getJoinColumnName($joinColumn, $class, $this->platform);
+                    foreach (array_unique([$columnName, $joinColumn->name]) as $name) {
+                        $searchPatterns[] = sprintf(self::ORDER_BY_PATH_EXPRESSION, $tableAlias, preg_quote($name, '/'));
+                        $replacements[]   = $columns[$joinColumn->name];
+                    }
+                }
+            }
         }
 
         return [$searchPatterns, $replacements];
@@ -560,6 +609,15 @@ class LimitSubqueryOutputWalker extends SqlOutputWalker
         }
 
         return $sqlIdentifier;
+    }
+
+    public function walkFunction(AST\Functions\FunctionNode $function): string
+    {
+        if ($function instanceof AST\Functions\IdentityFunction && ! $this->inSubSelect && ! $this->platformSupportsRowNumber()) {
+            $this->orderByPathExpressions[] = $function->pathExpression;
+        }
+
+        return parent::walkFunction($function);
     }
 
     public function walkPathExpression(PathExpression $pathExpr): string

@@ -7,6 +7,7 @@ namespace Doctrine\Tests\ORM\Tools\Pagination;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\LimitSubqueryOutputWalker;
 use PHPUnit\Framework\Attributes\Group;
@@ -220,6 +221,58 @@ final class LimitSubqueryOutputWalkerTest extends PaginationTestCase
         );
     }
 
+    public function testLimitSubqueryWithOrderByToOneAssociation(): void
+    {
+        $this->assertQuerySql(
+            'SELECT DISTINCT id_0 FROM (SELECT DISTINCT id_0, author_id_1 FROM (SELECT b0_.id AS id_0, b0_.author_id AS author_id_1, b0_.category_id AS category_id_2 FROM BlogPost b0_) dctrn_result_inner ORDER BY author_id_1 ASC) dctrn_result',
+            'SELECT b FROM Doctrine\\Tests\\ORM\\Tools\\Pagination\\BlogPost b ORDER BY b.author ASC',
+        );
+    }
+
+    public function testLimitSubqueryWithOrderByToOneAssociationAndJoin(): void
+    {
+        $this->assertQuerySql(
+            'SELECT DISTINCT id_0 FROM (SELECT DISTINCT id_0, name_2, author_id_3 FROM (SELECT b0_.id AS id_0, a1_.id AS id_1, a1_.name AS name_2, b0_.author_id AS author_id_3, b0_.category_id AS category_id_4 FROM BlogPost b0_ INNER JOIN Author a1_ ON b0_.author_id = a1_.id) dctrn_result_inner ORDER BY name_2 ASC, author_id_3 ASC) dctrn_result',
+            'SELECT b FROM Doctrine\\Tests\\ORM\\Tools\\Pagination\\BlogPost b JOIN b.author a ORDER BY a.name ASC, b.author ASC',
+        );
+    }
+
+    public function testLimitSubqueryWithSameJoinColumnOnParentAndChild(): void
+    {
+        foreach (['r.owner', 'IDENTITY(r.owner)'] as $orderBy) {
+            $this->assertQuerySql(
+                'SELECT DISTINCT id_0 FROM (SELECT DISTINCT id_0, owner_id_2 FROM (SELECT o0_.id AS id_0, o0_.dtype AS dtype_1, o0_.owner_id AS owner_id_2, r1_.owner_id AS owner_id_3 FROM OrderedRecord o0_ LEFT JOIN ReviewedRecord r1_ ON o0_.id = r1_.id) dctrn_result_inner ORDER BY owner_id_2 ASC) dctrn_result',
+                'SELECT r FROM Doctrine\Tests\ORM\Tools\Pagination\OrderedRecord r ORDER BY ' . $orderBy,
+            );
+        }
+    }
+
+    public function testLimitSubqueryWithOrderByQuotedJoinColumn(): void
+    {
+        foreach (['p.user', 'IDENTITY(p.user)'] as $orderBy) {
+            $this->assertQuerySql(
+                'SELECT DISTINCT phonenumber_0 FROM (SELECT DISTINCT phonenumber_0, userid_1 FROM (SELECT q0_."phone-number" AS phonenumber_0, q0_."user-id" AS userid_1 FROM "quote-phone" q0_) dctrn_result_inner ORDER BY userid_1 ASC) dctrn_result',
+                'SELECT p FROM Doctrine\Tests\Models\Quote\Phone p ORDER BY ' . $orderBy,
+            );
+        }
+    }
+
+    public function testLimitSubqueryWithOrderByPartOfCompositeJoinColumn(): void
+    {
+        $this->assertQuerySql(
+            'SELECT DISTINCT id_0 FROM (SELECT DISTINCT id_0, poi_lat_3 FROM (SELECT n0_.id AS id_0, n0_.file_name AS file_name_1, n0_.poi_long AS poi_long_2, n0_.poi_lat AS poi_lat_3 FROM navigation_photos n0_) dctrn_result_inner ORDER BY poi_lat_3 ASC) dctrn_result',
+            'SELECT p FROM Doctrine\Tests\Models\Navigation\NavPhotos p ORDER BY IDENTITY(p.poi, \'lat\')',
+        );
+    }
+
+    public function testLimitSubqueryWithOrderByIdentityFunction(): void
+    {
+        $this->assertQuerySql(
+            'SELECT DISTINCT id_0 FROM (SELECT DISTINCT id_0, author_id_1 FROM (SELECT b0_.id AS id_0, b0_.author_id AS author_id_1, b0_.category_id AS category_id_2 FROM BlogPost b0_) dctrn_result_inner ORDER BY author_id_1 DESC) dctrn_result',
+            'SELECT b FROM Doctrine\\Tests\\ORM\\Tools\\Pagination\\BlogPost b ORDER BY IDENTITY(b.author) DESC',
+        );
+    }
+
     public function testLimitSubqueryWithOrderByAndSubSelectInWhereClauseMySql(): void
     {
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new MySQLPlatform());
@@ -331,4 +384,27 @@ final class LimitSubqueryOutputWalkerTest extends PaginationTestCase
 
         self::assertSame($sql, $query->getSQL());
     }
+}
+
+#[ORM\Entity]
+#[ORM\InheritanceType('JOINED')]
+#[ORM\DiscriminatorColumn(name: 'dtype', type: 'string')]
+#[ORM\DiscriminatorMap(['record' => OrderedRecord::class, 'reviewed' => ReviewedRecord::class])]
+class OrderedRecord
+{
+    #[ORM\Id]
+    #[ORM\Column]
+    public int $id;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'owner_id')]
+    public Author $owner;
+}
+
+#[ORM\Entity]
+class ReviewedRecord extends OrderedRecord
+{
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'owner_id')]
+    public Author $reviewer;
 }

@@ -768,6 +768,7 @@ class SqlWalker
                     $sqlSelectExpressions[] = $sqlTableAlias . '.' . $quotedColumnName . ' AS ' . $columnAlias;
 
                     $this->rsm->addMetaResult($dqlAlias, $columnAlias, $columnName, $isIdentifier, $columnType);
+                    $this->rsm->declaringClasses[$columnAlias] = $owningClass->name;
                 }
             }
 
@@ -799,6 +800,7 @@ class SqlWalker
                             $sqlSelectExpressions[] = $sqlTableAlias . '.' . $quotedColumnName . ' AS ' . $columnAlias;
 
                             $this->rsm->addMetaResult($dqlAlias, $columnAlias, $columnName, $subClass->isIdentifier($columnName), $columnType);
+                            $this->rsm->declaringClasses[$columnAlias] = $subClass->name;
                         }
                     }
                 }

@@ -419,6 +419,18 @@ class PaginationTest extends OrmFunctionalTestCase
     }
 
     #[DataProvider('fetchJoinCollection')]
+    public function testIterateWithOutputWalkersWithOrderByToOneAssociation($fetchJoinCollection): void
+    {
+        foreach (['u.email', 'IDENTITY(u.email)'] as $orderBy) {
+            $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY ' . $orderBy;
+            $this->iterateWithOrderAsc(true, $fetchJoinCollection, $dql, 'username');
+            $this->iterateWithOrderDesc(true, $fetchJoinCollection, $dql, 'username');
+            $this->iterateWithOrderAscWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'username');
+            $this->iterateWithOrderDescWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'username');
+        }
+    }
+
+    #[DataProvider('fetchJoinCollection')]
     public function testIterateWithOutputWalkersWithRegularJoinWithComplexOrderByReferencingJoined($fetchJoinCollection): void
     {
         // long function name is loooooooooooong
@@ -511,6 +523,33 @@ class PaginationTest extends OrmFunctionalTestCase
 
         $page = (new OffsetPaginator(true, true))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
         self::assertCount(3, $page);
+    }
+
+    public function testJoinedClassTableInheritanceWithOrderByInheritedAssociation(): void
+    {
+        $first  = new CompanyManager();
+        $second = new CompanyManager();
+        foreach ([[$first, 'First'], [$second, 'Second']] as [$manager, $name]) {
+            $manager->setName($name);
+            $manager->setTitle('Foo');
+            $manager->setDepartment('IT');
+            $manager->setSalary(1);
+            $this->_em->persist($manager);
+            $this->_em->flush();
+        }
+
+        // Assign the spouses after generating the IDs so the order does not depend on how cycles are resolved.
+        $first->setSpouse($second);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        foreach (['ASC' => ['Second', 'First'], 'DESC' => ['First', 'Second']] as $direction => $expected) {
+            $dql   = 'SELECT c FROM Doctrine\Tests\Models\Company\CompanyManager c WHERE c.spouse IS NOT NULL ORDER BY c.spouse ' . $direction;
+            $query = $this->_em->createQuery($dql);
+
+            $page = (new OffsetPaginator(true, true))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
+            self::assertSame($expected, array_map(static fn (CompanyManager $c) => $c->getName(), iterator_to_array($page)));
+        }
     }
 
     public function testJoinedClassTableInheritance(): void
