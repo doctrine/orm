@@ -2657,7 +2657,8 @@ class UnitOfWork implements PropertyChangedListener
                     return $entity;
                 }
             } elseif (
-                $this->isUninitializedObject($entity)
+                $this->em->getConfiguration()->isLazyInverseToOneAssociationsEnabled()
+                && $this->isUninitializedObject($entity)
                 && $loadedFields !== null && $loadedFields !== []
                 && ! isset($hints[Query::HINT_REFRESH])
                 && array_diff(
