@@ -80,6 +80,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\RequiresMethod;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
 use function array_map;
@@ -419,8 +420,11 @@ class SchemaToolTest extends OrmTestCase
             ->getPlatformOptions());
     }
 
+    #[IgnoreDeprecations]
     public function testEnumTypeAddedToCustomSchemaOptions(): void
     {
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12747');
+
         $em         = $this->getTestEntityManager();
         $schemaTool = new SchemaTool($em);
 
@@ -433,9 +437,25 @@ class SchemaToolTest extends OrmTestCase
         self::assertSame(Suit::class, $platformOptions['enumType']);
     }
 
+    public function testEnumTypeForwardingCanBeDisabled(): void
+    {
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setPassEnumTypeToDBAL(false);
+
+        $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12747');
+
+        $metadata = $em->getClassMetadata(Card::class);
+        $schema   = (new SchemaTool($em))->getSchemaFromMetadata([$metadata]);
+
+        self::assertArrayNotHasKey('enumType', $schema->getTable('Card')->getColumn('suit')->getPlatformOptions());
+        self::assertSame(Suit::class, $metadata->getFieldMapping('suit')->enumType);
+    }
+
     #[Group('DDC-3671')]
     public function testSchemaHasProperIndexesFromUniqueConstraintAttribute(): void
     {
+        $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12747');
+
         $em         = $this->getTestEntityManager();
         $schemaTool = new SchemaTool($em);
         $classes    = [
@@ -567,13 +587,24 @@ class SchemaToolTest extends OrmTestCase
         self::assertEquals(191, $column->getLength());
     }
 
-    public function testSetDiscriminatorColumnWithEnumType(): void
+    #[IgnoreDeprecations]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testSetDiscriminatorColumnWithEnumType(bool $passEnumTypeToDBAL): void
     {
         if (! class_exists(EnumType::class)) {
             self::markTestSkipped('Test valid for doctrine/dbal versions with EnumType only.');
         }
 
-        $em         = $this->getTestEntityManager();
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setPassEnumTypeToDBAL($passEnumTypeToDBAL);
+
+        if ($passEnumTypeToDBAL) {
+            $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12747');
+        } else {
+            $this->expectNoDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12747');
+        }
+
         $schemaTool = new SchemaTool($em);
         $metadata   = $em->getClassMetadata(FirstEntity::class);
 
@@ -591,8 +622,14 @@ class SchemaToolTest extends OrmTestCase
 
         self::assertTrue($table->hasColumn('discriminator'));
         $column = $table->getColumn('discriminator');
-        self::assertEquals(GH10288People::class, $column->getPlatformOption('enumType'));
-        self::assertEquals([0 => 'boss', 1 => 'employee'], $column->getValues());
+
+        if ($passEnumTypeToDBAL) {
+            self::assertSame(GH10288People::class, $column->getPlatformOption('enumType'));
+        } else {
+            self::assertArrayNotHasKey('enumType', $column->getPlatformOptions());
+        }
+
+        self::assertSame(['boss', 'employee'], $column->getValues());
 
         $this->expectException(MappingException::class);
         $this->expectExceptionMessage("The entries 'user' in the discriminator map of class '" . FirstEntity::class . "' do not correspond to enum cases of '" . GH10288People::class . "'.");

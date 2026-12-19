@@ -919,6 +919,7 @@ abstract class OrmFunctionalTestCase extends OrmTestCase
         TestUtil::configureProxies($config);
         $config->setMetadataCache(self::$metadataCache);
         $config->setQueryCache(self::$queryCache);
+        $config->setPassEnumTypeToDBAL(false);
 
         if ($metadataFactoryClassName !== null) {
             $config->setClassMetadataFactoryName($metadataFactoryClassName);
