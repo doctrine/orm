@@ -27,6 +27,22 @@ At this point, we recommend upgrading to PHP 8.4 first and then directly from
 ORM 2.19 to 3.5 and up so that you can skip the lazy ghost proxy generation
 and directly start using native lazy objects.
 
+# Upgrade to 3.9
+
+## Deprecated implicit forwarding of `enumType` to DBAL schema columns
+
+The schema tool still passes the enum class from an ORM `enumType` mapping to
+DBAL as the `enumType` column platform option by default for compatibility.
+This implicit forwarding is deprecated. ORM-level `enumType` mappings remain
+supported.
+
+Before opting out, check whether any custom DBAL types rely on this platform
+option. To disable implicit forwarding, configure the ORM as follows.
+
+```php
+$config->setPassEnumTypeToDBAL(false);
+```
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns

@@ -756,6 +756,16 @@ class Configuration extends \Doctrine\DBAL\Configuration
         return $this->attributes['fetchModeSubselectBatchSize'] ?? 100;
     }
 
+    public function setPassEnumTypeToDBAL(bool $enabled): void
+    {
+        $this->attributes['passEnumTypeToDBAL'] = $enabled;
+    }
+
+    public function getPassEnumTypeToDBAL(): bool
+    {
+        return $this->attributes['passEnumTypeToDBAL'] ?? true;
+    }
+
     public function setDefaultStringTypeSchemaLength(int $length): void
     {
         $this->attributes['defaultStringTypeSchemaLength'] = $length;

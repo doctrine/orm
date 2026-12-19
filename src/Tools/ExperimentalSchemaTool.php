@@ -1342,7 +1342,13 @@ final class ExperimentalSchemaTool
     {
         $mappingOptions = $mapping->options ?? [];
 
-        if (isset($mapping->enumType)) {
+        if (isset($mapping->enumType) && $this->em->getConfiguration()->getPassEnumTypeToDBAL()) {
+            Deprecation::trigger(
+                'doctrine/orm',
+                'https://github.com/doctrine/orm/issues/12747',
+                'Implicitly passing the ORM enumType mapping to DBAL as a column platform option is deprecated. Call Doctrine\ORM\Configuration::setPassEnumTypeToDBAL(false) to disable it.',
+            );
+
             $mappingOptions['enumType'] = $mapping->enumType;
         }
 
