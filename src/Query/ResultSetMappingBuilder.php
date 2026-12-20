@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Internal\SQLResultCasing;
 use Doctrine\ORM\Internal\TypeProviderLocator;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\JoinColumnMapping;
 use Doctrine\ORM\Utility\PersisterHelper;
 use InvalidArgumentException;
 use Stringable;
@@ -238,11 +239,14 @@ class ResultSetMappingBuilder extends ResultSetMapping implements Stringable
      */
     public function generateSelectClause(array $tableAliases = []): string
     {
-        $sql          = '';
-        $typeProvider = TypeProviderLocator::fromConnection($this->em->getConnection());
+        $sql           = '';
+        $typeProvider  = TypeProviderLocator::fromConnection($this->em->getConnection());
+        $platform      = $this->em->getConnection()->getDatabasePlatform();
+        $quoteStrategy = $this->em->getConfiguration()->getQuoteStrategy();
 
         foreach ($this->columnOwnerMap as $columnName => $dqlAlias) {
-            $tableAlias = $tableAliases[$dqlAlias] ?? $dqlAlias;
+            $tableAlias  = $tableAliases[$dqlAlias] ?? $dqlAlias;
+            $columnAlias = $columnName;
 
             if ($sql !== '') {
                 $sql .= ', ';
@@ -252,22 +256,67 @@ class ResultSetMappingBuilder extends ResultSetMapping implements Stringable
                 $class             = $this->em->getClassMetadata($this->declaringClasses[$columnName]);
                 $fieldName         = $this->fieldMappings[$columnName];
                 $classFieldMapping = $class->fieldMappings[$fieldName];
-                $columnSql         = $tableAlias . '.' . $classFieldMapping->columnName;
+                $columnSql         = $tableAlias . '.' . $quoteStrategy->getColumnName($fieldName, $class, $platform);
 
                 $type      = $typeProvider->get($classFieldMapping->type);
-                $columnSql = $type->convertToPHPValueSQL($columnSql, $this->em->getConnection()->getDatabasePlatform());
+                $columnSql = $type->convertToPHPValueSQL($columnSql, $platform);
+
+                if (isset($classFieldMapping->quoted)) {
+                    $columnAlias = $platform->quoteSingleIdentifier($columnName);
+                }
 
                 $sql .= $columnSql;
             } elseif (isset($this->metaMappings[$columnName])) {
-                $sql .= $tableAlias . '.' . $this->metaMappings[$columnName];
+                $joinColumn = $this->findJoinColumn($dqlAlias, $this->metaMappings[$columnName]);
+
+                if ($joinColumn === null) {
+                    $sql .= $tableAlias . '.' . $this->metaMappings[$columnName];
+                } else {
+                    [$class, $joinColumn] = $joinColumn;
+
+                    $sql .= $tableAlias . '.' . $quoteStrategy->getJoinColumnName($joinColumn, $class, $platform);
+
+                    if (isset($joinColumn->quoted)) {
+                        $columnAlias = $platform->quoteSingleIdentifier($columnName);
+                    }
+                }
             } elseif (isset($this->discriminatorColumns[$dqlAlias])) {
                 $sql .= $tableAlias . '.' . $this->discriminatorColumns[$dqlAlias];
             }
 
-            $sql .= ' AS ' . $columnName;
+            $sql .= ' AS ' . $columnAlias;
         }
 
         return $sql;
+    }
+
+    /**
+     * Finds the join column of an owning to-one association of the entity
+     * result mapped to the given DQL alias.
+     *
+     * @return array{ClassMetadata<object>, JoinColumnMapping}|null
+     */
+    private function findJoinColumn(string $dqlAlias, string $columnName): array|null
+    {
+        if (! isset($this->aliasMap[$dqlAlias])) {
+            return null;
+        }
+
+        $class = $this->em->getClassMetadata($this->aliasMap[$dqlAlias]);
+
+        foreach ($class->associationMappings as $associationMapping) {
+            if (! $associationMapping->isToOneOwningSide()) {
+                continue;
+            }
+
+            foreach ($associationMapping->joinColumns as $joinColumn) {
+                if ($joinColumn->name === $columnName) {
+                    return [$class, $joinColumn];
+                }
+            }
+        }
+
+        return null;
     }
 
     public function __toString(): string
