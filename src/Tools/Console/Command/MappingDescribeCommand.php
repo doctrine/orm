@@ -240,7 +240,7 @@ EOT);
 
         $matches = array_filter(
             $this->getMappedEntities($entityManager),
-            static fn (string $mappedEntity): bool => false !== preg_match('{' . preg_quote($entityName) . '}', $mappedEntity),
+            static fn (string $mappedEntity): bool => preg_match('{' . preg_quote($entityName) . '}', $mappedEntity) === 1,
         );
 
         if (! $matches) {
