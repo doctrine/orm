@@ -186,7 +186,7 @@ class PersisterHelper
         if (is_array($value)) {
             $typeProvider = TypeProviderLocator::fromConnection($em->getConnection());
 
-            return array_map(static fn ($t): ArrayParameterType|int => self::getArrayBindingType($t, $typeProvider), $types);
+            return array_map(static fn (ParameterType|int $t): ArrayParameterType|int => self::getArrayBindingType($t, $typeProvider), $types);
         }
 
         return $types;
