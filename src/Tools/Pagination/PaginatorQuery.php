@@ -84,7 +84,25 @@ trait PaginatorQuery
         return array_map(static fn ($id): mixed => $connection->convertToDatabaseValue($id, $type), $identifiers);
     }
 
-    private function getCountQuery(Query $query): Query
+    /**
+     * Returns whether the query joins a collection, so that one root entity can
+     * span several SQL rows. Subqueries are ignored; see {@see CollectionJoinWalker}.
+     *
+     * The detection goes through the query cache, like the SQL itself.
+     */
+    private function joinsCollection(Query $query): bool
+    {
+        $walkerQuery = $this->cloneQuery($query);
+        $walkerQuery->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CollectionJoinWalker::class);
+
+        return $walkerQuery->getSQL() === '1';
+    }
+
+    /**
+     * @param bool $distinct The default of {@see CountWalker::HINT_DISTINCT} when the query
+     *                       does not set the hint itself.
+     */
+    private function getCountQuery(Query $query, bool $distinct = true): Query
     {
         /*
             As opposed to using self::cloneQuery, the following code does not transfer
@@ -104,7 +122,7 @@ trait PaginatorQuery
         }
 
         if (! $countQuery->hasHint(CountWalker::HINT_DISTINCT)) {
-            $countQuery->setHint(CountWalker::HINT_DISTINCT, true);
+            $countQuery->setHint(CountWalker::HINT_DISTINCT, $distinct);
         }
 
         if ($this->useOutputWalker($countQuery)) {

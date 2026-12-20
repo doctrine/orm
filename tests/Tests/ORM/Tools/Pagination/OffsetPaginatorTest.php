@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Internal\Hydration\AbstractHydrator;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\QueryException;
+use Doctrine\ORM\Tools\Pagination\CountWalker;
 use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use Doctrine\ORM\Tools\Pagination\Window;
 use Doctrine\ORM\Tools\Pagination\WindowPage;
@@ -100,6 +101,77 @@ class OffsetPaginatorTest extends OrmTestCase
             [$paramInSubSelect, $paramInWhere, $returnedIds],
             [$paramInWhere],
         ], $receivedParams);
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testDetectedToOneJoinsPaginateWithOneStatementAndCountWithoutDistinct(): void
+    {
+        $executedSql = $this->paginateAndCountWithDetection(
+            'SELECT u, a FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u JOIN u.address a WHERE u.status = :status',
+        );
+
+        self::assertCount(2, $executedSql, 'One statement for the page, one for the count.');
+        self::assertStringContainsString(' LIMIT 1', $executedSql[0]);
+        self::assertStringNotContainsString(' IN (', $executedSql[0]);
+        self::assertStringContainsStringIgnoringCase('COUNT(', $executedSql[1]);
+        self::assertStringNotContainsStringIgnoringCase('DISTINCT', $executedSql[1]);
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testDetectedCollectionJoinPaginatesWithTheIdSubqueryAndCountsDistinct(): void
+    {
+        $executedSql = $this->paginateAndCountWithDetection(
+            'SELECT u, g FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u JOIN u.groups g WHERE u.status = :status',
+        );
+
+        self::assertCount(3, $executedSql, 'The id subquery, the WHERE IN query and the count.');
+        self::assertStringContainsString('DISTINCT', $executedSql[0]);
+        self::assertStringContainsString(' LIMIT 1', $executedSql[0]);
+        self::assertStringContainsString(' IN (', $executedSql[1]);
+        self::assertStringContainsStringIgnoringCase('COUNT(DISTINCT', $executedSql[2]);
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testDistinctHintSetOnTheQueryWinsOverTheDetection(): void
+    {
+        $executedSql = $this->paginateAndCountWithDetection(
+            'SELECT u FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u WHERE u.status = :status',
+            [CountWalker::HINT_DISTINCT => true],
+        );
+
+        self::assertCount(2, $executedSql);
+        self::assertStringContainsStringIgnoringCase('COUNT(DISTINCT', $executedSql[1]);
+    }
+
+    /**
+     * @param array<string, mixed> $hints
+     *
+     * @return list<string>
+     */
+    private function paginateAndCountWithDetection(string $dql, array $hints = []): array
+    {
+        $this->hydrator->method('hydrateAll')->willReturn([[10]]);
+
+        $query = new Query($this->em);
+        $query->setDQL($dql);
+        $query->setParameter('status', 'developer');
+        foreach ($hints as $name => $value) {
+            $query->setHint($name, $value);
+        }
+
+        $executedSql = [];
+        $resultStub  = $this->createStub(Result::class);
+        $this->connection
+            ->method('executeQuery')
+            ->willReturnCallback(static function (string $sql) use (&$executedSql, $resultStub): Result {
+                $executedSql[] = $sql;
+
+                return $resultStub;
+            });
+
+        (new OffsetPaginator(null, false))->paginate($query, new Window(0, 1))->getTotalCount();
+
+        return $executedSql;
     }
 
     public function testPaginatingDoesNotCareAboutExtraParametersWithoutOutputWalkersWhenResultIsEmpty(): void

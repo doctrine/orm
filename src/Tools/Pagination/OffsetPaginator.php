@@ -36,21 +36,25 @@ final class OffsetPaginator implements PaginatorInterface
     use PaginatorQuery;
 
     /**
-     * @param bool      $fetchJoinCollection Whether the query joins a collection (true by default).
+     * @param bool|null $fetchJoinCollection Whether the query joins a collection (true by default). Null lets
+     *                                       the paginator detect it from the query: a query whose joins are
+     *                                       all to-one associations is then paginated with a single
+     *                                       LIMIT/OFFSET statement and counted without DISTINCT.
      * @param bool|null $useOutputWalkers    Whether to force the use of an output walker. Null (default)
      *                                       lets the paginator decide.
      */
     public function __construct(
-        private readonly bool $fetchJoinCollection = true,
+        private readonly bool|null $fetchJoinCollection = true,
         bool|null $useOutputWalkers = null,
     ) {
         $this->useOutputWalkers = $useOutputWalkers;
     }
 
     /**
-     * Returns whether the query joins a collection.
+     * Returns whether the query joins a collection, or null when the paginator
+     * detects it from each query.
      */
-    public function getFetchJoinCollection(): bool
+    public function getFetchJoinCollection(): bool|null
     {
         return $this->fetchJoinCollection;
     }
@@ -79,17 +83,18 @@ final class OffsetPaginator implements PaginatorInterface
             ));
         }
 
-        $query = $this->resolveQuery($query);
+        $query               = $this->resolveQuery($query);
+        $fetchJoinCollection = $this->fetchJoinCollection ?? $this->joinsCollection($query);
 
         /** @var array<array-key, T> $items */
         $items = $this->getResultForOffset(
             $query,
             $position->getFirstResult(),
             $position->getMaxResults(),
-            $this->fetchJoinCollection,
+            $fetchJoinCollection,
         );
 
-        return new WindowPage($items, fn (): int => $this->countResolvedQuery($query), $position);
+        return new WindowPage($items, fn (): int => $this->countResolvedQuery($query, $this->countDistinct($fetchJoinCollection)), $position);
     }
 
     /**
@@ -102,13 +107,27 @@ final class OffsetPaginator implements PaginatorInterface
      */
     public function getTotalCount(Query|QueryBuilder $query): int
     {
-        return $this->countResolvedQuery($this->resolveQuery($query));
+        $query = $this->resolveQuery($query);
+
+        return $this->countResolvedQuery($query, $this->countDistinct($this->fetchJoinCollection ?? $this->joinsCollection($query)));
     }
 
-    private function countResolvedQuery(Query $query): int
+    /**
+     * The COUNT query uses DISTINCT unless the paginator detected itself that
+     * the query does not join a collection: every SQL row is then a distinct
+     * root entity. An explicit ``fetchJoinCollection`` keeps the DISTINCT, as
+     * before, and a {@see CountWalker::HINT_DISTINCT} hint on the query wins
+     * in both cases.
+     */
+    private function countDistinct(bool $fetchJoinCollection): bool
+    {
+        return $this->fetchJoinCollection !== null || $fetchJoinCollection;
+    }
+
+    private function countResolvedQuery(Query $query, bool $distinct): int
     {
         try {
-            return (int) array_sum(array_map('current', $this->getCountQuery($query)->getScalarResult()));
+            return (int) array_sum(array_map('current', $this->getCountQuery($query, $distinct)->getScalarResult()));
         } catch (NoResultException) {
             return 0;
         }
