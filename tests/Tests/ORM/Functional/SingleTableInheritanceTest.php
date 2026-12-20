@@ -240,7 +240,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
 
         $contracts = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c ORDER BY c.id')->getScalarResult();
 
-        $discrValues = array_map(static fn ($a) => $a['c_discr'], $contracts);
+        $discrValues = array_map(static fn (array $a) => $a['c_discr'], $contracts);
 
         sort($discrValues);
 

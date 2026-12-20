@@ -2769,7 +2769,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
 
         usort(
             $this->identifier,
-            fn (string $field1, string $field2) => $this->identifierPositions[$field1] <=> $this->identifierPositions[$field2],
+            fn (string $field1, string $field2): int => $this->identifierPositions[$field1] <=> $this->identifierPositions[$field2],
         );
     }
 
