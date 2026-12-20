@@ -73,7 +73,7 @@ class SizeFunction extends FunctionNode
 
                     $onConditions = [];
 
-                    foreach ($owningClass->getIdentifierColumnNames() as $idColumn) {
+                    foreach ($quoteStrategy->getIdentifierColumnNames($owningClass, $platform) as $idColumn) {
                         $onConditions[] = $joinedAlias . '.' . $idColumn . ' = ' . $targetTableAlias . '.' . $idColumn;
                     }
 

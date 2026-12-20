@@ -73,6 +73,18 @@ final class SizeFunctionInheritanceTest extends OrmFunctionalTestCase
         self::assertSame(2, (int) $row['cats']);
     }
 
+    public function testSizeOfOneToManyToJoinedSubclassQuotesIdentifierColumns(): void
+    {
+        $quotedColumn = $this->_em->getConnection()->getDatabasePlatform()->quoteSingleIdentifier('PetId');
+
+        $sql = $this->_em->createQuery(
+            'SELECT SIZE(o.quotedJtiDogs) FROM ' . SizeInheritanceOwner::class . ' o',
+        )->getSQL();
+
+        self::assertIsString($sql);
+        self::assertStringContainsString('.' . $quotedColumn . ' = s0_.' . $quotedColumn, $sql);
+    }
+
     public function testSizeOfOneToManyToSingleTableIntermediateClassCountsItAndItsSubclasses(): void
     {
         $owner = new SizeInheritanceOwner();
@@ -171,6 +183,10 @@ class SizeInheritanceOwner
     #[ORM\OneToMany(targetEntity: SizeJtiPuppy::class, mappedBy: 'owner')]
     public Collection $jtiPuppies;
 
+    /** @var Collection<int, SizeQuotedJtiDog> */
+    #[ORM\OneToMany(targetEntity: SizeQuotedJtiDog::class, mappedBy: 'owner')]
+    public Collection $quotedJtiDogs;
+
     /** @var Collection<int, SizeIntDog> */
     #[ORM\OneToMany(targetEntity: SizeIntDog::class, mappedBy: 'owner')]
     public Collection $intDogs;
@@ -181,14 +197,15 @@ class SizeInheritanceOwner
 
     public function __construct()
     {
-        $this->stiDogs    = new ArrayCollection();
-        $this->stiCats    = new ArrayCollection();
-        $this->stiPuppies = new ArrayCollection();
-        $this->jtiDogs    = new ArrayCollection();
-        $this->jtiCats    = new ArrayCollection();
-        $this->jtiPuppies = new ArrayCollection();
-        $this->intDogs    = new ArrayCollection();
-        $this->intCats    = new ArrayCollection();
+        $this->stiDogs       = new ArrayCollection();
+        $this->stiCats       = new ArrayCollection();
+        $this->stiPuppies    = new ArrayCollection();
+        $this->jtiDogs       = new ArrayCollection();
+        $this->jtiCats       = new ArrayCollection();
+        $this->jtiPuppies    = new ArrayCollection();
+        $this->quotedJtiDogs = new ArrayCollection();
+        $this->intDogs       = new ArrayCollection();
+        $this->intCats       = new ArrayCollection();
     }
 }
 
@@ -274,5 +291,25 @@ class SizeIntDog extends SizeIntPet
 
 #[ORM\Entity]
 class SizeIntCat extends SizeIntPet
+{
+}
+
+#[ORM\Entity]
+#[ORM\InheritanceType('JOINED')]
+#[ORM\DiscriminatorColumn(name: 'kind', type: 'string')]
+#[ORM\DiscriminatorMap(['dog' => SizeQuotedJtiDog::class])]
+abstract class SizeQuotedJtiPet
+{
+    #[ORM\Id]
+    #[ORM\Column(name: '`PetId`')]
+    #[ORM\GeneratedValue]
+    public int|null $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'quotedJtiDogs')]
+    public SizeInheritanceOwner|null $owner = null;
+}
+
+#[ORM\Entity]
+class SizeQuotedJtiDog extends SizeQuotedJtiPet
 {
 }
