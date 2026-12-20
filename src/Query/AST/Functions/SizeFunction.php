@@ -9,7 +9,11 @@ use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 
+use function array_merge;
+use function array_unshift;
 use function assert;
+use function implode;
+use function is_int;
 
 /**
  * "SIZE" "(" CollectionValuedPathExpression ")"
@@ -38,14 +42,66 @@ class SizeFunction extends FunctionNode
         $sql   = 'SELECT COUNT(*) FROM ';
 
         if ($assoc->isOneToMany()) {
-            $targetClass      = $entityManager->getClassMetadata($assoc->targetEntity);
-            $targetTableAlias = $sqlWalker->getSQLTableAlias($targetClass->getTableName());
-            $sourceTableAlias = $sqlWalker->getSQLTableAlias($class->getTableName(), $dqlAlias);
-
-            $sql .= $quoteStrategy->getTableName($targetClass, $platform) . ' ' . $targetTableAlias . ' WHERE ';
-
+            $targetClass = $entityManager->getClassMetadata($assoc->targetEntity);
             $owningAssoc = $targetClass->associationMappings[$assoc->mappedBy];
             assert($owningAssoc->isManyToOne());
+
+            // The foreign key lives in the table of the class that declares the owning association,
+            // which can be a parent of the target class
+            $owningClass      = $entityManager->getClassMetadata($owningAssoc->sourceEntity);
+            $targetTableAlias = $sqlWalker->getSQLTableAlias($owningClass->getTableName());
+            $sourceTableAlias = $sqlWalker->getSQLTableAlias($class->getTableName(), $dqlAlias);
+
+            $sql .= $quoteStrategy->getTableName($owningClass, $platform) . ' ' . $targetTableAlias;
+
+            $discriminatorCondition = null;
+
+            if ($targetClass->isInheritanceTypeJoined() && $targetClass->name !== $owningClass->name) {
+                $joinedClasses = [];
+
+                foreach (array_merge([$targetClass->name], $targetClass->parentClasses) as $className) {
+                    if ($className === $owningClass->name) {
+                        break;
+                    }
+
+                    array_unshift($joinedClasses, $entityManager->getClassMetadata($className));
+                }
+
+                foreach ($joinedClasses as $joinedClass) {
+                    $joinedAlias = $sqlWalker->getSQLTableAlias($joinedClass->getTableName());
+                    $sql        .= ' INNER JOIN ' . $quoteStrategy->getTableName($joinedClass, $platform) . ' ' . $joinedAlias . ' ON ';
+
+                    $onConditions = [];
+
+                    foreach ($quoteStrategy->getIdentifierColumnNames($owningClass, $platform) as $idColumn) {
+                        $onConditions[] = $joinedAlias . '.' . $idColumn . ' = ' . $targetTableAlias . '.' . $idColumn;
+                    }
+
+                    $sql .= implode(' AND ', $onConditions);
+                }
+            }
+
+            if ($targetClass->isInheritanceTypeSingleTable() && $targetClass->name !== $targetClass->rootEntityName) {
+                $values = [];
+
+                foreach (array_merge([$targetClass->name], $targetClass->subClasses) as $className) {
+                    $discriminatorValue = $entityManager->getClassMetadata($className)->discriminatorValue;
+
+                    if ($discriminatorValue === null) {
+                        continue;
+                    }
+
+                    $values[] = $targetClass->getDiscriminatorColumn()->type === 'integer' && is_int($discriminatorValue)
+                        ? $discriminatorValue
+                        : $entityManager->getConnection()->quote((string) $discriminatorValue);
+                }
+
+                $discriminatorCondition = $values === []
+                    ? '1=0'
+                    : $targetTableAlias . '.' . $targetClass->getDiscriminatorColumn()->name . ' IN (' . implode(', ', $values) . ')';
+            }
+
+            $sql .= ' WHERE ';
 
             $first = true;
 
@@ -59,6 +115,10 @@ class SizeFunction extends FunctionNode
                 $sql .= $targetTableAlias . '.' . $sourceColumn
                       . ' = '
                       . $sourceTableAlias . '.' . $quoteStrategy->getColumnName($class->fieldNames[$targetColumn], $class, $platform);
+            }
+
+            if ($discriminatorCondition !== null) {
+                $sql .= ' AND ' . $discriminatorCondition;
             }
         } else { // many-to-many
             assert($assoc->isManyToMany());
