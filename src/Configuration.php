@@ -704,6 +704,17 @@ class Configuration extends \Doctrine\DBAL\Configuration
         $this->attributes['nativeLazyObjects'] = $nativeLazyObjects;
     }
 
+    public function isLazyInverseToOneAssociationsEnabled(): bool
+    {
+        return $this->attributes['lazyInverseToOneAssociations'] ?? false;
+    }
+
+    /** Defers the inverse side of to-one associations to first access. Requires native lazy objects. */
+    public function enableLazyInverseToOneAssociations(bool $lazyInverseToOneAssociations): void
+    {
+        $this->attributes['lazyInverseToOneAssociations'] = $lazyInverseToOneAssociations;
+    }
+
     /**
      * @deprecated lazy ghost objects are always enabled
      *

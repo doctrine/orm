@@ -729,7 +729,13 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $result = $this->_em->createQuery($dql)->setCacheable(true)->getResult();
 
         self::assertCount(2, $result);
-        self::assertSame([2, 2], $queriesAtPostLoad, 'Both nested loads should be finished before the first postLoad');
+
+        if ($this->_em->getConfiguration()->isLazyInverseToOneAssociationsEnabled()) {
+            // The deferral holds through the query cache: the inverse side is never hydrated.
+            self::assertSame([], $queriesAtPostLoad, 'The inverse side should not be eagerly hydrated from the query cache');
+        } else {
+            self::assertSame([2, 2], $queriesAtPostLoad, 'Both nested loads should be finished before the first postLoad');
+        }
     }
 
     public function testBasicNativeQueryCache(): void

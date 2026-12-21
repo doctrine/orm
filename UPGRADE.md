@@ -27,6 +27,17 @@ At this point, we recommend upgrading to PHP 8.4 first and then directly from
 ORM 2.19 to 3.5 and up so that you can skip the lazy ghost proxy generation
 and directly start using native lazy objects.
 
+# Upgrade to 3.9
+
+## Opt-in lazy loading of the inverse side of to-one associations
+
+`Configuration::enableLazyInverseToOneAssociations()` enables deferring the inverse side of
+to-one associations. It is opt-in (default off) and requires native lazy objects. When
+enabled, the inverse side is no longer loaded eagerly during hydration: the owner is
+hydrated as a lazy ghost and the association is resolved, to the related entity or `null`,
+on first access. Consequently such owners report as uninitialized until accessed, and the
+inverse side's `postLoad` event fires on access rather than during hydration.
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns
