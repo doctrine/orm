@@ -27,6 +27,14 @@ At this point, we recommend upgrading to PHP 8.4 first and then directly from
 ORM 2.19 to 3.5 and up so that you can skip the lazy ghost proxy generation
 and directly start using native lazy objects.
 
+# Upgrade to 3.9
+
+## `PersistentCollection::matching()` keeps the `indexBy` keys
+
+On a collection mapped with `indexBy` that is not initialized, `matching()` now returns the matched elements keyed by
+the `indexBy` field, like it does on an initialized collection. Before, the keys were `0`, `1`, and so on. Code
+that reads these results by position has to use `first()` or iterate over them instead.
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM;
 
+use Closure;
 use Doctrine\Common\Collections\AbstractLazyCollection;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
@@ -27,9 +28,11 @@ class LazyCriteriaCollection extends AbstractLazyCollection implements Selectabl
     /** @var non-negative-int|null */
     private int|null $count = null;
 
+    /** @param (Closure(array<int, mixed>): array<array-key, mixed>)|null $indexBy */
     public function __construct(
         protected EntityPersister $entityPersister,
         protected Criteria $criteria,
+        private Closure|null $indexBy = null,
     ) {
     }
 
@@ -88,7 +91,11 @@ class LazyCriteriaCollection extends AbstractLazyCollection implements Selectabl
 
     protected function doInitialize(): void
     {
-        $elements         = $this->entityPersister->loadCriteria($this->criteria);
+        $elements = $this->entityPersister->loadCriteria($this->criteria);
+        if ($this->indexBy !== null) {
+            $elements = ($this->indexBy)($elements);
+        }
+
         $this->collection = new ArrayCollection($elements);
     }
 }
