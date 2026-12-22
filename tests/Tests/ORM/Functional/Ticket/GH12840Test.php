@@ -13,7 +13,6 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Tests\OrmFunctionalTestCase;
-use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
@@ -30,21 +29,6 @@ class GH12840Test extends OrmFunctionalTestCase
         yield 'legacy schema API' => [false];
     }
 
-    #[After]
-    public function cleanUpSchema(): void
-    {
-        $deployedSchema = $this->createSchemaManager()->introspectSchema();
-        if (! $deployedSchema->hasTable('gh12840_author') && ! $deployedSchema->hasTable('gh12840_book')) {
-            return;
-        }
-
-        $schemaTool = new SchemaTool($this->_em);
-        $schemaTool->dropSchema([
-            $this->_em->getClassMetadata(GH12840Author::class),
-            $this->_em->getClassMetadata(GH12840Book::class),
-        ]);
-    }
-
     #[IgnoreDeprecations]
     #[DataProvider('provideSchemaEditorApiUsage')]
     public function testGetDropSchemaSqlDropsMutuallyReferencingTables(bool $useSchemaEditorApi): void
@@ -54,20 +38,19 @@ class GH12840Test extends OrmFunctionalTestCase
         }
 
         $this->_em->getConfiguration()->setUseSchemaEditorApi($useSchemaEditorApi);
-
-        $classes    = [
-            $this->_em->getClassMetadata(GH12840Author::class),
-            $this->_em->getClassMetadata(GH12840Book::class),
-        ];
-        $schemaTool = new SchemaTool($this->_em);
-        $schemaTool->createSchema($classes);
+        $this->_schemaTool = new SchemaTool($this->_em);
+        $this->createSchemaForModels(GH12840Author::class, GH12840Book::class);
 
         $deployedSchema = $this->createSchemaManager()->introspectSchema();
         self::assertTrue($deployedSchema->hasTable('gh12840_author'));
         self::assertTrue($deployedSchema->hasTable('gh12840_book'));
 
+        $classes    = [
+            $this->_em->getClassMetadata(GH12840Author::class),
+            $this->_em->getClassMetadata(GH12840Book::class),
+        ];
         $connection = $this->_em->getConnection();
-        foreach ($schemaTool->getDropSchemaSQL($classes) as $statement) {
+        foreach ($this->_schemaTool->getDropSchemaSQL($classes) as $statement) {
             $connection->executeStatement($statement);
         }
 
