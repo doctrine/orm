@@ -14,13 +14,11 @@ use Doctrine\DBAL\Schema\DefaultExpression;
 use Doctrine\DBAL\Schema\DefaultExpression\CurrentDate;
 use Doctrine\DBAL\Schema\DefaultExpression\CurrentTime;
 use Doctrine\DBAL\Schema\DefaultExpression\CurrentTimestamp;
-use Doctrine\DBAL\Schema\Exception\InvalidState;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
 use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\IndexEditor;
-use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\SchemaConfig;
@@ -52,7 +50,6 @@ use function array_diff_key;
 use function array_filter;
 use function array_flip;
 use function array_intersect_key;
-use function array_values;
 use function assert;
 use function count;
 use function current;
@@ -94,159 +91,25 @@ final class ExperimentalSchemaTool
         $this->schemaManager = $em->getConnection()->createSchemaManager();
     }
 
-    /**
-     * Gets SQL to drop the tables and sequences defined by the passed metadata schema, using the schema editor API.
-     *
-     * @return list<string>
-     */
-    public function getDropSchemaSQL(Schema $schema): array
+    public function withDeployedForeignKeys(Schema $schema, Schema $deployedSchema): Schema
     {
-        $metadataTables    = $schema->getTables();
-        $metadataSequences = $schema->getSequences();
-
-        if ($metadataTables === [] && $metadataSequences === []) {
-            return [];
-        }
-
-        $deployedSchema   = $this->schemaManager->introspectSchema();
-        $defaultNamespace = $this->schemaManager->createSchemaConfig()->getName();
-
-        $deployedTables = [];
-        foreach ($deployedSchema->getTables() as $deployedTable) {
-            try {
-                $deployedTableName = $deployedTable->getObjectName();
-            } catch (InvalidState) {
+        $tables = [];
+        foreach ($schema->getTables() as $table) {
+            $tableName = $table->getObjectName()->toString();
+            if (! $deployedSchema->hasTable($tableName)) {
+                $tables[] = $table;
                 continue;
             }
 
-            $deployedTables[self::getObjectNameKey($deployedTableName, $defaultNamespace)] = $deployedTable;
+            $deployedTable = $deployedSchema->getTable($tableName);
+            $tables[]      = $table->edit()
+                ->setForeignKeyConstraints(...$deployedTable->getForeignKeys())
+                ->create();
         }
 
-        $schemaEditor = $schema->edit();
-        $tablesToDrop = [];
-        $keptTables   = [];
-
-        foreach ($metadataTables as $index => $table) {
-            $tableName = $table->getObjectName();
-            $tableKey  = self::getObjectNameKey($tableName, $defaultNamespace);
-
-            if (! isset($deployedTables[$tableKey])) {
-                continue;
-            }
-
-            $keptTables[$index] = true;
-            $deployedTable      = $deployedTables[$tableKey];
-            $namedForeignKeys   = array_values(array_filter(
-                $deployedTable->getForeignKeys(),
-                static fn (ForeignKeyConstraint $foreignKey): bool => self::hasForeignKeyName($foreignKey),
-            ));
-
-            $deployedColumns = $deployedTable->getColumns();
-            if ($deployedColumns !== []) {
-                $tablesToDrop[] = Table::editor()
-                    ->setName($tableName)
-                    ->setColumns(...$deployedColumns)
-                    ->setForeignKeyConstraints(...$namedForeignKeys)
-                    ->create();
-            } elseif ($table->getColumns() !== [] && $table->getForeignKeys() !== []) {
-                $tablesToDrop[] = $table->edit()
-                    ->setForeignKeyConstraints()
-                    ->create();
-            } else {
-                $tablesToDrop[] = $table;
-            }
-        }
-
-        $schemaEditor->setTables(...$tablesToDrop);
-
-        if ($this->platform->supportsSequences()) {
-            $deployedSequences = [];
-            foreach ($deployedSchema->getSequences() as $deployedSequence) {
-                try {
-                    $deployedSequenceName = $deployedSequence->getObjectName();
-                } catch (InvalidState) {
-                    continue;
-                }
-
-                $deployedSequences[self::getObjectNameKey($deployedSequenceName, $defaultNamespace)] = $deployedSequence;
-            }
-
-            $metadataSequenceKeys = [];
-            foreach ($metadataSequences as $sequence) {
-                $sequenceName = $sequence->getObjectName();
-                $sequenceKey  = self::getObjectNameKey($sequenceName, $defaultNamespace);
-
-                $metadataSequenceKeys[$sequenceKey] = true;
-
-                if (! isset($deployedSequences[$sequenceKey])) {
-                    $schemaEditor->dropSequence($sequenceName);
-                }
-            }
-
-            foreach ($metadataTables as $index => $table) {
-                if (! isset($keptTables[$index])) {
-                    continue;
-                }
-
-                $primaryKey = $table->getPrimaryKeyConstraint();
-
-                if ($primaryKey === null) {
-                    continue;
-                }
-
-                $columns = $primaryKey->getColumnNames();
-
-                if (count($columns) !== 1) {
-                    continue;
-                }
-
-                $tableObjectName = $table->getObjectName();
-                $sequenceBase    = $tableObjectName->getUnqualifiedName()->getValue()
-                    . '_' . $columns[0]->getIdentifier()->getValue() . '_seq';
-                $sequenceKey     = self::buildObjectNameKey(
-                    $sequenceBase,
-                    $tableObjectName->getQualifier()?->getValue() ?? $defaultNamespace,
-                );
-
-                if (
-                    ! isset($deployedSequences[$sequenceKey])
-                    || isset($metadataSequenceKeys[$sequenceKey])
-                ) {
-                    continue;
-                }
-
-                $metadataSequenceKeys[$sequenceKey] = true;
-                $schemaEditor->addSequence($deployedSequences[$sequenceKey]);
-            }
-        }
-
-        return $schemaEditor->create()->toDropSql($this->platform);
-    }
-
-    private static function getObjectNameKey(OptionallyQualifiedName $name, string|null $defaultNamespace): string
-    {
-        return self::buildObjectNameKey(
-            $name->getUnqualifiedName()->getValue(),
-            $name->getQualifier()?->getValue() ?? $defaultNamespace,
-        );
-    }
-
-    private static function buildObjectNameKey(string $unqualifiedName, string|null $qualifier): string
-    {
-        if ($qualifier === null || $qualifier === '') {
-            return strtolower($unqualifiedName);
-        }
-
-        return strtolower($qualifier) . "\0" . strtolower($unqualifiedName);
-    }
-
-    private static function hasForeignKeyName(ForeignKeyConstraint $foreignKey): bool
-    {
-        try {
-            return $foreignKey->getObjectName() !== null;
-        } catch (InvalidState) {
-            return false;
-        }
+        return $schema->edit()
+            ->setTables(...$tables)
+            ->create();
     }
 
     /**

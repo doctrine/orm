@@ -1110,10 +1110,6 @@ class SchemaTool
     {
         $schema = $this->getSchemaFromMetadata($classes);
 
-        if ($this->experimentalSchemaTool !== null) {
-            return $this->experimentalSchemaTool->getDropSchemaSQL($schema);
-        }
-
         $deployedSchema = $this->schemaManager->introspectSchema();
 
         foreach ($schema->getTables() as $table) {
@@ -1121,6 +1117,10 @@ class SchemaTool
                 /** @phpstan-ignore method.deprecated (todo) */
                 $schema->dropTable($this->getAssetName($table));
             }
+        }
+
+        if ($this->experimentalSchemaTool !== null && $schema->getTables() !== []) {
+            $schema = $this->experimentalSchemaTool->withDeployedForeignKeys($schema, $deployedSchema);
         }
 
         if ($this->platform->supportsSequences()) {
