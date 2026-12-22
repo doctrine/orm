@@ -63,6 +63,17 @@ objects. For `$mapping->joinTable`, pass a `JoinTableMapping` object.
 +$mapping->joinTable = JoinTableMapping::fromMappingArray(['name' => 'users_groups']);
 ```
 
+## `datetime_immutable` version fields are supported
+
+Optimistic locking version fields may now use the `datetime_immutable` type in addition to `datetime`. Since DBAL 4.6
+deprecates the mutable date/time types, using the immutable type is recommended for new version fields:
+
+```php
+#[Version]
+#[Column(type: 'datetime_immutable')]
+private DateTimeImmutable $version;
+```
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns
