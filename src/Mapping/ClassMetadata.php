@@ -1291,7 +1291,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
             }
 
             if (
-                defined('Doctrine\DBAL\Types\Types::ENUM')
+                defined(Types::class . '::ENUM')
                 && $mapping->type === Types::ENUM
                 && ! isset($mapping->options['values'])
             ) {
@@ -2249,7 +2249,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
                 }
 
                 if (
-                    defined('Doctrine\DBAL\Types\Types::ENUM')
+                    defined(Types::class . '::ENUM')
                     && $columnDef['type'] === Types::ENUM
                     && ! isset($columnDef['options']['values'])
                 ) {

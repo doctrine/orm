@@ -29,7 +29,7 @@ final class GH12183Test extends OrmFunctionalTestCase
 
     public function testPaginatorCountWithTreeWalkerAfterQueryHasBeenExecuted(): void
     {
-        $query = $this->_em->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a');
+        $query = $this->_em->createQuery('SELECT a FROM ' . CmsArticle::class . ' a');
 
         $paginator = new OffsetPaginator(true, false);
         $window    = new Window(0, 10);

@@ -12,6 +12,7 @@ use Doctrine\ORM\Query\Exec\PreparedExecutorFinalizer;
 use Doctrine\ORM\Query\Exec\SingleSelectExecutor;
 use Doctrine\ORM\Query\ParserResult;
 use Doctrine\ORM\Query\ResultSetMapping;
+use Doctrine\Tests\Models\Company\CompanyEmployee;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,7 +42,7 @@ class ParserResultSerializationTest extends OrmFunctionalTestCase
     public function testSerializeParserResultForQueryWithSqlWalker(Closure $toSerializedAndBack): void
     {
         $query = $this->_em
-            ->createQuery('SELECT u FROM Doctrine\Tests\Models\Company\CompanyEmployee u WHERE u.name = :name');
+            ->createQuery('SELECT u FROM ' . CompanyEmployee::class . ' u WHERE u.name = :name');
 
         // Use the (legacy) SqlWalker which directly puts an SqlExecutor instance into the parser result
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, Query\SqlWalker::class);
@@ -60,7 +61,7 @@ class ParserResultSerializationTest extends OrmFunctionalTestCase
     public function testSerializeParserResultForQueryWithSqlOutputWalker(Closure $toSerializedAndBack): void
     {
         $query = $this->_em
-            ->createQuery('SELECT u FROM Doctrine\Tests\Models\Company\CompanyEmployee u WHERE u.name = :name');
+            ->createQuery('SELECT u FROM ' . CompanyEmployee::class . ' u WHERE u.name = :name');
 
         $parserResult = self::parseQuery($query);
         $unserialized = $toSerializedAndBack($parserResult);

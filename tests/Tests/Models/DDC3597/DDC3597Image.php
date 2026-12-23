@@ -14,7 +14,7 @@ use Doctrine\Tests\Models\DDC3597\Embeddable\DDC3597Dimension;
 #[Entity]
 class DDC3597Image extends DDC3597Media
 {
-    #[Embedded(class: 'Doctrine\Tests\Models\DDC3597\Embeddable\DDC3597Dimension', columnPrefix: false)]
+    #[Embedded(class: DDC3597Dimension::class, columnPrefix: false)]
     private DDC3597Dimension $dimension;
 
     public function __construct(string $distributionHash)

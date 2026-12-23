@@ -669,7 +669,7 @@ class DefaultQueryCacheTest extends OrmTestCase
     public function testNotCacheableEntityException(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionMessage('Entity "Doctrine\Tests\Models\Generic\BooleanModel" not configured as part of the second-level cache.');
+        $this->expectExceptionMessage('Entity "' . BooleanModel::class . '" not configured as part of the second-level cache.');
         $result = [];
         $key    = new QueryCacheKey('query.key1', 0);
         $rsm    = new ResultSetMappingBuilder($this->em);

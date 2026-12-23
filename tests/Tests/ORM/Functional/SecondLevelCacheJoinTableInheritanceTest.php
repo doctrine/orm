@@ -134,7 +134,7 @@ class SecondLevelCacheJoinTableInheritanceTest extends SecondLevelCacheFunctiona
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT i, a FROM Doctrine\Tests\Models\Cache\AttractionInfo i JOIN i.attraction a';
+        $dql     = 'SELECT i, a FROM ' . AttractionInfo::class . ' i JOIN i.attraction a';
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->getResult();
@@ -203,7 +203,7 @@ class SecondLevelCacheJoinTableInheritanceTest extends SecondLevelCacheFunctiona
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql = 'SELECT attractionInfo FROM Doctrine\Tests\Models\Cache\AttractionInfo attractionInfo';
+        $dql = 'SELECT attractionInfo FROM ' . AttractionInfo::class . ' attractionInfo';
 
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)

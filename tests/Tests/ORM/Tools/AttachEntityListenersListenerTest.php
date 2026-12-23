@@ -106,7 +106,7 @@ class AttachEntityListenersListenerTest extends OrmTestCase
     public function testDuplicateEntityListenerException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Entity Listener "Doctrine\Tests\ORM\Tools\AttachEntityListenersListenerTestListener#postPersist()" in "Doctrine\Tests\ORM\Tools\AttachEntityListenersListenerTestFooEntity" was already declared, but it must be declared only once.');
+        $this->expectExceptionMessage('Entity Listener "' . AttachEntityListenersListenerTestListener::class . '#postPersist()" in "' . AttachEntityListenersListenerTestFooEntity::class . '" was already declared, but it must be declared only once.');
         $this->listener->addEntityListener(
             AttachEntityListenersListenerTestFooEntity::class,
             AttachEntityListenersListenerTestListener::class,

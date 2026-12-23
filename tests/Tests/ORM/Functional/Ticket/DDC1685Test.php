@@ -25,7 +25,7 @@ class DDC1685Test extends OrmFunctionalTestCase
 
         parent::setUp();
 
-        $this->_em->createQuery('DELETE FROM Doctrine\Tests\Models\DDC117\DDC117ArticleDetails ad')->execute();
+        $this->_em->createQuery('DELETE FROM ' . DDC117ArticleDetails::class . ' ad')->execute();
 
         $article = new DDC117Article('Foo');
         $this->_em->persist($article);
@@ -35,7 +35,7 @@ class DDC1685Test extends OrmFunctionalTestCase
         $this->_em->persist($articleDetails);
         $this->_em->flush();
 
-        $dql = 'SELECT ad FROM Doctrine\Tests\Models\DDC117\DDC117ArticleDetails ad';
+        $dql = 'SELECT ad FROM ' . DDC117ArticleDetails::class . ' ad';
 
         $this->query  = $this->_em->createQuery($dql);
         $this->window = new Window(0, 1);

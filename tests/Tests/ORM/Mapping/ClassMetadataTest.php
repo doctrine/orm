@@ -36,6 +36,7 @@ use Doctrine\Tests\Models\CMS\UserRepository;
 use Doctrine\Tests\Models\Company\CompanyContract;
 use Doctrine\Tests\Models\Company\CompanyContractListener;
 use Doctrine\Tests\Models\Customer\CustomerType;
+use Doctrine\Tests\Models\Customer\InternalCustomer;
 use Doctrine\Tests\Models\CustomType\CustomTypeParent;
 use Doctrine\Tests\Models\DDC117\DDC117Article;
 use Doctrine\Tests\Models\DDC117\DDC117ArticleDetails;
@@ -358,7 +359,7 @@ class ClassMetadataTest extends OrmTestCase
 
         $this->expectException(MappingException::class);
         $this->expectExceptionMessage(
-            'Doctrine\Tests\Models\CMS\CmsUser#address is a OneToOne inverse side, which does not allow join columns.',
+            CmsUser::class . '#address is a OneToOne inverse side, which does not allow join columns.',
         );
         $cm->mapOneToOne([
             'fieldName' => 'address',
@@ -764,7 +765,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testNameIsMandatoryForDiscriminatorColumnsMappingException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Discriminator column name on entity class \'Doctrine\Tests\Models\CMS\CmsUser\' is not defined.');
+        $this->expectExceptionMessage('Discriminator column name on entity class \'' . CmsUser::class . '\' is not defined.');
         $cm = new ClassMetadata(CmsUser::class);
         $cm->initializeReflection(new RuntimeReflectionService());
         $cm->setDiscriminatorColumn([]);
@@ -837,7 +838,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testInvalidPropertyAssociationOverrideNameException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Invalid field override named \'invalidPropertyName\' for class \'Doctrine\Tests\Models\DDC964\DDC964Admin');
+        $this->expectExceptionMessage('Invalid field override named \'invalidPropertyName\' for class \'' . DDC964Admin::class);
         $cm = new ClassMetadata(DDC964Admin::class);
         $cm->initializeReflection(new RuntimeReflectionService());
         $cm->mapManyToOne(['fieldName' => 'address', 'targetEntity' => 'DDC964Address']);
@@ -849,7 +850,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testInvalidPropertyAttributeOverrideNameException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Invalid field override named \'invalidPropertyName\' for class \'Doctrine\Tests\Models\DDC964\DDC964Guest\'.');
+        $this->expectExceptionMessage('Invalid field override named \'invalidPropertyName\' for class \'' . DDC964Guest::class . '\'.');
         $cm = new ClassMetadata(DDC964Guest::class);
         $cm->initializeReflection(new RuntimeReflectionService());
         $cm->mapField(['fieldName' => 'name']);
@@ -861,7 +862,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testInvalidOverrideAttributeFieldTypeException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('The column type of attribute \'name\' on class \'Doctrine\Tests\Models\DDC964\DDC964Guest\' could not be changed.');
+        $this->expectExceptionMessage('The column type of attribute \'name\' on class \'' . DDC964Guest::class . '\' could not be changed.');
         $cm = new ClassMetadata(DDC964Guest::class);
         $cm->initializeReflection(new RuntimeReflectionService());
         $cm->mapField(['fieldName' => 'name', 'type' => 'string']);
@@ -905,7 +906,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testInvalidEntityListenerClassException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Entity Listener "\InvalidClassName" declared on "Doctrine\Tests\Models\CMS\CmsUser" not found.');
+        $this->expectExceptionMessage('Entity Listener "\InvalidClassName" declared on "' . CmsUser::class . '" not found.');
         $cm = new ClassMetadata(CmsUser::class);
         $cm->initializeReflection(new RuntimeReflectionService());
 
@@ -916,7 +917,7 @@ class ClassMetadataTest extends OrmTestCase
     public function testInvalidEntityListenerMethodException(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Entity Listener "Doctrine\Tests\Models\Company\CompanyContractListener" declared on "Doctrine\Tests\Models\CMS\CmsUser" has no method "invalidMethod".');
+        $this->expectExceptionMessage('Entity Listener "' . CompanyContractListener::class . '" declared on "' . CmsUser::class . '" has no method "invalidMethod".');
         $cm = new ClassMetadata(CmsUser::class);
         $cm->initializeReflection(new RuntimeReflectionService());
 
@@ -1160,7 +1161,7 @@ class ClassMetadataTest extends OrmTestCase
         );
         $xmlElement = $driver->getElement(CustomerType::class);
         self::assertEquals(
-            'Doctrine\Tests\Models\Customer\InternalCustomer',
+            InternalCustomer::class,
             $xmlElement->children()->{'discriminator-map'}->{'discriminator-mapping'}[0]->attributes()['value'],
         );
     }

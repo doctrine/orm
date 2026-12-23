@@ -17,7 +17,7 @@ class GH11487Test extends OrmFunctionalTestCase
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('Syntax Error');
-        $this->_em->createQuery('UPDATE Doctrine\Tests\ORM\Functional\Ticket\TaxType t SET t.default =')->execute();
+        $this->_em->createQuery('UPDATE ' . TaxType::class . ' t SET t.default =')->execute();
     }
 }
 

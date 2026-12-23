@@ -30,7 +30,7 @@ class DDC719Test extends OrmFunctionalTestCase
 
     public function testIsEmptySqlGeneration(): void
     {
-        $q = $this->_em->createQuery('SELECT g, c FROM Doctrine\Tests\ORM\Functional\Ticket\DDC719Group g LEFT JOIN g.children c  WHERE g.parents IS EMPTY');
+        $q = $this->_em->createQuery('SELECT g, c FROM ' . DDC719Group::class . ' g LEFT JOIN g.children c  WHERE g.parents IS EMPTY');
 
         $referenceSQL = 'SELECT g0_.id AS id_0, g0_.name AS name_1, g0_.description AS description_2, g1_.id as id_3, g1_.name AS name_4, g1_.description AS description_5 FROM groups g0_ LEFT JOIN groups_groups g2_ ON g0_.id = g2_.parent_id LEFT JOIN groups g1_ ON g1_.id = g2_.child_id WHERE (SELECT COUNT(*) FROM groups_groups g3_ WHERE g3_.child_id = g0_.id) = 0';
 

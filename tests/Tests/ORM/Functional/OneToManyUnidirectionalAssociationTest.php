@@ -53,7 +53,7 @@ class OneToManyUnidirectionalAssociationTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $routes = $this->_em->createQuery(
-            'SELECT r, l, f, t FROM Doctrine\Tests\Models\Routing\RoutingRoute r ' .
+            'SELECT r, l, f, t FROM ' . RoutingRoute::class . ' r ' .
             'JOIN r.legs l JOIN l.fromLocation f JOIN l.toLocation t',
         )->getSingleResult();
 

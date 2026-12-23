@@ -34,7 +34,7 @@ class ParserResultTest extends TestCase
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
-            'Executor not set yet. Call Doctrine\ORM\Query\ParserResult::setSqlExecutor() first.',
+            'Executor not set yet. Call ' . ParserResult::class . '::setSqlExecutor() first.',
         );
 
         $this->parserResult->getSqlExecutor();

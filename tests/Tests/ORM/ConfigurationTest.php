@@ -174,7 +174,7 @@ class ConfigurationTest extends TestCase
         $this->configuration->setDefaultRepositoryClassName(DDC753CustomRepository::class);
         self::assertSame(DDC753CustomRepository::class, $this->configuration->getDefaultRepositoryClassName());
         $this->expectException(InvalidEntityRepository::class);
-        $this->expectExceptionMessage('Invalid repository class \'Doctrine\Tests\ORM\ConfigurationTest\'. It must be a Doctrine\ORM\EntityRepository.');
+        $this->expectExceptionMessage('Invalid repository class \'' . self::class . '\'. It must be a ' . EntityRepository::class . '.');
         $this->configuration->setDefaultRepositoryClassName(self::class);
     }
 

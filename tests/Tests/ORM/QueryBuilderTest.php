@@ -65,7 +65,7 @@ class QueryBuilderTest extends OrmTestCase
             ->delete(CmsUser::class, 'u')
             ->select('u.id', 'u.username');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
     }
 
     public function testDeleteSetsType(): void
@@ -74,7 +74,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->delete();
 
-        $this->assertValidQueryBuilder($qb, 'DELETE Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'DELETE ' . CmsUser::class . ' u');
     }
 
     public function testDeleteWithLimitNotSupported(): void
@@ -103,7 +103,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->update();
 
-        $this->assertValidQueryBuilder($qb, 'UPDATE Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'UPDATE ' . CmsUser::class . ' u');
     }
 
     public function testSimpleSelect(): void
@@ -112,7 +112,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->select('u.id', 'u.username');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
     }
 
     public function testSimpleSelectArray(): void
@@ -121,7 +121,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->select(['u.id', 'u.username']);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
     }
 
     public function testSimpleDelete(): void
@@ -129,7 +129,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb = $this->entityManager->createQueryBuilder()
             ->delete(CmsUser::class, 'u');
 
-        $this->assertValidQueryBuilder($qb, 'DELETE Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'DELETE ' . CmsUser::class . ' u');
     }
 
     public function testSimpleSelectWithFromIndexBy(): void
@@ -138,7 +138,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u', 'u.id')
             ->select('u.id', 'u.username');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u INDEX BY u.id');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u INDEX BY u.id');
     }
 
     public function testSimpleSelectWithIndexBy(): void
@@ -148,7 +148,7 @@ class QueryBuilderTest extends OrmTestCase
             ->indexBy('u', 'u.id')
             ->select('u.id', 'u.username');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u INDEX BY u.id');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u INDEX BY u.id');
     }
 
     public function testSimpleUpdate(): void
@@ -157,7 +157,7 @@ class QueryBuilderTest extends OrmTestCase
             ->update(CmsUser::class, 'u')
             ->set('u.username', ':username');
 
-        $this->assertValidQueryBuilder($qb, 'UPDATE Doctrine\Tests\Models\CMS\CmsUser u SET u.username = :username');
+        $this->assertValidQueryBuilder($qb, 'UPDATE ' . CmsUser::class . ' u SET u.username = :username');
     }
 
     public function testInnerJoin(): void
@@ -167,7 +167,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->innerJoin('u.articles', 'a');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.articles a');
     }
 
     public function testComplexInnerJoin(): void
@@ -179,7 +179,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $this->assertValidQueryBuilder(
             $qb,
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a ON u.id = a.author_id',
+            'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.articles a ON u.id = a.author_id',
         );
     }
 
@@ -193,7 +193,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $this->assertValidQueryBuilder(
             $qb,
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN Doctrine\Tests\Models\CMS\CmsArticle a ON u.id = a.author_id',
+            'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN ' . CmsArticle::class . ' a ON u.id = a.author_id',
         );
     }
 
@@ -210,7 +210,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $this->assertValidQueryBuilder(
             $qb,
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a ON u.id = a.author_id AND u.name IS NOT NULL',
+            'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.articles a ON u.id = a.author_id AND u.name IS NOT NULL',
         );
     }
 
@@ -227,7 +227,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $this->assertValidQueryBuilder(
             $qb,
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a WITH u.id IN(1, 2, 3)',
+            'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.articles a WITH u.id IN(1, 2, 3)',
         );
     }
 
@@ -240,7 +240,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $this->assertValidQueryBuilder(
             $qb,
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a INDEX BY a.name ON u.id = a.author_id',
+            'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.articles a INDEX BY a.name ON u.id = a.author_id',
         );
     }
 
@@ -251,7 +251,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->leftJoin('u.articles', 'a');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a');
     }
 
     public function testLeftJoinWithIndexBy(): void
@@ -261,7 +261,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->leftJoin('u.articles', 'a', null, null, 'a.name');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a INDEX BY a.name');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, a FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a INDEX BY a.name');
     }
 
     public function testMultipleFrom(): void
@@ -271,7 +271,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->from(CmsGroup::class, 'g');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsGroup g');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM ' . CmsUser::class . ' u, ' . CmsGroup::class . ' g');
     }
 
     public function testMultipleFromWithIndexBy(): void
@@ -282,7 +282,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsGroup::class, 'g')
             ->indexBy('g', 'g.id');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsGroup g INDEX BY g.id');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM ' . CmsUser::class . ' u, ' . CmsGroup::class . ' g INDEX BY g.id');
     }
 
     public function testMultipleFromWithJoin(): void
@@ -293,7 +293,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsGroup::class, 'g')
             ->innerJoin('u.articles', 'a', 'ON', 'u.id = a.author_id');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a ON u.id = a.author_id, Doctrine\Tests\Models\CMS\CmsGroup g');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM ' . CmsUser::class . ' u INNER JOIN u.articles a ON u.id = a.author_id, ' . CmsGroup::class . ' g');
     }
 
     public function testMultipleFromWithMultipleJoin(): void
@@ -306,7 +306,7 @@ class QueryBuilderTest extends OrmTestCase
             ->leftJoin('u.address', 'ad')
             ->innerJoin('a.comments', 'c');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.groups g LEFT JOIN u.address ad, Doctrine\Tests\Models\CMS\CmsArticle a INNER JOIN a.comments c');
+        $this->assertValidQueryBuilder($qb, 'SELECT u, g FROM ' . CmsUser::class . ' u INNER JOIN u.groups g LEFT JOIN u.address ad, ' . CmsArticle::class . ' a INNER JOIN a.comments c');
     }
 
     public function testWhere(): void
@@ -316,7 +316,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where('u.id = :uid');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid');
     }
 
     public function testWhereWithUnexpectedNamedArguments(): void
@@ -326,7 +326,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u');
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Invalid call to Doctrine\ORM\QueryBuilder::where(), unknown named arguments: foo, bar');
+        $this->expectExceptionMessage('Invalid call to ' . QueryBuilder::class . '::where(), unknown named arguments: foo, bar');
 
         $qb->where(foo: 'u.id = :uid', bar: 'u.name = :name');
     }
@@ -339,7 +339,7 @@ class QueryBuilderTest extends OrmTestCase
             ->where('u.id = :uid OR u.id = :uid2 OR u.id = :uid3')
             ->andWhere('u.name = :name');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE (u.id = :uid OR u.id = :uid2 OR u.id = :uid3) AND u.name = :name');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE (u.id = :uid OR u.id = :uid2 OR u.id = :uid3) AND u.name = :name');
     }
 
     public function testAndWhere(): void
@@ -350,7 +350,7 @@ class QueryBuilderTest extends OrmTestCase
             ->where('u.id = :uid')
             ->andWhere('u.id = :uid2');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid AND u.id = :uid2');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid AND u.id = :uid2');
     }
 
     public function testOrWhere(): void
@@ -361,7 +361,7 @@ class QueryBuilderTest extends OrmTestCase
             ->where('u.id = :uid')
             ->orWhere('u.id = :uid2');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid OR u.id = :uid2');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid OR u.id = :uid2');
     }
 
     public function testComplexAndWhereOrWhereNesting(): void
@@ -375,7 +375,7 @@ class QueryBuilderTest extends OrmTestCase
            ->orWhere('u.name = :name1', 'u.name = :name2')
            ->andWhere('u.name <> :noname');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE (((u.id = :uid OR u.id = :uid2) AND u.id = :uid3) OR u.name = :name1 OR u.name = :name2) AND u.name <> :noname');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE (((u.id = :uid OR u.id = :uid2) AND u.id = :uid3) OR u.name = :name1 OR u.name = :name2) AND u.name <> :noname');
     }
 
     public function testAndWhereIn(): void
@@ -386,7 +386,7 @@ class QueryBuilderTest extends OrmTestCase
            ->where('u.id = :uid')
            ->andWhere($qb->expr()->in('u.id', [1, 2, 3]));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid AND u.id IN(1, 2, 3)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid AND u.id IN(1, 2, 3)');
     }
 
     public function testOrWhereIn(): void
@@ -397,7 +397,7 @@ class QueryBuilderTest extends OrmTestCase
            ->where('u.id = :uid')
            ->orWhere($qb->expr()->in('u.id', [1, 2, 3]));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid OR u.id IN(1, 2, 3)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid OR u.id IN(1, 2, 3)');
     }
 
     public function testAndWhereNotIn(): void
@@ -408,7 +408,7 @@ class QueryBuilderTest extends OrmTestCase
            ->where('u.id = :uid')
            ->andWhere($qb->expr()->notIn('u.id', [1, 2, 3]));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid AND u.id NOT IN(1, 2, 3)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid AND u.id NOT IN(1, 2, 3)');
     }
 
     public function testOrWhereNotIn(): void
@@ -419,7 +419,7 @@ class QueryBuilderTest extends OrmTestCase
            ->where('u.id = :uid')
            ->orWhere($qb->expr()->notIn('u.id', [1, 2, 3]));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid OR u.id NOT IN(1, 2, 3)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid OR u.id NOT IN(1, 2, 3)');
     }
 
     public function testGroupBy(): void
@@ -430,7 +430,7 @@ class QueryBuilderTest extends OrmTestCase
             ->groupBy('u.id')
             ->addGroupBy('u.username');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id, u.username');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u GROUP BY u.id, u.username');
     }
 
     public function testHaving(): void
@@ -441,7 +441,7 @@ class QueryBuilderTest extends OrmTestCase
             ->groupBy('u.id')
             ->having('COUNT(u.id) > 1');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id HAVING COUNT(u.id) > 1');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u GROUP BY u.id HAVING COUNT(u.id) > 1');
     }
 
     public function testAndHaving(): void
@@ -453,7 +453,7 @@ class QueryBuilderTest extends OrmTestCase
             ->having('COUNT(u.id) > 1')
             ->andHaving('COUNT(u.id) < 1');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id HAVING COUNT(u.id) > 1 AND COUNT(u.id) < 1');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u GROUP BY u.id HAVING COUNT(u.id) > 1 AND COUNT(u.id) < 1');
     }
 
     public function testOrHaving(): void
@@ -466,7 +466,7 @@ class QueryBuilderTest extends OrmTestCase
             ->andHaving('COUNT(u.id) < 1')
             ->orHaving('COUNT(u.id) > 1');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id HAVING (COUNT(u.id) > 1 AND COUNT(u.id) < 1) OR COUNT(u.id) > 1');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u GROUP BY u.id HAVING (COUNT(u.id) > 1 AND COUNT(u.id) < 1) OR COUNT(u.id) > 1');
     }
 
     public function testOrderBy(): void
@@ -476,7 +476,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->orderBy('u.username', SortDirection::Ascending);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC');
     }
 
     public function testOrderByWithExpression(): void
@@ -486,7 +486,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->orderBy($qb->expr()->asc('u.username'));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC');
     }
 
     #[IgnoreDeprecations]
@@ -498,7 +498,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->orderBy('u.username', null);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC');
     }
 
     #[IgnoreDeprecations]
@@ -510,7 +510,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->orderBy('u.username', 'ASC');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC');
     }
 
     public function testAddOrderBy(): void
@@ -521,7 +521,7 @@ class QueryBuilderTest extends OrmTestCase
             ->orderBy('u.username', SortDirection::Ascending)
             ->addOrderBy('u.username', SortDirection::Descending);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC, u.username DESC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC, u.username DESC');
     }
 
     #[IgnoreDeprecations]
@@ -534,7 +534,7 @@ class QueryBuilderTest extends OrmTestCase
             ->orderBy('u.username', SortDirection::Ascending)
             ->addOrderBy('u.username', null);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC, u.username ASC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC, u.username ASC');
     }
 
     #[IgnoreDeprecations]
@@ -547,7 +547,7 @@ class QueryBuilderTest extends OrmTestCase
             ->orderBy('u.username', SortDirection::Ascending)
             ->addOrderBy('u.username', 'DESC');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC, u.username DESC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC, u.username DESC');
     }
 
     public function testAddOrderByWithExpression(): void
@@ -558,7 +558,7 @@ class QueryBuilderTest extends OrmTestCase
             ->orderBy('u.username', SortDirection::Ascending)
             ->addOrderBy($qb->expr()->desc('u.username'));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username ASC, u.username DESC');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username ASC, u.username DESC');
     }
 
     public function testAddCriteriaWhere(): void
@@ -805,7 +805,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where('u.id = :uid', 'u.id = :uid2');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid AND u.id = :uid2');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid AND u.id = :uid2');
     }
 
     public function testMultipleAndWhere(): void
@@ -815,7 +815,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->andWhere('u.id = :uid', 'u.id = :uid2');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid AND u.id = :uid2');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid AND u.id = :uid2');
     }
 
     public function testMultipleOrWhere(): void
@@ -825,7 +825,7 @@ class QueryBuilderTest extends OrmTestCase
            ->from(CmsUser::class, 'u')
            ->orWhere('u.id = :uid', $qb->expr()->eq('u.id', ':uid2'));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid OR u.id = :uid2');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid OR u.id = :uid2');
     }
 
     public function testComplexWhere(): void
@@ -839,7 +839,7 @@ class QueryBuilderTest extends OrmTestCase
            ->from(CmsUser::class, 'u')
            ->where($orExpr);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid3 OR u.id IN(1)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid3 OR u.id IN(1)');
     }
 
     public function testWhereInWithStringLiterals(): void
@@ -883,7 +883,7 @@ class QueryBuilderTest extends OrmTestCase
            ->from(CmsUser::class, 'u')
            ->where($orExpr);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid3 OR NOT(u.id IN(1))');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :uid3 OR NOT(u.id IN(1))');
     }
 
     public function testSomeAllAny(): void
@@ -893,9 +893,9 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->select('u')
            ->from(CmsUser::class, 'u')
-           ->where($expr->gt('u.id', $expr->all('select a.id from Doctrine\Tests\Models\CMS\CmsArticle a')));
+           ->where($expr->gt('u.id', $expr->all('select a.id from ' . CmsArticle::class . ' a')));
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id > ALL(select a.id from Doctrine\Tests\Models\CMS\CmsArticle a)');
+        $this->assertValidQueryBuilder($qb, 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id > ALL(select a.id from ' . CmsArticle::class . ' a)');
     }
 
     public function testMultipleIsolatedQueryConstruction(): void
@@ -909,7 +909,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $q1 = $qb->getQuery();
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name', $q1->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u WHERE u.name = :name', $q1->getDQL());
         self::assertCount(1, $q1->getParameters());
 
         // add another condition and construct a second query
@@ -918,7 +918,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $q2 = $qb->getQuery();
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name AND u.id = :id', $q2->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u WHERE u.name = :name AND u.id = :id', $q2->getDQL());
         self::assertNotSame($q1, $q2); // two different, independent queries
         self::assertCount(2, $q2->getParameters());
         self::assertCount(1, $q1->getParameters()); // $q1 unaffected
@@ -1119,7 +1119,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->add('join', ['INNER JOIN u.groups g'], true);
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.groups g', $qb->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u INNER JOIN u.groups g', $qb->getDQL());
     }
 
     #[Group('DDC-1211')]
@@ -1143,7 +1143,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where($expr->eq('u.username', $expr->literal(0)));
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username = 0', $qb->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u WHERE u.username = 0', $qb->getDQL());
     }
 
     #[Group('DDC-1227')]
@@ -1153,7 +1153,7 @@ class QueryBuilderTest extends OrmTestCase
             ->add('select', 'u')
             ->add('from', CmsUser::class . ' u');
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u', $qb->getDQL());
     }
 
     #[Group('DDC-1619')]
@@ -1164,7 +1164,7 @@ class QueryBuilderTest extends OrmTestCase
             ->distinct()
             ->from(CmsUser::class, 'u');
 
-        self::assertEquals('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertEquals('SELECT DISTINCT u FROM ' . CmsUser::class . ' u', $qb->getDQL());
     }
 
     public function testDistinctUpdatesState(): void
@@ -1176,7 +1176,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb->getDQL();
         $qb->distinct();
 
-        self::assertEquals('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertEquals('SELECT DISTINCT u FROM ' . CmsUser::class . ' u', $qb->getDQL());
     }
 
     #[Group('DDC-2192')]
@@ -1349,7 +1349,7 @@ class QueryBuilderTest extends OrmTestCase
             ->leftJoin(CmsArticle::class, 'a0')
             ->innerJoin(CmsArticle::class, 'a1');
 
-        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN Doctrine\Tests\Models\CMS\CmsArticle a0 INNER JOIN Doctrine\Tests\Models\CMS\CmsArticle a1', $builder->getDQL());
+        self::assertSame('SELECT u FROM ' . CmsUser::class . ' u LEFT JOIN ' . CmsArticle::class . ' a0 INNER JOIN ' . CmsArticle::class . ' a1', $builder->getDQL());
     }
 
     public function testUpdateWithoutAlias(): void
@@ -1357,7 +1357,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb = $this->entityManager->createQueryBuilder();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Doctrine\ORM\QueryBuilder::update(): The alias for entity Doctrine\Tests\Models\CMS\CmsUser u must not be omitted.');
+        $this->expectExceptionMessage(QueryBuilder::class . '::update(): The alias for entity ' . CmsUser::class . ' u must not be omitted.');
         $qb->update(CmsUser::class . ' u');
     }
 
@@ -1366,7 +1366,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb = $this->entityManager->createQueryBuilder();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Doctrine\ORM\QueryBuilder::delete(): The alias for entity Doctrine\Tests\Models\CMS\CmsUser u must not be omitted.');
+        $this->expectExceptionMessage(QueryBuilder::class . '::delete(): The alias for entity ' . CmsUser::class . ' u must not be omitted.');
         $qb->delete(CmsUser::class . ' u');
     }
 
@@ -1383,7 +1383,7 @@ class QueryBuilderTest extends OrmTestCase
                 $qb->expr()->eq('u.rank', $qb->createNamedParameter(100, Types::INTEGER)),
             );
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :dcValue1 OR u.rank = :dcValue2', $qb->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u WHERE u.name = :dcValue1 OR u.rank = :dcValue2', $qb->getDQL());
         self::assertEquals('john doe', $qb->getParameter('dcValue1')->getValue());
         self::assertEquals(Types::STRING, $qb->getParameter('dcValue1')->getType());
         self::assertEquals(100, $qb->getParameter('dcValue2')->getValue());
@@ -1403,7 +1403,7 @@ class QueryBuilderTest extends OrmTestCase
                 $qb->expr()->eq('u.rank', $qb->createNamedParameter(100, Types::INTEGER)),
             );
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :test AND u.rank = :dcValue1', $qb->getDQL());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u WHERE u.name = :test AND u.rank = :dcValue1', $qb->getDQL());
         self::assertEquals('john doe', $qb->getParameter('test')->getValue());
         self::assertEquals(Types::STRING, $qb->getParameter('test')->getType());
         self::assertEquals(100, $qb->getParameter('dcValue1')->getValue());
@@ -1439,7 +1439,7 @@ class QueryBuilderTest extends OrmTestCase
             ->select('u.id', 'u.username')
             ->setHint('foo', $expected);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
 
         $query = $qb->getQuery();
         self::assertTrue($query->hasHint('foo'));
@@ -1469,7 +1469,7 @@ class QueryBuilderTest extends OrmTestCase
             ->setHint('int', 5)
             ->setHint('bool', true);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
 
         $query = $qb->getQuery();
         self::assertTrue($query->hasHint('string'));
@@ -1492,7 +1492,7 @@ class QueryBuilderTest extends OrmTestCase
             ->select('u.id', 'u.username')
             ->setHint('foo', 'bar');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
 
         self::assertTrue($qb->hasHint('foo'));
     }
@@ -1504,7 +1504,7 @@ class QueryBuilderTest extends OrmTestCase
             ->select('u.id', 'u.username')
             ->setHint('foo', 'bar');
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
 
         self::assertEquals('bar', $qb->getHint('foo'));
     }
@@ -1521,7 +1521,7 @@ class QueryBuilderTest extends OrmTestCase
             ->setHint('int', 5)
             ->setHint('bool', true);
 
-        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidQueryBuilder($qb, 'SELECT u.id, u.username FROM ' . CmsUser::class . ' u');
 
         self::assertCount(5, $qb->getHints('foo'));
     }

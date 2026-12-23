@@ -78,13 +78,13 @@ class DDC1452Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dql  = 'SELECT a, u FROM Doctrine\Tests\Models\CMS\CmsAddress a INNER JOIN a.user u';
+        $dql  = 'SELECT a, u FROM ' . CmsAddress::class . ' a INNER JOIN a.user u';
         $data = $this->_em->createQuery($dql)->getResult();
         $this->_em->clear();
 
         self::assertFalse($this->isUninitializedObject($data[0]->user));
 
-        $dql  = 'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.address a';
+        $dql  = 'SELECT u, a FROM ' . CmsUser::class . ' u INNER JOIN u.address a';
         $data = $this->_em->createQuery($dql)->getResult();
 
         self::assertFalse($this->isUninitializedObject($data[0]->address));

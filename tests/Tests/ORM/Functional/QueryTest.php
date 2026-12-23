@@ -601,7 +601,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $query = $this->_em->createQuery(
-            'select a from Doctrine\Tests\Models\CMS\CmsArticle a order by a.id asc',
+            'select a from ' . CmsArticle::class . ' a order by a.id asc',
         );
 
         $articles      = $query->toIterable();
@@ -632,14 +632,14 @@ class QueryTest extends OrmFunctionalTestCase
     public function testGetSingleResultThrowsExceptionOnNoResult(): void
     {
         $this->expectException(NoResultException::class);
-        $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a')
+        $this->_em->createQuery('select a from ' . CmsArticle::class . ' a')
              ->getSingleResult();
     }
 
     public function testGetSingleScalarResultThrowsExceptionOnNoResult(): void
     {
         $this->expectException(NoResultException::class);
-        $this->_em->createQuery('select a.id from Doctrine\Tests\Models\CMS\CmsArticle a')
+        $this->_em->createQuery('select a.id from ' . CmsArticle::class . ' a')
              ->getSingleScalarResult();
     }
 
@@ -661,7 +661,7 @@ class QueryTest extends OrmFunctionalTestCase
             . ' like getScalarResult().',
         );
 
-        $this->_em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u')
+        $this->_em->createQuery('select u from ' . CmsUser::class . ' u')
             ->setMaxResults(1)
             ->getSingleScalarResult();
     }
@@ -695,7 +695,7 @@ class QueryTest extends OrmFunctionalTestCase
             'The query returned multiple rows. Change the query or use a different result function like getScalarResult().',
         );
 
-        $this->_em->createQuery('select a.id from Doctrine\Tests\Models\CMS\CmsArticle a')
+        $this->_em->createQuery('select a.id from ' . CmsArticle::class . ' a')
              ->getSingleScalarResult();
     }
 
@@ -754,7 +754,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $q = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a where a.topic = :topic and a.user = :user')
+        $q = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a where a.topic = :topic and a.user = :user')
                 ->setParameter('user', $this->_em->getReference(CmsUser::class, $author->id))
                 ->setParameter('topic', 'dr. dolittle');
 
@@ -784,7 +784,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $articles = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a')
+        $articles = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a')
                          ->setFetchMode(CmsArticle::class, 'user', ClassMetadata::FETCH_EAGER)
                          ->getResult();
 
@@ -832,7 +832,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('select u from ' . CmsUser::class . ' u');
 
         $this->expectException(NonUniqueResultException::class);
 
@@ -842,7 +842,7 @@ class QueryTest extends OrmFunctionalTestCase
     #[Group('DDC-991')]
     public function testgetOneOrNullResultNoRows(): void
     {
-        $query = $this->_em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('select u from ' . CmsUser::class . ' u');
         self::assertNull($query->getOneOrNullResult());
 
         $query = $this->_em->createQuery("select u.username from Doctrine\Tests\Models\CMS\CmsUser u where u.username = 'gblanco'");
@@ -873,7 +873,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.status = :a AND u.id IN (:b)');
+        $query = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.status = :a AND u.id IN (:b)');
         $query->setParameters(new ArrayCollection(
             [
                 new Parameter('b', [$user1->id, $user2->id, $user3->id]),
@@ -908,7 +908,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username IN (?0)');
+        $query = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.username IN (?0)');
         $query->setParameter(0, ['beberlei', 'jwage']);
 
         $users = $query->execute();
@@ -953,7 +953,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u IN (?0) OR u.username = ?1');
+        $query = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u IN (?0) OR u.username = ?1');
         $query->setParameter(0, [$userA, $userC]);
         $query->setParameter(1, 'beberlei');
 
@@ -985,7 +985,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('SELECT u, (SELECT COUNT(u2.id) FROM Doctrine\Tests\Models\CMS\CmsUser u2) AS HIDDEN total FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('SELECT u, (SELECT COUNT(u2.id) FROM ' . CmsUser::class . ' u2) AS HIDDEN total FROM ' . CmsUser::class . ' u');
         $users = $query->execute();
 
         self::assertCount(3, $users);
@@ -1004,7 +1004,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $q = $this->_em->createQuery('SELECT DISTINCT u from Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1');
+        $q = $this->_em->createQuery('SELECT DISTINCT u from ' . CmsUser::class . ' u WHERE u.id = ?1');
         $q->setParameter(1, $userC);
 
         self::assertEquals($userC, $q->getParameter(1)->getValue());
@@ -1043,7 +1043,7 @@ class QueryTest extends OrmFunctionalTestCase
         $userCollection->add($u2);
         $userCollection->add($u3->getId());
 
-        $q = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u IN (:users) ORDER BY u.id');
+        $q = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u IN (:users) ORDER BY u.id');
         $q->setParameter('users', $userCollection);
         $users = $q->execute();
 
@@ -1064,7 +1064,7 @@ class QueryTest extends OrmFunctionalTestCase
     #[Group('DDC-1822')]
     public function testUnexpectedResultException(): void
     {
-        $dql          = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql          = 'SELECT u FROM ' . CmsUser::class . ' u';
         $u1           = new CmsUser();
         $u2           = new CmsUser();
         $u1->name     = 'Fabio B. Silva';
@@ -1076,7 +1076,7 @@ class QueryTest extends OrmFunctionalTestCase
 
         try {
             $this->_em->createQuery($dql)->getSingleResult();
-            self::fail('Expected exception "\Doctrine\ORM\NoResultException".');
+            self::fail('Expected exception "\\' . NoResultException::class . '".');
         } catch (UnexpectedResultException $exc) {
             self::assertInstanceOf(NoResultException::class, $exc);
         }
@@ -1088,7 +1088,7 @@ class QueryTest extends OrmFunctionalTestCase
 
         try {
             $this->_em->createQuery($dql)->getSingleResult();
-            self::fail('Expected exception "\Doctrine\ORM\NonUniqueResultException".');
+            self::fail('Expected exception "\\' . NonUniqueResultException::class . '".');
         } catch (UnexpectedResultException $exc) {
             self::assertInstanceOf(NonUniqueResultException::class, $exc);
         }
@@ -1117,8 +1117,8 @@ class QueryTest extends OrmFunctionalTestCase
 
         $query = $this->_em->createQuery('
             SELECT u, p
-              FROM Doctrine\Tests\Models\CMS\CmsUser u
-             INNER JOIN Doctrine\Tests\Models\CMS\CmsPhonenumber p ON u = p.user
+              FROM ' . CmsUser::class . ' u
+             INNER JOIN ' . CmsPhonenumber::class . ' p ON u = p.user
         ');
         $users = $query->execute();
 
@@ -1150,8 +1150,8 @@ class QueryTest extends OrmFunctionalTestCase
 
         $query = $this->_em->createQuery('
             SELECT u, p
-              FROM Doctrine\Tests\Models\CMS\CmsUser u
-              LEFT JOIN Doctrine\Tests\Models\CMS\CmsPhonenumber p ON u = p.user
+              FROM ' . CmsUser::class . ' u
+              LEFT JOIN ' . CmsPhonenumber::class . ' p ON u = p.user
         ');
         $users = $query->execute();
 

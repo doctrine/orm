@@ -21,7 +21,7 @@ class GH10334Foo
     protected GH10334FooCollection $collection;
 
     #[Id]
-    #[Column(type: 'string', enumType: 'Doctrine\Tests\Models\GH10334\GH10334ProductTypeId')]
+    #[Column(type: 'string', enumType: GH10334ProductTypeId::class)]
     protected GH10334ProductTypeId $productTypeId;
 
     public function __construct(GH10334FooCollection $collection, GH10334ProductTypeId $productTypeId)

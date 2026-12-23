@@ -158,8 +158,8 @@ class DefaultCacheFactory implements CacheFactory
                 $this->fileLockRegionDirectory === null
             ) {
                 throw new LogicException(
-                    'If you want to use a "READ_WRITE" cache an implementation of "Doctrine\ORM\Cache\ConcurrentRegion" is required, ' .
-                    'The default implementation provided by doctrine is "Doctrine\ORM\Cache\Region\FileLockRegion" if you want to use it please provide a valid directory, DefaultCacheFactory#setFileLockRegionDirectory(). ',
+                    'If you want to use a "READ_WRITE" cache an implementation of "' . ConcurrentRegion::class . '" is required, ' .
+                    'The default implementation provided by doctrine is "' . FileLockRegion::class . '" if you want to use it please provide a valid directory, DefaultCacheFactory#setFileLockRegionDirectory(). ',
                 );
             }
 

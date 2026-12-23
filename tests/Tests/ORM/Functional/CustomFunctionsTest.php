@@ -36,7 +36,7 @@ class CustomFunctionsTest extends OrmFunctionalTestCase
         $this->_em->getConfiguration()->addCustomStringFunction('FOO', static fn ($funcName): NoOp => new NoOp($funcName));
         $this->_em->getConfiguration()->addCustomNumericFunction('BAR', static fn ($funcName): NoOp => new NoOp($funcName));
 
-        $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u'
+        $query = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u'
             . ' WHERE FOO(u.name) = \'Bob\''
             . ' AND BAR(1) = 1');
 
@@ -54,9 +54,9 @@ class CustomFunctionsTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $this->_em->getConfiguration()->addCustomStringFunction('COUNT', 'Doctrine\Tests\ORM\Functional\CustomCount');
+        $this->_em->getConfiguration()->addCustomStringFunction('COUNT', CustomCount::class);
 
-        $query = $this->_em->createQuery('SELECT COUNT(DISTINCT u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('SELECT COUNT(DISTINCT u.id) FROM ' . CmsUser::class . ' u');
 
         $usersCount = $query->getSingleScalarResult();
 

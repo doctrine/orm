@@ -42,7 +42,7 @@ final class DDC6573Test extends OrmFunctionalTestCase
 
     protected function tearDown(): void
     {
-        $this->_em->createQuery('DELETE FROM Doctrine\Tests\Models\DDC6573\DDC6573Item i')->execute();
+        $this->_em->createQuery('DELETE FROM ' . DDC6573Item::class . ' i')->execute();
     }
 
     public static function provideDataForHydrationMode(): iterable
@@ -56,12 +56,12 @@ final class DDC6573Test extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\DDC6573\DDC6573Money(
+                new ' . DDC6573Money::class . '(
                     i.priceAmount,
-                    new Doctrine\Tests\Models\DDC6573\DDC6573Currency(i.priceCurrency)
+                    new ' . DDC6573Currency::class . '(i.priceCurrency)
                 )
             FROM
-                Doctrine\Tests\Models\DDC6573\DDC6573Item i
+                ' . DDC6573Item::class . ' i
             ORDER BY
                 i.priceAmount ASC';
 
@@ -84,11 +84,11 @@ final class DDC6573Test extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\DDC6573\DDC6573Currency(
+                new ' . DDC6573Currency::class . '(
                     i.priceCurrency
                 )
             FROM
-                Doctrine\Tests\Models\DDC6573\DDC6573Item i
+                ' . DDC6573Item::class . ' i
             ORDER BY
                 i.priceAmount';
 

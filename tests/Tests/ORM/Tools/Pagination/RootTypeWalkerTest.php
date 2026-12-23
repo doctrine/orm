@@ -44,7 +44,7 @@ class RootTypeWalkerTest extends PaginationTestCase
         ];
 
         yield 'Simple integer ID in a query with a JOIN' => [
-            'SELECT u, g FROM Doctrine\Tests\ORM\Tools\Pagination\User u JOIN u.groups g',
+            'SELECT u, g FROM ' . User::class . ' u JOIN u.groups g',
             'integer',
         ];
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM\Tools\Console\Command;
 
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Debug;
 use LogicException;
 use RuntimeException;
@@ -74,7 +75,7 @@ class RunDqlCommand extends AbstractEntityManagerCommand
         }
 
         $hydrationModeName = (string) $input->getOption('hydrate');
-        $hydrationMode     = 'Doctrine\ORM\Query::HYDRATE_' . strtoupper(str_replace('-', '_', $hydrationModeName));
+        $hydrationMode     = Query::class . '::HYDRATE_' . strtoupper(str_replace('-', '_', $hydrationModeName));
 
         if (! defined($hydrationMode)) {
             throw new RuntimeException(sprintf(

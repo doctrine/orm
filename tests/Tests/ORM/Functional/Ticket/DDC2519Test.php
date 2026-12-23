@@ -24,7 +24,7 @@ class DDC2519Test extends OrmFunctionalTestCase
     #[Group('DDC-2519')]
     public function testIssue(): void
     {
-        $dql    = 'SELECT PARTIAL l.{_source, _target} FROM Doctrine\Tests\Models\Legacy\LegacyUserReference l';
+        $dql    = 'SELECT PARTIAL l.{_source, _target} FROM ' . LegacyUserReference::class . ' l';
         $result = $this->_em->createQuery($dql)->getResult();
 
         self::assertCount(2, $result);

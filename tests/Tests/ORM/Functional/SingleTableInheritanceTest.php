@@ -210,7 +210,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $contracts = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c')->getResult();
+        $contracts = $this->_em->createQuery('SELECT c FROM ' . CompanyContract::class . ' c')->getResult();
 
         self::assertCount(3, $contracts);
         self::assertContainsOnly(CompanyContract::class, $contracts);
@@ -220,16 +220,16 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        self::assertCount(1, $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyFixContract c')->getResult());
-        self::assertCount(2, $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyFlexContract c')->getResult());
-        self::assertCount(1, $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyFlexUltraContract c')->getResult());
+        self::assertCount(1, $this->_em->createQuery('SELECT c FROM ' . CompanyFixContract::class . ' c')->getResult());
+        self::assertCount(2, $this->_em->createQuery('SELECT c FROM ' . CompanyFlexContract::class . ' c')->getResult());
+        self::assertCount(1, $this->_em->createQuery('SELECT c FROM ' . CompanyFlexUltraContract::class . ' c')->getResult());
     }
 
     public function testQueryBaseClassWithJoin(): void
     {
         $this->loadFullFixture();
 
-        $contracts = $this->_em->createQuery('SELECT c, p FROM Doctrine\Tests\Models\Company\CompanyContract c JOIN c.salesPerson p')->getResult();
+        $contracts = $this->_em->createQuery('SELECT c, p FROM ' . CompanyContract::class . ' c JOIN c.salesPerson p')->getResult();
         self::assertCount(3, $contracts);
         self::assertContainsOnly(CompanyContract::class, $contracts);
     }
@@ -238,7 +238,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $contracts = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c ORDER BY c.id')->getScalarResult();
+        $contracts = $this->_em->createQuery('SELECT c FROM ' . CompanyContract::class . ' c ORDER BY c.id')->getScalarResult();
 
         $discrValues = array_map(static fn (array $a) => $a['c_discr'], $contracts);
 
@@ -251,7 +251,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'SELECT c FROM Doctrine\Tests\Models\Company\CompanyFixContract c WHERE c.fixPrice = ?1';
+        $dql      = 'SELECT c FROM ' . CompanyFixContract::class . ' c WHERE c.fixPrice = ?1';
         $contract = $this->_em->createQuery($dql)->setParameter(1, 1000)->getSingleResult();
 
         self::assertInstanceOf(CompanyFixContract::class, $contract);
@@ -263,7 +263,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'UPDATE Doctrine\Tests\Models\Company\CompanyFlexContract c SET c.hoursWorked = c.hoursWorked * 2 WHERE c.hoursWorked = 150';
+        $dql      = 'UPDATE ' . CompanyFlexContract::class . ' c SET c.hoursWorked = c.hoursWorked * 2 WHERE c.hoursWorked = 150';
         $affected = $this->_em->createQuery($dql)->execute();
 
         self::assertEquals(1, $affected);
@@ -279,12 +279,12 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'UPDATE Doctrine\Tests\Models\Company\CompanyContract c SET c.completed = true WHERE c.completed = false';
+        $dql      = 'UPDATE ' . CompanyContract::class . ' c SET c.completed = true WHERE c.completed = false';
         $affected = $this->_em->createQuery($dql)->execute();
 
         self::assertEquals(1, $affected);
 
-        $dql      = 'UPDATE Doctrine\Tests\Models\Company\CompanyContract c SET c.completed = false';
+        $dql      = 'UPDATE ' . CompanyContract::class . ' c SET c.completed = false';
         $affected = $this->_em->createQuery($dql)->execute();
 
         self::assertEquals(3, $affected);
@@ -294,7 +294,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'DELETE Doctrine\Tests\Models\Company\CompanyFlexContract c';
+        $dql      = 'DELETE ' . CompanyFlexContract::class . ' c';
         $affected = $this->_em->createQuery($dql)->execute();
 
         self::assertEquals(2, $affected);
@@ -304,12 +304,12 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'DELETE Doctrine\Tests\Models\Company\CompanyContract c WHERE c.completed = true';
+        $dql      = 'DELETE ' . CompanyContract::class . ' c WHERE c.completed = true';
         $affected = $this->_em->createQuery($dql)->execute();
 
         self::assertEquals(2, $affected);
 
-        $contracts = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c')->getResult();
+        $contracts = $this->_em->createQuery('SELECT c FROM ' . CompanyContract::class . ' c')->getResult();
         self::assertCount(1, $contracts);
 
         self::assertFalse($contracts[0]->isCompleted(), 'Only non completed contracts should be left.');
@@ -375,7 +375,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
         $repository = $this->_em->getRepository(CompanyContract::class);
 
         $this->expectException(MatchingAssociationFieldRequiresObject::class);
-        $this->expectExceptionMessage('annot match on Doctrine\Tests\Models\Company\CompanyContract::salesPerson with a non-object value.');
+        $this->expectExceptionMessage('annot match on ' . CompanyContract::class . '::salesPerson with a non-object value.');
 
         $contracts = $repository->matching((defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())->where(
             Criteria::expr()->eq('salesPerson', $this->salesPerson->getId()),
@@ -406,7 +406,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
     {
         $this->loadFullFixture();
 
-        $dql      = 'SELECT f FROM Doctrine\Tests\Models\Company\CompanyFixContract f WHERE f.id = ?1';
+        $dql      = 'SELECT f FROM ' . CompanyFixContract::class . ' f WHERE f.id = ?1';
         $contract = $this->_em->createQuery($dql)
                               ->setFetchMode(CompanyFixContract::class, 'salesPerson', ClassMetadata::FETCH_EAGER)
                               ->setParameter(1, $this->fix->getId())

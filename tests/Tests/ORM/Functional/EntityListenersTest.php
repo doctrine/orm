@@ -61,7 +61,7 @@ class EntityListenersTest extends OrmFunctionalTestCase
 
         $this->listener->postLoadCalls = [];
 
-        $dql = 'SELECT f FROM Doctrine\Tests\Models\Company\CompanyFixContract f WHERE f.id = ?1';
+        $dql = 'SELECT f FROM ' . CompanyFixContract::class . ' f WHERE f.id = ?1';
         $fix = $this->_em->createQuery($dql)->setParameter(1, $fix->getId())->getSingleResult();
 
         self::assertCount(1, $this->listener->postLoadCalls);

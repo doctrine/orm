@@ -24,10 +24,38 @@ use Doctrine\ORM\Query\QueryException;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 use Doctrine\Tests\DbalTypes\NegativeToPositiveType;
+use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsAddressDTO;
+use Doctrine\Tests\Models\CMS\CmsArticle;
+use Doctrine\Tests\Models\CMS\CmsEmployee;
 use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsPhonenumber;
+use Doctrine\Tests\Models\CMS\CmsUser;
+use Doctrine\Tests\Models\CMS\CmsUserDTO;
+use Doctrine\Tests\Models\Company\CompanyContract;
 use Doctrine\Tests\Models\Company\CompanyEmployee;
+use Doctrine\Tests\Models\Company\CompanyEvent;
+use Doctrine\Tests\Models\Company\CompanyFixContract;
+use Doctrine\Tests\Models\Company\CompanyFlexContract;
+use Doctrine\Tests\Models\Company\CompanyFlexUltraContract;
+use Doctrine\Tests\Models\Company\CompanyManager;
+use Doctrine\Tests\Models\Company\CompanyOrganization;
 use Doctrine\Tests\Models\Company\CompanyPerson;
+use Doctrine\Tests\Models\CustomType\CustomTypeParent;
+use Doctrine\Tests\Models\DDC117\DDC117Article;
+use Doctrine\Tests\Models\DDC117\DDC117Link;
+use Doctrine\Tests\Models\DDC117\DDC117Reference;
+use Doctrine\Tests\Models\DirectoryTree\File;
+use Doctrine\Tests\Models\Forum\ForumUser;
+use Doctrine\Tests\Models\Generic\BooleanModel;
+use Doctrine\Tests\Models\Generic\DateTimeModel;
+use Doctrine\Tests\Models\Generic\NonAlphaColumnsEntity;
+use Doctrine\Tests\Models\Legacy\LegacyUserReference;
+use Doctrine\Tests\Models\Quote\Address;
+use Doctrine\Tests\Models\Quote\NumericEntity;
+use Doctrine\Tests\Models\Quote\User;
+use Doctrine\Tests\Models\Routing\RoutingRoute;
+use Doctrine\Tests\Models\StockExchange\Market;
 use Doctrine\Tests\OrmTestCase;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,7 +64,7 @@ use PHPUnit\Framework\Attributes\Group;
 use function class_exists;
 
 // DBAL 3 compatibility
-class_exists('Doctrine\\DBAL\\Platforms\\SqlitePlatform');
+class_exists(\Doctrine\DBAL\Platforms\SqlitePlatform::class);
 
 class SelectSqlGenerationTest extends OrmTestCase
 {
@@ -114,7 +142,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testJoinWithRangeVariablePutsConditionIntoSqlWhereClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT c.id FROM Doctrine\Tests\Models\Company\CompanyPerson c JOIN Doctrine\Tests\Models\Company\CompanyPerson r WHERE c.spouse = r AND r.id = 42',
+            'SELECT c.id FROM ' . CompanyPerson::class . ' c JOIN ' . CompanyPerson::class . ' r WHERE c.spouse = r AND r.id = 42',
             'SELECT c0_.id AS id_0 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id INNER JOIN company_persons c3_ LEFT JOIN company_managers c4_ ON c3_.id = c4_.id LEFT JOIN company_employees c5_ ON c3_.id = c5_.id WHERE c0_.spouse_id = c3_.id AND c3_.id = 42',
         );
     }
@@ -128,7 +156,7 @@ class SelectSqlGenerationTest extends OrmTestCase
          * whereas the filtering condition must remain in the SQL WHERE clause.
          */
         $this->assertSqlGeneration(
-            'SELECT c.id FROM Doctrine\Tests\Models\Company\CompanyPerson c JOIN Doctrine\Tests\Models\Company\CompanyPerson r WHERE c.spouse = r AND r.id = 42',
+            'SELECT c.id FROM ' . CompanyPerson::class . ' c JOIN ' . CompanyPerson::class . ' r WHERE c.spouse = r AND r.id = 42',
             'SELECT c0_.id AS id_0 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id INNER JOIN company_persons c3_ LEFT JOIN company_managers c4_ ON c3_.id = c4_.id LEFT JOIN company_employees c5_ ON c3_.id = c5_.id WHERE c0_.spouse_id = c3_.id AND c3_.id = 42',
         );
     }
@@ -136,7 +164,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectForAllFields(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT u FROM ' . CmsUser::class . ' u',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_',
         );
     }
@@ -144,7 +172,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectForOneField(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT u.id FROM ' . CmsUser::class . ' u',
             'SELECT c0_.id AS id_0 FROM cms_users c0_',
         );
     }
@@ -152,7 +180,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectForOneNestedField(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsArticle a JOIN a.user u',
+            'SELECT u.id FROM ' . CmsArticle::class . ' a JOIN a.user u',
             'SELECT c0_.id AS id_0 FROM cms_articles c1_ INNER JOIN cms_users c0_ ON c1_.user_id = c0_.id',
         );
     }
@@ -160,7 +188,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectForAllNestedField(): void
     {
         $this->assertSqlGeneration(
-            'SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a JOIN a.user u ORDER BY u.name ASC',
+            'SELECT a FROM ' . CmsArticle::class . ' a JOIN a.user u ORDER BY u.name ASC',
             'SELECT c0_.id AS id_0, c0_.topic AS topic_1, c0_.text AS text_2, c0_.version AS version_3, c0_.user_id AS user_id_4 FROM cms_articles c0_ INNER JOIN cms_users c1_ ON c0_.user_id = c1_.id ORDER BY c1_.name ASC',
         );
     }
@@ -168,7 +196,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNotExistsExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE NOT EXISTS (SELECT p.phonenumber FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.phonenumber = 1234)',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE NOT EXISTS (SELECT p.phonenumber FROM ' . CmsPhonenumber::class . ' p WHERE p.phonenumber = 1234)',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE NOT EXISTS (SELECT c1_.phonenumber FROM cms_phonenumbers c1_ WHERE c1_.phonenumber = 1234)',
         );
     }
@@ -176,7 +204,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectForMultipleColumnsOfASingleComponent(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.username, u.name FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT u.username, u.name FROM ' . CmsUser::class . ' u',
             'SELECT c0_.username AS username_0, c0_.name AS name_1 FROM cms_users c0_',
         );
     }
@@ -184,7 +212,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectUsingMultipleFromComponents(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE u = p.user',
+            'SELECT u, p FROM ' . CmsUser::class . ' u, ' . CmsPhonenumber::class . ' p WHERE u = p.user',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c1_.phonenumber AS phonenumber_4, c0_.email_id AS email_id_5, c1_.user_id AS user_id_6 FROM cms_users c0_, cms_phonenumbers c1_ WHERE c0_.id = c1_.user_id',
         );
     }
@@ -192,7 +220,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsJoinOnMultipleComponents(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN Doctrine\Tests\Models\CMS\CmsPhonenumber p ON u = p.user',
+            'SELECT u, p FROM ' . CmsUser::class . ' u JOIN ' . CmsPhonenumber::class . ' p ON u = p.user',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c1_.phonenumber AS phonenumber_4, c0_.email_id AS email_id_5, c1_.user_id AS user_id_6 FROM cms_users c0_ INNER JOIN cms_phonenumbers c1_ ON (c0_.id = c1_.user_id)',
         );
     }
@@ -200,17 +228,17 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsJoinOnMultipleComponentsWithJoinedInheritanceType(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Company\CompanyEmployee e JOIN Doctrine\Tests\Models\Company\CompanyManager m ON e.id = m.id',
+            'SELECT e FROM ' . CompanyEmployee::class . ' e JOIN ' . CompanyManager::class . ' m ON e.id = m.id',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id INNER JOIN (company_managers c3_ INNER JOIN company_employees c5_ ON c3_.id = c5_.id INNER JOIN company_persons c4_ ON c3_.id = c4_.id) ON (c0_.id = c4_.id)',
         );
 
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Company\CompanyEmployee e LEFT JOIN Doctrine\Tests\Models\Company\CompanyManager m ON e.id = m.id',
+            'SELECT e FROM ' . CompanyEmployee::class . ' e LEFT JOIN ' . CompanyManager::class . ' m ON e.id = m.id',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id LEFT JOIN (company_managers c3_ INNER JOIN company_employees c5_ ON c3_.id = c5_.id INNER JOIN company_persons c4_ ON c3_.id = c4_.id) ON (c0_.id = c4_.id)',
         );
 
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c JOIN c.salesPerson s LEFT JOIN Doctrine\Tests\Models\Company\CompanyEvent e ON s.id = e.id',
+            'SELECT c FROM ' . CompanyContract::class . ' c JOIN c.salesPerson s LEFT JOIN ' . CompanyEvent::class . ' e ON s.id = e.id',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_contracts c0_ INNER JOIN company_employees c1_ ON c0_.salesPerson_id = c1_.id LEFT JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id LEFT JOIN (company_events c4_ LEFT JOIN company_auctions c5_ ON c4_.id = c5_.id LEFT JOIN company_raffles c6_ ON c4_.id = c6_.id) ON (c2_.id = c4_.id) WHERE c0_.discr IN ('fix', 'flexible', 'flexultra')",
         );
     }
@@ -218,7 +246,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectWithCollectionAssociationJoin(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.phonenumbers p',
+            'SELECT u, p FROM ' . CmsUser::class . ' u JOIN u.phonenumbers p',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c1_.phonenumber AS phonenumber_4, c0_.email_id AS email_id_5, c1_.user_id AS user_id_6 FROM cms_users c0_ INNER JOIN cms_phonenumbers c1_ ON c0_.id = c1_.user_id',
         );
     }
@@ -226,7 +254,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectWithSingleValuedAssociationJoin(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, a FROM Doctrine\Tests\Models\Forum\ForumUser u JOIN u.avatar a',
+            'SELECT u, a FROM ' . ForumUser::class . ' u JOIN u.avatar a',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f1_.id AS id_2, f0_.avatar_id AS avatar_id_3 FROM forum_users f0_ INNER JOIN forum_avatars f1_ ON f0_.avatar_id = f1_.id',
         );
     }
@@ -234,7 +262,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSelectCorrelatedSubqueryComplexMathematicalExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT (SELECT (count(p.phonenumber)+5)*10 FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p JOIN p.user ui WHERE ui.id = u.id) AS c FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT (SELECT (count(p.phonenumber)+5)*10 FROM ' . CmsPhonenumber::class . ' p JOIN p.user ui WHERE ui.id = u.id) AS c FROM ' . CmsUser::class . ' u',
             'SELECT (SELECT (count(c0_.phonenumber) + 5) * 10 AS sclr_1 FROM cms_phonenumbers c0_ INNER JOIN cms_users c1_ ON c0_.user_id = c1_.id WHERE c1_.id = c2_.id) AS sclr_0 FROM cms_users c2_',
         );
     }
@@ -242,7 +270,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSelectComplexMathematicalExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT (count(p.phonenumber)+5)*10 FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p JOIN p.user ui WHERE ui.id = ?1',
+            'SELECT (count(p.phonenumber)+5)*10 FROM ' . CmsPhonenumber::class . ' p JOIN p.user ui WHERE ui.id = ?1',
             'SELECT (count(c0_.phonenumber) + 5) * 10 AS sclr_0 FROM cms_phonenumbers c0_ INNER JOIN cms_users c1_ ON c0_.user_id = c1_.id WHERE c1_.id = ?',
         );
     }
@@ -253,7 +281,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         self::markTestSkipped('Not yet supported.');
 
         $this->assertSqlGeneration(
-            'SELECT (SELECT p.user FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.user = u) user_id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1',
+            'SELECT (SELECT p.user FROM ' . CmsPhonenumber::class . ' p WHERE p.user = u) user_id FROM ' . CmsUser::class . ' u WHERE u.id = ?1',
             'SELECT (SELECT c0_.user_id FROM cms_phonenumbers c0_ WHERE c0_.user_id = c1_.id) AS sclr_0 FROM cms_users c1_ WHERE c1_.id = ?',
         );
     }
@@ -270,7 +298,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsOrderByWithAscAsDefault(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u ORDER BY u.id',
+            'SELECT u FROM ' . ForumUser::class . ' u ORDER BY u.id',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ ORDER BY f0_.id ASC',
         );
     }
@@ -278,7 +306,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsOrderByAsc(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u ORDER BY u.id asc',
+            'SELECT u FROM ' . ForumUser::class . ' u ORDER BY u.id asc',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ ORDER BY f0_.id ASC',
         );
     }
@@ -286,7 +314,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsOrderByDesc(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u ORDER BY u.id desc',
+            'SELECT u FROM ' . ForumUser::class . ' u ORDER BY u.id desc',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ ORDER BY f0_.id DESC',
         );
     }
@@ -294,7 +322,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsOrderByWithSimpleArithmeticExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u ORDER BY LENGTH(u.username) + LENGTH(u.username) asc',
+            'SELECT u FROM ' . ForumUser::class . ' u ORDER BY LENGTH(u.username) + LENGTH(u.username) asc',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ ORDER BY LENGTH(f0_.username) + LENGTH(f0_.username) ASC',
         );
     }
@@ -302,7 +330,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSelectDistinct(): void
     {
         $this->assertSqlGeneration(
-            'SELECT DISTINCT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT DISTINCT u.name FROM ' . CmsUser::class . ' u',
             'SELECT DISTINCT c0_.name AS name_0 FROM cms_users c0_',
         );
     }
@@ -310,7 +338,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsAggregateFunctionInSelectedFields(): void
     {
         $this->assertSqlGeneration(
-            'SELECT COUNT(u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id',
+            'SELECT COUNT(u.id) FROM ' . CmsUser::class . ' u GROUP BY u.id',
             'SELECT COUNT(c0_.id) AS sclr_0 FROM cms_users c0_ GROUP BY c0_.id',
         );
     }
@@ -318,7 +346,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsAggregateFunctionWithSimpleArithmetic(): void
     {
         $this->assertSqlGeneration(
-            'SELECT MAX(u.id + 4) * 2 FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT MAX(u.id + 4) * 2 FROM ' . CmsUser::class . ' u',
             'SELECT MAX(c0_.id + 4) * 2 AS sclr_0 FROM cms_users c0_',
         );
     }
@@ -329,7 +357,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new MySQLPlatform());
 
         $this->assertSqlGeneration(
-            'SELECT COUNT(CONCAT(u.id, u.name)) FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u.id',
+            'SELECT COUNT(CONCAT(u.id, u.name)) FROM ' . CmsUser::class . ' u GROUP BY u.id',
             'SELECT COUNT(CONCAT(c0_.id, c0_.name)) AS sclr_0 FROM cms_users c0_ GROUP BY c0_.id',
         );
     }
@@ -337,7 +365,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsWhereClauseWithPositionalParameter(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\Forum\ForumUser u where u.id = ?1',
+            'select u from ' . ForumUser::class . ' u where u.id = ?1',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.id = ?',
         );
     }
@@ -345,7 +373,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsWhereClauseWithNamedParameter(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\Forum\ForumUser u where u.username = :name',
+            'select u from ' . ForumUser::class . ' u where u.username = :name',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.username = ?',
         );
     }
@@ -353,7 +381,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsWhereAndClauseWithNamedParameters(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\Forum\ForumUser u where u.username = :name and u.username = :name2',
+            'select u from ' . ForumUser::class . ' u where u.username = :name and u.username = :name2',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.username = ? AND f0_.username = ?',
         );
     }
@@ -361,7 +389,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsCombinedWhereClauseWithNamedParameter(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\Forum\ForumUser u where (u.username = :name OR u.username = :name2) AND u.id = :id',
+            'select u from ' . ForumUser::class . ' u where (u.username = :name OR u.username = :name2) AND u.id = :id',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE (f0_.username = ? OR f0_.username = ?) AND f0_.id = ?',
         );
     }
@@ -369,7 +397,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsAggregateFunctionInASelectDistinct(): void
     {
         $this->assertSqlGeneration(
-            'SELECT COUNT(DISTINCT u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT COUNT(DISTINCT u.name) FROM ' . CmsUser::class . ' u',
             'SELECT COUNT(DISTINCT c0_.name) AS sclr_0 FROM cms_users c0_',
         );
     }
@@ -386,7 +414,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsArithmeticExpressionsInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE ((u.id + 5000) * u.id + 3) < 10000000',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE ((u.id + 5000) * u.id + 3) < 10000000',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE ((c0_.id + 5000) * c0_.id + 3) < 10000000',
         );
     }
@@ -394,7 +422,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMultipleEntitiesInFromClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsArticle a JOIN a.user u2 WHERE u.id = u2.id',
+            'SELECT u, a FROM ' . CmsUser::class . ' u, ' . CmsArticle::class . ' a JOIN a.user u2 WHERE u.id = u2.id',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c1_.id AS id_4, c1_.topic AS topic_5, c1_.text AS text_6, c1_.version AS version_7, c0_.email_id AS email_id_8, c1_.user_id AS user_id_9 FROM cms_users c0_, cms_articles c1_ INNER JOIN cms_users c2_ ON c1_.user_id = c2_.id WHERE c0_.id = c2_.id',
         );
     }
@@ -402,7 +430,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMultipleEntitiesInFromClauseUsingPathExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsArticle a WHERE u.id = a.user',
+            'SELECT u, a FROM ' . CmsUser::class . ' u, ' . CmsArticle::class . ' a WHERE u.id = a.user',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c1_.id AS id_4, c1_.topic AS topic_5, c1_.text AS text_6, c1_.version AS version_7, c0_.email_id AS email_id_8, c1_.user_id AS user_id_9 FROM cms_users c0_, cms_articles c1_ WHERE c0_.id = c1_.user_id',
         );
     }
@@ -410,11 +438,11 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsPlainJoinWithoutClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id, a.id from Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a',
+            'SELECT u.id, a.id from ' . CmsUser::class . ' u LEFT JOIN u.articles a',
             'SELECT c0_.id AS id_0, c1_.id AS id_1 FROM cms_users c0_ LEFT JOIN cms_articles c1_ ON c0_.id = c1_.user_id',
         );
         $this->assertSqlGeneration(
-            'SELECT u.id, a.id from Doctrine\Tests\Models\CMS\CmsUser u JOIN u.articles a',
+            'SELECT u.id, a.id from ' . CmsUser::class . ' u JOIN u.articles a',
             'SELECT c0_.id AS id_0, c1_.id AS id_1 FROM cms_users c0_ INNER JOIN cms_articles c1_ ON c0_.id = c1_.user_id',
         );
     }
@@ -446,7 +474,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMultipleJoins(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id, a.id, p.phonenumber, c.id from Doctrine\Tests\Models\CMS\CmsUser u JOIN u.articles a JOIN u.phonenumbers p JOIN a.comments c',
+            'SELECT u.id, a.id, p.phonenumber, c.id from ' . CmsUser::class . ' u JOIN u.articles a JOIN u.phonenumbers p JOIN a.comments c',
             'SELECT c0_.id AS id_0, c1_.id AS id_1, c2_.phonenumber AS phonenumber_2, c3_.id AS id_3 FROM cms_users c0_ INNER JOIN cms_articles c1_ ON c0_.id = c1_.user_id INNER JOIN cms_phonenumbers c2_ ON c0_.id = c2_.user_id INNER JOIN cms_comments c3_ ON c1_.id = c3_.article_id',
         );
     }
@@ -476,7 +504,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsBetweenClauseWithPositionalParameters(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id BETWEEN ?1 AND ?2',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE u.id BETWEEN ?1 AND ?2',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE c0_.id BETWEEN ? AND ?',
         );
     }
@@ -485,7 +513,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsNotBetweenForSizeFunction(): void
     {
         $this->assertSqlGeneration(
-            'SELECT m.name FROM Doctrine\Tests\Models\StockExchange\Market m WHERE SIZE(m.stocks) NOT BETWEEN ?1 AND ?2',
+            'SELECT m.name FROM ' . Market::class . ' m WHERE SIZE(m.stocks) NOT BETWEEN ?1 AND ?2',
             'SELECT e0_.name AS name_0 FROM exchange_markets e0_ WHERE (SELECT COUNT(*) FROM exchange_stocks e1_ WHERE e1_.market_id = e0_.id) NOT BETWEEN ? AND ?',
         );
     }
@@ -503,7 +531,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF Doctrine\Tests\Models\Company\CompanyEmployee',
+            'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF ' . CompanyEmployee::class,
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c1_.car_id AS car_id_8 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id WHERE c0_.discr IN ('manager', 'employee')",
         );
     }
@@ -512,7 +540,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         // This also uses FQCNs starting with or without a backslash in the INSTANCE OF parameter
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF (Doctrine\Tests\Models\Company\CompanyEmployee, \Doctrine\Tests\Models\Company\CompanyManager)',
+            'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF (' . CompanyEmployee::class . ', \\' . CompanyManager::class . ')',
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c1_.car_id AS car_id_8 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id WHERE c0_.discr IN ('manager', 'employee')",
         );
     }
@@ -521,7 +549,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsInWherePartPrefixedSlash(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF \Doctrine\Tests\Models\Company\CompanyEmployee',
+            'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF \\' . CompanyEmployee::class,
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c1_.car_id AS car_id_8 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id WHERE c0_.discr IN ('manager', 'employee')",
         );
     }
@@ -530,7 +558,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsInWherePartWithUnrelatedClass(): void
     {
         $this->assertInvalidSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF \Doctrine\Tests\Models\CMS\CmsUser',
+            'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF \\' . CmsUser::class,
             QueryException::class,
         );
     }
@@ -538,7 +566,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsInWherePartInDeeperLevel(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyEmployee u WHERE u INSTANCE OF Doctrine\Tests\Models\Company\CompanyManager',
+            'SELECT u FROM ' . CompanyEmployee::class . ' u WHERE u INSTANCE OF ' . CompanyManager::class,
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id WHERE c0_.discr IN ('manager')",
         );
     }
@@ -546,7 +574,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsInWherePartInDeepestLevel(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyManager u WHERE u INSTANCE OF Doctrine\Tests\Models\Company\CompanyManager',
+            'SELECT u FROM ' . CompanyManager::class . ' u WHERE u INSTANCE OF ' . CompanyManager::class,
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_managers c2_ INNER JOIN company_employees c1_ ON c2_.id = c1_.id INNER JOIN company_persons c0_ ON c2_.id = c0_.id WHERE c0_.discr IN ('manager')",
         );
     }
@@ -554,7 +582,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsInstanceOfExpressionsUsingInputParameterInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF ?1',
+            'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF ?1',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c1_.car_id AS car_id_8 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id WHERE c0_.discr IN (?)',
             [],
             [1 => $this->entityManager->getClassMetadata(CompanyEmployee::class)],
@@ -565,7 +593,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSingleValuedInExpressionWithoutSpacesInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE IDENTITY(u.email) IN(46)',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE IDENTITY(u.email) IN(46)',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE c0_.email_id IN (46)',
         );
     }
@@ -573,7 +601,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMultipleValuedInExpressionInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id IN (1, 2)',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id IN (1, 2)',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.id IN (1, 2)',
         );
     }
@@ -581,7 +609,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsNotInExpressionInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE :id NOT IN (1)',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE :id NOT IN (1)',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE ? NOT IN (1)',
         );
     }
@@ -592,7 +620,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new MySQLPlatform());
 
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE MOD(u.id, 5) NOT IN(1,3,4)',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE MOD(u.id, 5) NOT IN(1,3,4)',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE MOD(c0_.id, 5) NOT IN (1, 3, 4)',
         );
     }
@@ -600,7 +628,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInExpressionWithSingleValuedAssociationPathExpressionInWherePart(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u WHERE u.avatar IN (?1, ?2)',
+            'SELECT u FROM ' . ForumUser::class . ' u WHERE u.avatar IN (?1, ?2)',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.avatar_id IN (?, ?)',
         );
     }
@@ -609,7 +637,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         // We do not support SingleValuedAssociationPathExpression on inverse side
         $this->assertInvalidSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.address IN (?1, ?2)',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE u.address IN (?1, ?2)',
             QueryException::class,
         );
     }
@@ -623,7 +651,7 @@ class SelectSqlGenerationTest extends OrmTestCase
             "SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.username IN (ABS('Lo'), 'Lo', ?)",
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u WHERE u.id IN (1 + 1)',
+            'SELECT u FROM ' . ForumUser::class . ' u WHERE u.id IN (1 + 1)',
             'SELECT f0_.id AS id_0, f0_.username AS username_1, f0_.avatar_id AS avatar_id_2 FROM forum_users f0_ WHERE f0_.id IN (1 + 1)',
         );
     }
@@ -637,7 +665,7 @@ class SelectSqlGenerationTest extends OrmTestCase
             "SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE CONCAT(c0_.name, 's') = ?",
         );
         $this->assertSqlGeneration(
-            'SELECT CONCAT(u.id, u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1',
+            'SELECT CONCAT(u.id, u.name) FROM ' . CmsUser::class . ' u WHERE u.id = ?1',
             'SELECT CONCAT(c0_.id, c0_.name) AS sclr_0 FROM cms_users c0_ WHERE c0_.id = ?',
         );
 
@@ -647,7 +675,7 @@ class SelectSqlGenerationTest extends OrmTestCase
             "SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE c0_.name || 's' = ?",
         );
         $this->assertSqlGeneration(
-            'SELECT CONCAT(u.id, u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1',
+            'SELECT CONCAT(u.id, u.name) FROM ' . CmsUser::class . ' u WHERE u.id = ?1',
             'SELECT c0_.id || c0_.name AS sclr_0 FROM cms_users c0_ WHERE c0_.id = ?',
         );
     }
@@ -655,7 +683,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsExistsExpressionInWherePartWithCorrelatedSubquery(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE EXISTS (SELECT p.phonenumber FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.phonenumber = u.id)',
+            'SELECT u.id FROM ' . CmsUser::class . ' u WHERE EXISTS (SELECT p.phonenumber FROM ' . CmsPhonenumber::class . ' p WHERE p.phonenumber = u.id)',
             'SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE EXISTS (SELECT c1_.phonenumber FROM cms_phonenumbers c1_ WHERE c1_.phonenumber = c0_.id)',
         );
     }
@@ -664,7 +692,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSubqueriesInComparisonExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE (u.id >= (SELECT u2.id FROM Doctrine\Tests\Models\CMS\CmsUser u2 WHERE u2.name = :name)) AND (u.id <= (SELECT u3.id FROM Doctrine\Tests\Models\CMS\CmsUser u3 WHERE u3.name = :name))',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE (u.id >= (SELECT u2.id FROM ' . CmsUser::class . ' u2 WHERE u2.name = :name)) AND (u.id <= (SELECT u3.id FROM ' . CmsUser::class . ' u3 WHERE u3.name = :name))',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (c0_.id >= (SELECT c1_.id FROM cms_users c1_ WHERE c1_.name = ?)) AND (c0_.id <= (SELECT c2_.id FROM cms_users c2_ WHERE c2_.name = ?))',
         );
     }
@@ -672,7 +700,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMemberOfExpressionOneToMany(): void
     {
         // "Get all users who have $phone as a phonenumber." (*cough* doesnt really make sense...)
-        $q = $this->entityManager->createQuery('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE :param MEMBER OF u.phonenumbers');
+        $q = $this->entityManager->createQuery('SELECT u.id FROM ' . CmsUser::class . ' u WHERE :param MEMBER OF u.phonenumbers');
 
         $phone              = new CmsPhonenumber();
         $phone->phonenumber = 101;
@@ -687,7 +715,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMemberOfExpressionManyToMany(): void
     {
         // "Get all users who are members of $group."
-        $q = $this->entityManager->createQuery('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE :param MEMBER OF u.groups');
+        $q = $this->entityManager->createQuery('SELECT u.id FROM ' . CmsUser::class . ' u WHERE :param MEMBER OF u.groups');
 
         $group     = new CmsGroup();
         $group->id = 101;
@@ -701,7 +729,7 @@ class SelectSqlGenerationTest extends OrmTestCase
 
     public function testSupportsMemberOfExpressionManyToManyParameterArray(): void
     {
-        $q = $this->entityManager->createQuery('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE :param MEMBER OF u.groups');
+        $q = $this->entityManager->createQuery('SELECT u.id FROM ' . CmsUser::class . ' u WHERE :param MEMBER OF u.groups');
 
         $group      = new CmsGroup();
         $group->id  = 101;
@@ -719,7 +747,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         // "Get all persons who have $person as a friend."
         // Tough one: Many-many self-referencing ("friends") with class table inheritance
-        $q      = $this->entityManager->createQuery('SELECT p FROM Doctrine\Tests\Models\Company\CompanyPerson p WHERE :param MEMBER OF p.friends');
+        $q      = $this->entityManager->createQuery('SELECT p FROM ' . CompanyPerson::class . ' p WHERE :param MEMBER OF p.friends');
         $person = new CompanyPerson();
         $this->entityManager->getClassMetadata($person::class)->setIdentifierValues($person, ['id' => 101]);
         $q->setParameter('param', $person);
@@ -732,7 +760,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMemberOfWithSingleValuedAssociation(): void
     {
         // Impossible example, but it illustrates the purpose
-        $q = $this->entityManager->createQuery('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.email MEMBER OF u.groups');
+        $q = $this->entityManager->createQuery('SELECT u.id FROM ' . CmsUser::class . ' u WHERE u.email MEMBER OF u.groups');
 
         self::assertEquals(
             'SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE EXISTS (SELECT 1 FROM cms_users_groups c1_ WHERE c1_.user_id = c0_.id AND c1_.group_id IN (c0_.email_id))',
@@ -743,7 +771,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsMemberOfWithIdentificationVariable(): void
     {
         // Impossible example, but it illustrates the purpose
-        $q = $this->entityManager->createQuery('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u MEMBER OF u.groups');
+        $q = $this->entityManager->createQuery('SELECT u.id FROM ' . CmsUser::class . ' u WHERE u MEMBER OF u.groups');
 
         self::assertEquals(
             'SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE EXISTS (SELECT 1 FROM cms_users_groups c1_ WHERE c1_.user_id = c0_.id AND c1_.group_id IN (c0_.id))',
@@ -753,19 +781,19 @@ class SelectSqlGenerationTest extends OrmTestCase
 
     public function testSupportsCurrentDateFunction(): void
     {
-        $q = $this->entityManager->createQuery('SELECT d.id FROM Doctrine\Tests\Models\Generic\DateTimeModel d WHERE d.datetime > current_date()');
+        $q = $this->entityManager->createQuery('SELECT d.id FROM ' . DateTimeModel::class . ' d WHERE d.datetime > current_date()');
         self::assertEquals('SELECT d0_.id AS id_0 FROM date_time_model d0_ WHERE d0_.col_datetime > CURRENT_DATE', $q->getSql());
     }
 
     public function testSupportsCurrentTimeFunction(): void
     {
-        $q = $this->entityManager->createQuery('SELECT d.id FROM Doctrine\Tests\Models\Generic\DateTimeModel d WHERE d.time > current_time()');
+        $q = $this->entityManager->createQuery('SELECT d.id FROM ' . DateTimeModel::class . ' d WHERE d.time > current_time()');
         self::assertEquals('SELECT d0_.id AS id_0 FROM date_time_model d0_ WHERE d0_.col_time > CURRENT_TIME', $q->getSql());
     }
 
     public function testSupportsCurrentTimestampFunction(): void
     {
-        $q = $this->entityManager->createQuery('SELECT d.id FROM Doctrine\Tests\Models\Generic\DateTimeModel d WHERE d.datetime > current_timestamp()');
+        $q = $this->entityManager->createQuery('SELECT d.id FROM ' . DateTimeModel::class . ' d WHERE d.datetime > current_timestamp()');
         self::assertEquals('SELECT d0_.id AS id_0 FROM date_time_model d0_ WHERE d0_.col_datetime > CURRENT_TIMESTAMP', $q->getSql());
     }
 
@@ -774,10 +802,10 @@ class SelectSqlGenerationTest extends OrmTestCase
         $this->assertSqlGeneration(
             // DQL
             // The result of this query consists of all employees whose spouses are also employees.
-            'SELECT DISTINCT emp FROM Doctrine\Tests\Models\CMS\CmsEmployee emp
+            'SELECT DISTINCT emp FROM ' . CmsEmployee::class . ' emp
                 WHERE EXISTS (
                     SELECT spouseEmp
-                    FROM Doctrine\Tests\Models\CMS\CmsEmployee spouseEmp
+                    FROM ' . CmsEmployee::class . ' spouseEmp
                     WHERE spouseEmp = emp.spouse)',
             // SQL
             'SELECT DISTINCT c0_.id AS id_0, c0_.name AS name_1, c0_.spouse_id AS spouse_id_2 FROM cms_employees c0_ WHERE EXISTS (SELECT c1_.id FROM cms_employees c1_ WHERE c1_.id = c0_.spouse_id)',
@@ -789,10 +817,10 @@ class SelectSqlGenerationTest extends OrmTestCase
         $this->assertSqlGeneration(
             // DQL
             // The result of this query consists of all employees whose spouses are also employees.
-            'SELECT DISTINCT emp FROM Doctrine\Tests\Models\CMS\CmsEmployee emp
+            'SELECT DISTINCT emp FROM ' . CmsEmployee::class . ' emp
                 WHERE EXISTS (
                     SELECT 1
-                    FROM Doctrine\Tests\Models\CMS\CmsEmployee spouseEmp
+                    FROM ' . CmsEmployee::class . ' spouseEmp
                     WHERE spouseEmp = emp.spouse)',
             // SQL
             'SELECT DISTINCT c0_.id AS id_0, c0_.name AS name_1, c0_.spouse_id AS spouse_id_2 FROM cms_employees c0_ WHERE EXISTS (SELECT 1 AS sclr_3 FROM cms_employees c1_ WHERE c1_.id = c0_.spouse_id)',
@@ -802,7 +830,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testLimitFromQueryClass(): void
     {
         $q = $this->entityManager
-            ->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u')
+            ->createQuery('SELECT u FROM ' . CmsUser::class . ' u')
             ->setMaxResults(10);
 
         self::assertEquals('SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ LIMIT 10', $q->getSql());
@@ -811,7 +839,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testLimitAndOffsetFromQueryClass(): void
     {
         $q = $this->entityManager
-            ->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u')
+            ->createQuery('SELECT u FROM ' . CmsUser::class . ' u')
             ->setMaxResults(10)
             ->setFirstResult(0);
 
@@ -828,7 +856,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSizeFunction(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE SIZE(u.phonenumbers) > 1',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE SIZE(u.phonenumbers) > 1',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (SELECT COUNT(*) FROM cms_phonenumbers c1_ WHERE c1_.user_id = c0_.id) > 1',
         );
     }
@@ -836,7 +864,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSizeFunctionSupportsManyToMany(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE SIZE(u.groups) > 1',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE SIZE(u.groups) > 1',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (SELECT COUNT(*) FROM cms_users_groups c1_ WHERE c1_.user_id = c0_.id) > 1',
         );
     }
@@ -844,11 +872,11 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testEmptyCollectionComparisonExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.phonenumbers IS EMPTY',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE u.phonenumbers IS EMPTY',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (SELECT COUNT(*) FROM cms_phonenumbers c1_ WHERE c1_.user_id = c0_.id) = 0',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.phonenumbers IS NOT EMPTY',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE u.phonenumbers IS NOT EMPTY',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (SELECT COUNT(*) FROM cms_phonenumbers c1_ WHERE c1_.user_id = c0_.id) > 0',
         );
     }
@@ -856,7 +884,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNestedExpressions(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\CMS\CmsUser u where u.id > 10 and u.id < 42 and ((u.id * 2) > 5)',
+            'select u from ' . CmsUser::class . ' u where u.id > 10 and u.id < 42 and ((u.id * 2) > 5)',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.id > 10 AND c0_.id < 42 AND ((c0_.id * 2) > 5)',
         );
     }
@@ -864,7 +892,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNestedExpressions2(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\CMS\CmsUser u where (u.id > 10) and (u.id < 42 and ((u.id * 2) > 5)) or u.id <> 42',
+            'select u from ' . CmsUser::class . ' u where (u.id > 10) and (u.id < 42 and ((u.id * 2) > 5)) or u.id <> 42',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (c0_.id > 10) AND (c0_.id < 42 AND ((c0_.id * 2) > 5)) OR c0_.id <> 42',
         );
     }
@@ -872,7 +900,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNestedExpressions3(): void
     {
         $this->assertSqlGeneration(
-            'select u from Doctrine\Tests\Models\CMS\CmsUser u where (u.id > 10) and (u.id between 1 and 10 or u.id in (1, 2, 3, 4, 5))',
+            'select u from ' . CmsUser::class . ' u where (u.id > 10) and (u.id between 1 and 10 or u.id in (1, 2, 3, 4, 5))',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (c0_.id > 10) AND (c0_.id BETWEEN 1 AND 10 OR c0_.id IN (1, 2, 3, 4, 5))',
         );
     }
@@ -880,7 +908,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderByCollectionAssociationSize(): void
     {
         $this->assertSqlGeneration(
-            'select u, size(u.articles) as numArticles from Doctrine\Tests\Models\CMS\CmsUser u order by numArticles',
+            'select u, size(u.articles) as numArticles from ' . CmsUser::class . ' u order by numArticles',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, (SELECT COUNT(*) FROM cms_articles c1_ WHERE c1_.user_id = c0_.id) AS sclr_4, c0_.email_id AS email_id_5 FROM cms_users c0_ ORDER BY sclr_4 ASC',
         );
     }
@@ -888,7 +916,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderBySupportsSingleValuedPathExpressionOwningSide(): void
     {
         $this->assertSqlGeneration(
-            'select a from Doctrine\Tests\Models\CMS\CmsArticle a order by a.user',
+            'select a from ' . CmsArticle::class . ' a order by a.user',
             'SELECT c0_.id AS id_0, c0_.topic AS topic_1, c0_.text AS text_2, c0_.version AS version_3, c0_.user_id AS user_id_4 FROM cms_articles c0_ ORDER BY c0_.user_id ASC',
         );
     }
@@ -896,7 +924,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderBySupportsSingleValuedPathExpressionInverseSide(): void
     {
         $this->expectException(QueryException::class);
-        $q = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u order by u.address');
+        $q = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u order by u.address');
         $q->getSQL();
     }
 
@@ -904,12 +932,12 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new SQLitePlatform());
         $this->assertSqlGeneration(
-            'SELECT b FROM Doctrine\Tests\Models\Generic\BooleanModel b WHERE b.booleanField = true',
+            'SELECT b FROM ' . BooleanModel::class . ' b WHERE b.booleanField = true',
             'SELECT b0_.id AS id_0, b0_.booleanField AS booleanField_1 FROM boolean_model b0_ WHERE b0_.booleanField = 1',
         );
 
         $this->assertSqlGeneration(
-            'SELECT b FROM Doctrine\Tests\Models\Generic\BooleanModel b WHERE b.booleanField = false',
+            'SELECT b FROM ' . BooleanModel::class . ' b WHERE b.booleanField = false',
             'SELECT b0_.id AS id_0, b0_.booleanField AS booleanField_1 FROM boolean_model b0_ WHERE b0_.booleanField = 0',
         );
     }
@@ -918,12 +946,12 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new PostgreSQLPlatform());
         $this->assertSqlGeneration(
-            'SELECT b FROM Doctrine\Tests\Models\Generic\BooleanModel b WHERE b.booleanField = true',
+            'SELECT b FROM ' . BooleanModel::class . ' b WHERE b.booleanField = true',
             'SELECT b0_.id AS id_0, b0_.booleanField AS booleanfield_1 FROM boolean_model b0_ WHERE b0_.booleanField = true',
         );
 
         $this->assertSqlGeneration(
-            'SELECT b FROM Doctrine\Tests\Models\Generic\BooleanModel b WHERE b.booleanField = false',
+            'SELECT b FROM ' . BooleanModel::class . ' b WHERE b.booleanField = false',
             'SELECT b0_.id AS id_0, b0_.booleanField AS booleanfield_1 FROM boolean_model b0_ WHERE b0_.booleanField = false',
         );
     }
@@ -931,7 +959,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSingleValuedAssociationFieldInWhere(): void
     {
         $this->assertSqlGeneration(
-            'SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.user = ?1',
+            'SELECT p FROM ' . CmsPhonenumber::class . ' p WHERE p.user = ?1',
             'SELECT c0_.phonenumber AS phonenumber_0, c0_.user_id AS user_id_1 FROM cms_phonenumbers c0_ WHERE c0_.user_id = ?',
         );
     }
@@ -939,7 +967,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSingleValuedAssociationNullCheckOnOwningSide(): void
     {
         $this->assertSqlGeneration(
-            'SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.user IS NULL',
+            'SELECT a FROM ' . CmsAddress::class . ' a WHERE a.user IS NULL',
             'SELECT c0_.id AS id_0, c0_.country AS country_1, c0_.zip AS zip_2, c0_.city AS city_3, c0_.user_id AS user_id_4 FROM cms_addresses c0_ WHERE c0_.user_id IS NULL',
         );
     }
@@ -952,7 +980,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSingleValuedAssociationNullCheckOnInverseSide(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.address a WHERE a.id IS NULL',
+            'SELECT u FROM ' . CmsUser::class . ' u LEFT JOIN u.address a WHERE a.id IS NULL',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ LEFT JOIN cms_addresses c1_ ON c0_.id = c1_.user_id WHERE c1_.id IS NULL',
         );
     }
@@ -966,7 +994,7 @@ class SelectSqlGenerationTest extends OrmTestCase
             "SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE LOWER(c0_.name) LIKE '%foo OR bar%'",
         );
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE LOWER(u.name) LIKE :str',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE LOWER(u.name) LIKE :str',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE LOWER(c0_.name) LIKE ?',
         );
         $this->assertSqlGeneration(
@@ -976,15 +1004,15 @@ class SelectSqlGenerationTest extends OrmTestCase
 
         // DDC-1572
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE UPPER(u.name) LIKE UPPER(:str)',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE UPPER(u.name) LIKE UPPER(:str)',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE UPPER(c0_.name) LIKE UPPER(?)',
         );
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE UPPER(LOWER(u.name)) LIKE UPPER(LOWER(:str))',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE UPPER(LOWER(u.name)) LIKE UPPER(LOWER(:str))',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE UPPER(LOWER(c0_.name)) LIKE UPPER(LOWER(?))',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a WITH a.topic LIKE u.name',
+            'SELECT u FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a WITH a.topic LIKE u.name',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ LEFT JOIN cms_articles c1_ ON c0_.id = c1_.user_id AND (c1_.topic LIKE c0_.name)',
         );
     }
@@ -998,11 +1026,11 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
 
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE UPPER(LOWER(u.name)) NOT LIKE UPPER(LOWER(:str))',
+            'SELECT u.name FROM ' . CmsUser::class . ' u WHERE UPPER(LOWER(u.name)) NOT LIKE UPPER(LOWER(:str))',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ WHERE UPPER(LOWER(c0_.name)) NOT LIKE UPPER(LOWER(?))',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a WITH a.topic NOT LIKE u.name',
+            'SELECT u FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a WITH a.topic NOT LIKE u.name',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ LEFT JOIN cms_articles c1_ ON c0_.id = c1_.user_id AND (c1_.topic NOT LIKE c0_.name)',
         );
     }
@@ -1011,7 +1039,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderedCollectionFetchJoined(): void
     {
         $this->assertSqlGeneration(
-            'SELECT r, l FROM Doctrine\Tests\Models\Routing\RoutingRoute r JOIN r.legs l',
+            'SELECT r, l FROM ' . RoutingRoute::class . ' r JOIN r.legs l',
             'SELECT r0_.id AS id_0, r1_.id AS id_1, r1_.departureDate AS departureDate_2, r1_.arrivalDate AS arrivalDate_3, r1_.from_id AS from_id_4, r1_.to_id AS to_id_5 FROM RoutingRoute r0_ INNER JOIN RoutingRouteLegs r2_ ON r0_.id = r2_.route_id INNER JOIN RoutingLeg r1_ ON r1_.id = r2_.leg_id ORDER BY r1_.departureDate ASC',
         );
     }
@@ -1067,7 +1095,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportSelectWithMoreThan10InputParameters(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1 OR u.id = ?2 OR u.id = ?3 OR u.id = ?4 OR u.id = ?5 OR u.id = ?6 OR u.id = ?7 OR u.id = ?8 OR u.id = ?9 OR u.id = ?10 OR u.id = ?11',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = ?1 OR u.id = ?2 OR u.id = ?3 OR u.id = ?4 OR u.id = ?5 OR u.id = ?6 OR u.id = ?7 OR u.id = ?8 OR u.id = ?9 OR u.id = ?10 OR u.id = ?11',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ? OR c0_.id = ?',
         );
     }
@@ -1105,7 +1133,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         $config->addCustomNumericFunction('MYABS', MyAbsFunction::class);
 
         $this->assertSqlGeneration(
-            'SELECT MYABS(p.phonenumber) FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p',
+            'SELECT MYABS(p.phonenumber) FROM ' . CmsPhonenumber::class . ' p',
             'SELECT ABS(c0_.phonenumber) AS sclr_0 FROM cms_phonenumbers c0_',
         );
 
@@ -1116,7 +1144,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testMappedSuperclassAssociationJoin(): void
     {
         $this->assertSqlGeneration(
-            'SELECT f FROM Doctrine\Tests\Models\DirectoryTree\File f JOIN f.parentDirectory d WHERE f.id = ?1',
+            'SELECT f FROM ' . File::class . ' f JOIN f.parentDirectory d WHERE f.id = ?1',
             'SELECT f0_.id AS id_0, f0_.name AS name_1, f0_.extension AS extension_2, f0_.parentDirectory_id AS parentDirectory_id_3 FROM "file" f0_ INNER JOIN Directory d1_ ON f0_.parentDirectory_id = d1_.id WHERE f0_.id = ?',
         );
     }
@@ -1125,7 +1153,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGroupBy(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, count(u.id) FROM Doctrine\Tests\Models\CMS\CmsGroup g JOIN g.users u GROUP BY g.id',
+            'SELECT g.id, count(u.id) FROM ' . CmsGroup::class . ' g JOIN g.users u GROUP BY g.id',
             'SELECT c0_.id AS id_0, count(c1_.id) AS sclr_1 FROM cms_groups c0_ INNER JOIN cms_users_groups c2_ ON c0_.id = c2_.group_id INNER JOIN cms_users c1_ ON c1_.id = c2_.user_id GROUP BY c0_.id',
         );
     }
@@ -1134,7 +1162,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGroupByIdentificationVariable(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g, count(u.id) FROM Doctrine\Tests\Models\CMS\CmsGroup g JOIN g.users u GROUP BY g',
+            'SELECT g, count(u.id) FROM ' . CmsGroup::class . ' g JOIN g.users u GROUP BY g',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, count(c1_.id) AS sclr_2 FROM cms_groups c0_ INNER JOIN cms_users_groups c2_ ON c0_.id = c2_.group_id INNER JOIN cms_users c1_ ON c1_.id = c2_.user_id GROUP BY c0_.id, c0_.name',
         );
     }
@@ -1142,7 +1170,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testCaseContainingNullIf(): void
     {
         $this->assertSqlGeneration(
-            'SELECT NULLIF(g.id, g.name) AS NullIfEqual FROM Doctrine\Tests\Models\CMS\CmsGroup g',
+            'SELECT NULLIF(g.id, g.name) AS NullIfEqual FROM ' . CmsGroup::class . ' g',
             'SELECT NULLIF(c0_.id, c0_.name) AS sclr_0 FROM cms_groups c0_',
         );
     }
@@ -1161,7 +1189,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSubSelectDiscriminator(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.name, (SELECT COUNT(cfc.id) total FROM Doctrine\Tests\Models\Company\CompanyFixContract cfc) as cfc_count FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT u.name, (SELECT COUNT(cfc.id) total FROM ' . CompanyFixContract::class . ' cfc) as cfc_count FROM ' . CmsUser::class . ' u',
             "SELECT c0_.name AS name_0, (SELECT COUNT(c1_.id) AS sclr_2 FROM company_contracts c1_ WHERE c1_.discr IN ('fix')) AS sclr_1 FROM cms_users c0_",
         );
     }
@@ -1170,7 +1198,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         $exceptionThrown = false;
         try {
-            $query = $this->entityManager->createQuery('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name IN (SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u)');
+            $query = $this->entityManager->createQuery('SELECT u.name FROM ' . CmsUser::class . ' u WHERE u.name IN (SELECT u.name FROM ' . CmsUser::class . ' u)');
 
             $query->getSql();
             $query->free();
@@ -1184,7 +1212,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSubSelectAliasesFromOuterQuery(): void
     {
         $this->assertSqlGeneration(
-            'SELECT uo, (SELECT ui.name FROM Doctrine\Tests\Models\CMS\CmsUser ui WHERE ui.id = uo.id) AS bar FROM Doctrine\Tests\Models\CMS\CmsUser uo',
+            'SELECT uo, (SELECT ui.name FROM ' . CmsUser::class . ' ui WHERE ui.id = uo.id) AS bar FROM ' . CmsUser::class . ' uo',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, (SELECT c1_.name FROM cms_users c1_ WHERE c1_.id = c0_.id) AS sclr_4, c0_.email_id AS email_id_5 FROM cms_users c0_',
         );
     }
@@ -1192,7 +1220,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSubSelectAliasesFromOuterQueryWithSubquery(): void
     {
         $this->assertSqlGeneration(
-            'SELECT uo, (SELECT ui.name FROM Doctrine\Tests\Models\CMS\CmsUser ui WHERE ui.id = uo.id AND ui.name IN (SELECT uii.name FROM Doctrine\Tests\Models\CMS\CmsUser uii)) AS bar FROM Doctrine\Tests\Models\CMS\CmsUser uo',
+            'SELECT uo, (SELECT ui.name FROM ' . CmsUser::class . ' ui WHERE ui.id = uo.id AND ui.name IN (SELECT uii.name FROM ' . CmsUser::class . ' uii)) AS bar FROM ' . CmsUser::class . ' uo',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, (SELECT c1_.name FROM cms_users c1_ WHERE c1_.id = c0_.id AND c1_.name IN (SELECT c2_.name FROM cms_users c2_)) AS sclr_4, c0_.email_id AS email_id_5 FROM cms_users c0_',
         );
     }
@@ -1200,7 +1228,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSubSelectAliasesFromOuterQueryReuseInWhereClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT uo, (SELECT ui.name FROM Doctrine\Tests\Models\CMS\CmsUser ui WHERE ui.id = uo.id) AS bar FROM Doctrine\Tests\Models\CMS\CmsUser uo WHERE bar = ?0',
+            'SELECT uo, (SELECT ui.name FROM ' . CmsUser::class . ' ui WHERE ui.id = uo.id) AS bar FROM ' . CmsUser::class . ' uo WHERE bar = ?0',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, (SELECT c1_.name FROM cms_users c1_ WHERE c1_.id = c0_.id) AS sclr_4, c0_.email_id AS email_id_5 FROM cms_users c0_ WHERE sclr_4 = ?',
         );
     }
@@ -1209,7 +1237,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSelectForeignKeyPKWithoutFields(): void
     {
         $this->assertSqlGeneration(
-            'SELECT t, s, l FROM Doctrine\Tests\Models\DDC117\DDC117Link l INNER JOIN l.target t INNER JOIN l.source s',
+            'SELECT t, s, l FROM ' . DDC117Link::class . ' l INNER JOIN l.target t INNER JOIN l.source s',
             'SELECT d0_.article_id AS article_id_0, d0_.title AS title_1, d1_.article_id AS article_id_2, d1_.title AS title_3, d2_.source_id AS source_id_4, d2_.target_id AS target_id_5 FROM DDC117Link d2_ INNER JOIN DDC117Article d0_ ON d2_.target_id = d0_.article_id INNER JOIN DDC117Article d1_ ON d2_.source_id = d1_.article_id',
         );
     }
@@ -1217,7 +1245,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGeneralCaseWithSingleWhenClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, CASE WHEN ((g.id / 2) > 18) THEN 1 ELSE 0 END AS test FROM Doctrine\Tests\Models\CMS\CmsGroup g',
+            'SELECT g.id, CASE WHEN ((g.id / 2) > 18) THEN 1 ELSE 0 END AS test FROM ' . CmsGroup::class . ' g',
             'SELECT c0_.id AS id_0, CASE WHEN ((c0_.id / 2) > 18) THEN 1 ELSE 0 END AS sclr_1 FROM cms_groups c0_',
         );
     }
@@ -1225,7 +1253,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGeneralCaseWithMultipleWhenClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, CASE WHEN (g.id / 2 < 10) THEN 2 WHEN ((g.id / 2) > 20) THEN 1 ELSE 0 END AS test FROM Doctrine\Tests\Models\CMS\CmsGroup g',
+            'SELECT g.id, CASE WHEN (g.id / 2 < 10) THEN 2 WHEN ((g.id / 2) > 20) THEN 1 ELSE 0 END AS test FROM ' . CmsGroup::class . ' g',
             'SELECT c0_.id AS id_0, CASE WHEN (c0_.id / 2 < 10) THEN 2 WHEN ((c0_.id / 2) > 20) THEN 1 ELSE 0 END AS sclr_1 FROM cms_groups c0_',
         );
     }
@@ -1249,7 +1277,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGeneralCaseWithSingleWhenClauseInSubselect(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g FROM Doctrine\Tests\Models\CMS\CmsGroup g WHERE g.id IN (SELECT CASE WHEN ((g2.id / 2) > 18) THEN 2 ELSE 1 END FROM Doctrine\Tests\Models\CMS\CmsGroup g2)',
+            'SELECT g FROM ' . CmsGroup::class . ' g WHERE g.id IN (SELECT CASE WHEN ((g2.id / 2) > 18) THEN 2 ELSE 1 END FROM ' . CmsGroup::class . ' g2)',
             'SELECT c0_.id AS id_0, c0_.name AS name_1 FROM cms_groups c0_ WHERE c0_.id IN (SELECT CASE WHEN ((c1_.id / 2) > 18) THEN 2 ELSE 1 END AS sclr_2 FROM cms_groups c1_)',
         );
     }
@@ -1257,7 +1285,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGeneralCaseWithMultipleWhenClauseInSubselect(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g FROM Doctrine\Tests\Models\CMS\CmsGroup g WHERE g.id IN (SELECT CASE WHEN (g.id / 2 < 10) THEN 3 WHEN ((g.id / 2) > 20) THEN 2 ELSE 1 END FROM Doctrine\Tests\Models\CMS\CmsGroup g2)',
+            'SELECT g FROM ' . CmsGroup::class . ' g WHERE g.id IN (SELECT CASE WHEN (g.id / 2 < 10) THEN 3 WHEN ((g.id / 2) > 20) THEN 2 ELSE 1 END FROM ' . CmsGroup::class . ' g2)',
             'SELECT c0_.id AS id_0, c0_.name AS name_1 FROM cms_groups c0_ WHERE c0_.id IN (SELECT CASE WHEN (c0_.id / 2 < 10) THEN 3 WHEN ((c0_.id / 2) > 20) THEN 2 ELSE 1 END AS sclr_2 FROM cms_groups c1_)',
         );
     }
@@ -1281,7 +1309,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNullLiteralInSelectClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, NULL FROM Doctrine\Tests\Models\CMS\CmsGroup g',
+            'SELECT g.id, NULL FROM ' . CmsGroup::class . ' g',
             'SELECT c0_.id AS id_0, NULL AS sclr_1 FROM cms_groups c0_',
         );
     }
@@ -1289,7 +1317,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testAliasedNullLiteralInSelectClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, NULL AS nil FROM Doctrine\Tests\Models\CMS\CmsGroup g',
+            'SELECT g.id, NULL AS nil FROM ' . CmsGroup::class . ' g',
             'SELECT c0_.id AS id_0, NULL AS sclr_1 FROM cms_groups c0_',
         );
     }
@@ -1297,7 +1325,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testNullLiteralInSubselect(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id FROM Doctrine\Tests\Models\CMS\CmsGroup g WHERE g.id IN (SELECT NULL FROM Doctrine\Tests\Models\CMS\CmsGroup g2)',
+            'SELECT g.id FROM ' . CmsGroup::class . ' g WHERE g.id IN (SELECT NULL FROM ' . CmsGroup::class . ' g2)',
             'SELECT c0_.id AS id_0 FROM cms_groups c0_ WHERE c0_.id IN (SELECT NULL AS sclr_1 FROM cms_groups c1_)',
         );
     }
@@ -1305,7 +1333,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGeneralCaseWithNullLiteralInElseClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT g.id, COUNT(CASE WHEN ((g.id / 2) > 18) THEN 1 ELSE NULL END) AS test FROM Doctrine\Tests\Models\CMS\CmsGroup g GROUP BY g.id',
+            'SELECT g.id, COUNT(CASE WHEN ((g.id / 2) > 18) THEN 1 ELSE NULL END) AS test FROM ' . CmsGroup::class . ' g GROUP BY g.id',
             'SELECT c0_.id AS id_0, COUNT(CASE WHEN ((c0_.id / 2) > 18) THEN 1 ELSE NULL END) AS sclr_1 FROM cms_groups c0_ GROUP BY c0_.id',
         );
     }
@@ -1383,12 +1411,12 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testPartialWithAssociationIdentifier(): void
     {
         $this->assertSqlGeneration(
-            'SELECT PARTIAL l.{_source, _target} FROM Doctrine\Tests\Models\Legacy\LegacyUserReference l',
+            'SELECT PARTIAL l.{_source, _target} FROM ' . LegacyUserReference::class . ' l',
             'SELECT l0_.iUserIdSource AS iUserIdSource_0, l0_.iUserIdTarget AS iUserIdTarget_1 FROM legacy_users_reference l0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT PARTIAL l.{_description, _source, _target} FROM Doctrine\Tests\Models\Legacy\LegacyUserReference l',
+            'SELECT PARTIAL l.{_description, _source, _target} FROM ' . LegacyUserReference::class . ' l',
             'SELECT l0_.description AS description_0, l0_.iUserIdSource AS iUserIdSource_1, l0_.iUserIdTarget AS iUserIdTarget_2 FROM legacy_users_reference l0_',
         );
     }
@@ -1397,7 +1425,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testIdentityFunctionInSelectClause(): void
     {
         $this->assertSqlGeneration(
-            'SELECT IDENTITY(u.email) as email_id FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT IDENTITY(u.email) as email_id FROM ' . CmsUser::class . ' u',
             'SELECT c0_.email_id AS sclr_0 FROM cms_users c0_',
         );
     }
@@ -1410,7 +1438,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
 
         $this->assertInvalidSqlGeneration(
-            'SELECT IDENTITY(u.address) FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT IDENTITY(u.address) FROM ' . CmsUser::class . ' u',
             QueryException::class,
         );
     }
@@ -1419,13 +1447,13 @@ class SelectSqlGenerationTest extends OrmTestCase
     {
         //relation is in the subclass (CompanyManager) we are querying
         $this->assertSqlGeneration(
-            'SELECT m, IDENTITY(m.car) as car_id FROM Doctrine\Tests\Models\Company\CompanyManager m',
+            'SELECT m, IDENTITY(m.car) as car_id FROM ' . CompanyManager::class . ' m',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c2_.car_id AS sclr_6, c0_.discr AS discr_7, c0_.spouse_id AS spouse_id_8, c2_.car_id AS car_id_9 FROM company_managers c2_ INNER JOIN company_employees c1_ ON c2_.id = c1_.id INNER JOIN company_persons c0_ ON c2_.id = c0_.id',
         );
 
         //relation is in the base class (CompanyPerson).
         $this->assertSqlGeneration(
-            'SELECT m, IDENTITY(m.spouse) as spouse_id FROM Doctrine\Tests\Models\Company\CompanyManager m',
+            'SELECT m, IDENTITY(m.spouse) as spouse_id FROM ' . CompanyManager::class . ' m',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.spouse_id AS sclr_6, c0_.discr AS discr_7, c0_.spouse_id AS spouse_id_8, c2_.car_id AS car_id_9 FROM company_managers c2_ INNER JOIN company_employees c1_ ON c2_.id = c1_.id INNER JOIN company_persons c0_ ON c2_.id = c0_.id',
         );
     }
@@ -1434,7 +1462,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testIdentityFunctionDoesNotAcceptStateField(): void
     {
         $this->assertInvalidSqlGeneration(
-            'SELECT IDENTITY(u.name) as name FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT IDENTITY(u.name) as name FROM ' . CmsUser::class . ' u',
             QueryException::class,
         );
     }
@@ -1443,7 +1471,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInRootClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT p FROM Doctrine\Tests\Models\Company\CompanyPerson p',
+            'SELECT p FROM ' . CompanyPerson::class . ' p',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c1_.car_id AS car_id_8 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1453,7 +1481,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInRootClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT p FROM Doctrine\Tests\Models\Company\CompanyPerson p',
+            'SELECT p FROM ' . CompanyPerson::class . ' p',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c0_.discr AS discr_2 FROM company_persons c0_',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1463,7 +1491,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInChildClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT e FROM ' . CompanyEmployee::class . ' e',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1473,7 +1501,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInChildClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT e FROM ' . CompanyEmployee::class . ' e',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c0_.discr AS discr_5 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1483,7 +1511,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInLeafClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT m FROM Doctrine\Tests\Models\Company\CompanyManager m',
+            'SELECT m FROM ' . CompanyManager::class . ' m',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6, c0_.spouse_id AS spouse_id_7, c2_.car_id AS car_id_8 FROM company_managers c2_ INNER JOIN company_employees c1_ ON c2_.id = c1_.id INNER JOIN company_persons c0_ ON c2_.id = c0_.id',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1493,7 +1521,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeJoinInLeafClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT m FROM Doctrine\Tests\Models\Company\CompanyManager m',
+            'SELECT m FROM ' . CompanyManager::class . ' m',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, c0_.discr AS discr_6 FROM company_managers c2_ INNER JOIN company_employees c1_ ON c2_.id = c1_.id INNER JOIN company_persons c0_ ON c2_.id = c0_.id',
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1503,7 +1531,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInRootClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c',
+            'SELECT c FROM ' . CompanyContract::class . ' c',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_contracts c0_ WHERE c0_.discr IN ('fix', 'flexible', 'flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1513,7 +1541,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInRootClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c',
+            'SELECT c FROM ' . CompanyContract::class . ' c',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6 FROM company_contracts c0_ WHERE c0_.discr IN ('fix', 'flexible', 'flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1523,7 +1551,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInChildClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT fc FROM Doctrine\Tests\Models\Company\CompanyFlexContract fc',
+            'SELECT fc FROM ' . CompanyFlexContract::class . ' fc',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.hoursWorked AS hoursWorked_2, c0_.pricePerHour AS pricePerHour_3, c0_.maxPrice AS maxPrice_4, c0_.discr AS discr_5, c0_.salesPerson_id AS salesPerson_id_6 FROM company_contracts c0_ WHERE c0_.discr IN ('flexible', 'flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1533,7 +1561,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInChildClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT fc FROM Doctrine\Tests\Models\Company\CompanyFlexContract fc',
+            'SELECT fc FROM ' . CompanyFlexContract::class . ' fc',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.hoursWorked AS hoursWorked_2, c0_.pricePerHour AS pricePerHour_3, c0_.maxPrice AS maxPrice_4, c0_.discr AS discr_5 FROM company_contracts c0_ WHERE c0_.discr IN ('flexible', 'flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1543,7 +1571,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInLeafClassWithDisabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT fuc FROM Doctrine\Tests\Models\Company\CompanyFlexUltraContract fuc',
+            'SELECT fuc FROM ' . CompanyFlexUltraContract::class . ' fuc',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.hoursWorked AS hoursWorked_2, c0_.pricePerHour AS pricePerHour_3, c0_.maxPrice AS maxPrice_4, c0_.discr AS discr_5, c0_.salesPerson_id AS salesPerson_id_6 FROM company_contracts c0_ WHERE c0_.discr IN ('flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => false],
         );
@@ -1553,7 +1581,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testInheritanceTypeSingleTableInLeafClassWithEnabledForcePartialLoad(): void
     {
         $this->assertSqlGeneration(
-            'SELECT fuc FROM Doctrine\Tests\Models\Company\CompanyFlexUltraContract fuc',
+            'SELECT fuc FROM ' . CompanyFlexUltraContract::class . ' fuc',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.hoursWorked AS hoursWorked_2, c0_.pricePerHour AS pricePerHour_3, c0_.maxPrice AS maxPrice_4, c0_.discr AS discr_5 FROM company_contracts c0_ WHERE c0_.discr IN ('flexultra')",
             [ORMQuery::HINT_FORCE_PARTIAL_LOAD => true],
         );
@@ -1563,7 +1591,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSelfReferenceWithOneToOneDoesNotDuplicateAlias(): void
     {
         $this->assertSqlGeneration(
-            'SELECT p, pp FROM Doctrine\Tests\Models\Company\CompanyPerson p JOIN p.spouse pp',
+            'SELECT p, pp FROM ' . CompanyPerson::class . ' p JOIN p.spouse pp',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.title AS title_2, c2_.salary AS salary_3, c2_.department AS department_4, c2_.startDate AS startDate_5, c3_.id AS id_6, c3_.name AS name_7, c4_.title AS title_8, c5_.salary AS salary_9, c5_.department AS department_10, c5_.startDate AS startDate_11, c0_.discr AS discr_12, c0_.spouse_id AS spouse_id_13, c1_.car_id AS car_id_14, c3_.discr AS discr_15, c3_.spouse_id AS spouse_id_16, c4_.car_id AS car_id_17 FROM company_persons c0_ LEFT JOIN company_managers c1_ ON c0_.id = c1_.id LEFT JOIN company_employees c2_ ON c0_.id = c2_.id INNER JOIN company_persons c3_ ON c0_.spouse_id = c3_.id LEFT JOIN company_managers c4_ ON c3_.id = c4_.id LEFT JOIN company_employees c5_ ON c3_.id = c5_.id',
         );
     }
@@ -1582,7 +1610,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testIssue331(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e.name FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT e.name FROM ' . CompanyEmployee::class . ' e',
             'SELECT c0_.name AS name_0 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id',
         );
     }
@@ -1591,7 +1619,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testForeignKeyAsPrimaryKeySubselect(): void
     {
         $this->assertSqlGeneration(
-            'SELECT s FROM Doctrine\Tests\Models\DDC117\DDC117Article s WHERE EXISTS (SELECT r FROM Doctrine\Tests\Models\DDC117\DDC117Reference r WHERE r.source = s)',
+            'SELECT s FROM ' . DDC117Article::class . ' s WHERE EXISTS (SELECT r FROM ' . DDC117Reference::class . ' r WHERE r.source = s)',
             'SELECT d0_.article_id AS article_id_0, d0_.title AS title_1 FROM DDC117Article d0_ WHERE EXISTS (SELECT d1_.source_id, d1_.target_id FROM DDC117Reference d1_ WHERE d1_.source_id = d0_.article_id)',
         );
     }
@@ -1614,12 +1642,12 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGroupByAllFieldsWhenObjectHasForeignKeys(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY u',
+            'SELECT u FROM ' . CmsUser::class . ' u GROUP BY u',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ GROUP BY c0_.id, c0_.status, c0_.username, c0_.name, c0_.email_id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\CMS\CmsEmployee e GROUP BY e',
+            'SELECT e FROM ' . CmsEmployee::class . ' e GROUP BY e',
             'SELECT c0_.id AS id_0, c0_.name AS name_1, c0_.spouse_id AS spouse_id_2 FROM cms_employees c0_ GROUP BY c0_.id, c0_.name, c0_.spouse_id',
         );
     }
@@ -1628,7 +1656,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGroupBySupportsResultVariable(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, u.status AS st FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY st',
+            'SELECT u, u.status AS st FROM ' . CmsUser::class . ' u GROUP BY st',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.status AS status_4, c0_.email_id AS email_id_5 FROM cms_users c0_ GROUP BY c0_.status',
         );
     }
@@ -1637,7 +1665,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testGroupBySupportsIdentificationVariable(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u AS user FROM Doctrine\Tests\Models\CMS\CmsUser u GROUP BY user',
+            'SELECT u AS user FROM ' . CmsUser::class . ' u GROUP BY user',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ GROUP BY id_0, status_1, username_2, name_3',
         );
     }
@@ -1646,19 +1674,19 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsBitComparison(): void
     {
         $this->assertSqlGeneration(
-            'SELECT BIT_OR(4,2), BIT_AND(4,2), u FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT BIT_OR(4,2), BIT_AND(4,2), u FROM ' . CmsUser::class . ' u',
             'SELECT (4 | 2) AS sclr_0, (4 & 2) AS sclr_1, c0_.id AS id_2, c0_.status AS status_3, c0_.username AS username_4, c0_.name AS name_5, c0_.email_id AS email_id_6 FROM cms_users c0_',
         );
         $this->assertSqlGeneration(
-            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE BIT_OR(u.id,2) > 0',
+            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM ' . CmsUser::class . ' u WHERE BIT_OR(u.id,2) > 0',
             'SELECT (c0_.id | 2) AS sclr_0, (c0_.id & 2) AS sclr_1 FROM cms_users c0_ WHERE (c0_.id | 2) > 0',
         );
         $this->assertSqlGeneration(
-            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE BIT_AND(u.id , 4) > 0',
+            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM ' . CmsUser::class . ' u WHERE BIT_AND(u.id , 4) > 0',
             'SELECT (c0_.id | 2) AS sclr_0, (c0_.id & 2) AS sclr_1 FROM cms_users c0_ WHERE (c0_.id & 4) > 0',
         );
         $this->assertSqlGeneration(
-            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE BIT_OR(u.id , 2) > 0 OR BIT_AND(u.id , 4) > 0',
+            'SELECT BIT_OR(u.id,2), BIT_AND(u.id,2) FROM ' . CmsUser::class . ' u WHERE BIT_OR(u.id , 2) > 0 OR BIT_AND(u.id , 4) > 0',
             'SELECT (c0_.id | 2) AS sclr_0, (c0_.id & 2) AS sclr_1 FROM cms_users c0_ WHERE (c0_.id | 2) > 0 OR (c0_.id & 4) > 0',
         );
     }
@@ -1667,15 +1695,15 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testParenthesesOnTheLeftHandOfComparison(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u where ( (u.id + u.id) * u.id ) > 100',
+            'SELECT u FROM ' . CmsUser::class . ' u where ( (u.id + u.id) * u.id ) > 100',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE ((c0_.id + c0_.id) * c0_.id) > 100',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u where (u.id + u.id) * u.id > 100',
+            'SELECT u FROM ' . CmsUser::class . ' u where (u.id + u.id) * u.id > 100',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE (c0_.id + c0_.id) * c0_.id > 100',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u where 100 < (u.id + u.id) * u.id ',
+            'SELECT u FROM ' . CmsUser::class . ' u where 100 < (u.id + u.id) * u.id ',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE 100 < (c0_.id + c0_.id) * c0_.id',
         );
     }
@@ -1683,7 +1711,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsParenthesisExpressionInSubSelect(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.id, (SELECT (1000*SUM(subU.id)/SUM(subU.id)) FROM Doctrine\Tests\Models\CMS\CmsUser subU where subU.id = u.id) AS subSelect FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT u.id, (SELECT (1000*SUM(subU.id)/SUM(subU.id)) FROM ' . CmsUser::class . ' subU where subU.id = u.id) AS subSelect FROM ' . CmsUser::class . ' u',
             'SELECT c0_.id AS id_0, (SELECT (1000 * SUM(c1_.id) / SUM(c1_.id)) FROM cms_users c1_ WHERE c1_.id = c0_.id) AS sclr_1 FROM cms_users c0_',
         );
     }
@@ -1692,27 +1720,27 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsSubSqlFunction(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE u1.name IN ( SELECT TRIM(u2.name) FROM Doctrine\Tests\Models\CMS\CmsUser u2 )',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE u1.name IN ( SELECT TRIM(u2.name) FROM ' . CmsUser::class . ' u2 )',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.name IN (SELECT TRIM(c1_.name) AS sclr_5 FROM cms_users c1_)',
         );
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE u1.name IN ( SELECT TRIM(u2.name) FROM Doctrine\Tests\Models\CMS\CmsUser u2  WHERE LOWER(u2.name) LIKE \'%fabio%\')',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE u1.name IN ( SELECT TRIM(u2.name) FROM ' . CmsUser::class . ' u2  WHERE LOWER(u2.name) LIKE \'%fabio%\')',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.name IN (SELECT TRIM(c1_.name) AS sclr_5 FROM cms_users c1_ WHERE LOWER(c1_.name) LIKE \'%fabio%\')',
         );
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE u1.email IN ( SELECT TRIM(IDENTITY(u2.email)) FROM Doctrine\Tests\Models\CMS\CmsUser u2 )',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE u1.email IN ( SELECT TRIM(IDENTITY(u2.email)) FROM ' . CmsUser::class . ' u2 )',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.email_id IN (SELECT TRIM(c1_.email_id) AS sclr_5 FROM cms_users c1_)',
         );
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE u1.email IN ( SELECT IDENTITY(u2.email) FROM Doctrine\Tests\Models\CMS\CmsUser u2 )',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE u1.email IN ( SELECT IDENTITY(u2.email) FROM ' . CmsUser::class . ' u2 )',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.email_id IN (SELECT c1_.email_id AS sclr_5 FROM cms_users c1_)',
         );
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE COUNT(u1.id) = ( SELECT SUM(u2.id) FROM Doctrine\Tests\Models\CMS\CmsUser u2 )',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE COUNT(u1.id) = ( SELECT SUM(u2.id) FROM ' . CmsUser::class . ' u2 )',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE COUNT(c0_.id) = (SELECT SUM(c1_.id) AS sclr_5 FROM cms_users c1_)',
         );
         $this->assertSqlGeneration(
-            'SELECT u1 FROM Doctrine\Tests\Models\CMS\CmsUser u1 WHERE COUNT(u1.id) <= ( SELECT SUM(u2.id) + COUNT(u2.email) FROM Doctrine\Tests\Models\CMS\CmsUser u2 )',
+            'SELECT u1 FROM ' . CmsUser::class . ' u1 WHERE COUNT(u1.id) <= ( SELECT SUM(u2.id) + COUNT(u2.email) FROM ' . CmsUser::class . ' u2 )',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE COUNT(c0_.id) <= (SELECT SUM(c1_.id) + COUNT(c1_.email_id) AS sclr_5 FROM cms_users c1_)',
         );
     }
@@ -1721,37 +1749,37 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testSupportsNewOperator(): void
     {
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(u.name, e.email, a.city) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a',
+            'SELECT new ' . CmsUserDTO::class . '(u.name, e.email, a.city) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a',
             'SELECT c0_.name AS sclr_0, c1_.email AS sclr_1, c2_.city AS sclr_2 FROM cms_users c0_ INNER JOIN cms_emails c1_ ON c0_.email_id = c1_.id INNER JOIN cms_addresses c2_ ON c0_.id = c2_.user_id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(u.name, e.email, a.id + u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a',
+            'SELECT new ' . CmsUserDTO::class . '(u.name, e.email, a.id + u.id) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a',
             'SELECT c0_.name AS sclr_0, c1_.email AS sclr_1, c2_.id + c0_.id AS sclr_2 FROM cms_users c0_ INNER JOIN cms_emails c1_ ON c0_.email_id = c1_.id INNER JOIN cms_addresses c2_ ON c0_.id = c2_.user_id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(u.name, e.email, a.city, COUNT(p)) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a JOIN u.phonenumbers p',
+            'SELECT new ' . CmsUserDTO::class . '(u.name, e.email, a.city, COUNT(p)) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a JOIN u.phonenumbers p',
             'SELECT c0_.name AS sclr_0, c1_.email AS sclr_1, c2_.city AS sclr_2, COUNT(c3_.phonenumber) AS sclr_3 FROM cms_users c0_ INNER JOIN cms_emails c1_ ON c0_.email_id = c1_.id INNER JOIN cms_addresses c2_ ON c0_.id = c2_.user_id INNER JOIN cms_phonenumbers c3_ ON c0_.id = c3_.user_id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(u.name, e.email, a.city, COUNT(p) + u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a JOIN u.phonenumbers p',
+            'SELECT new ' . CmsUserDTO::class . '(u.name, e.email, a.city, COUNT(p) + u.id) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a JOIN u.phonenumbers p',
             'SELECT c0_.name AS sclr_0, c1_.email AS sclr_1, c2_.city AS sclr_2, COUNT(c3_.phonenumber) + c0_.id AS sclr_3 FROM cms_users c0_ INNER JOIN cms_emails c1_ ON c0_.email_id = c1_.id INNER JOIN cms_addresses c2_ ON c0_.id = c2_.user_id INNER JOIN cms_phonenumbers c3_ ON c0_.id = c3_.user_id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(a.id, a.country, a.city), new Doctrine\Tests\Models\CMS\CmsAddressDTO(u.name, e.email) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a ORDER BY u.name',
+            'SELECT new ' . CmsUserDTO::class . '(a.id, a.country, a.city), new ' . CmsAddressDTO::class . '(u.name, e.email) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a ORDER BY u.name',
             'SELECT c0_.id AS sclr_0, c0_.country AS sclr_1, c0_.city AS sclr_2, c1_.name AS sclr_3, c2_.email AS sclr_4 FROM cms_users c1_ INNER JOIN cms_emails c2_ ON c1_.email_id = c2_.id INNER JOIN cms_addresses c0_ ON c1_.id = c0_.user_id ORDER BY c1_.name ASC',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(a.id, (SELECT 1 FROM Doctrine\Tests\Models\CMS\CmsUser su), a.country, a.city), new Doctrine\Tests\Models\CMS\CmsAddressDTO(u.name, e.email) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e JOIN u.address a ORDER BY u.name',
+            'SELECT new ' . CmsUserDTO::class . '(a.id, (SELECT 1 FROM ' . CmsUser::class . ' su), a.country, a.city), new ' . CmsAddressDTO::class . '(u.name, e.email) FROM ' . CmsUser::class . ' u JOIN u.email e JOIN u.address a ORDER BY u.name',
             'SELECT c0_.id AS sclr_0, (SELECT 1 AS sclr_2 FROM cms_users c1_) AS sclr_1, c0_.country AS sclr_3, c0_.city AS sclr_4, c2_.name AS sclr_5, c3_.email AS sclr_6 FROM cms_users c2_ INNER JOIN cms_emails c3_ ON c2_.email_id = c3_.id INNER JOIN cms_addresses c0_ ON c2_.id = c0_.user_id ORDER BY c2_.name ASC',
         );
 
         $this->assertSqlGeneration(
-            'SELECT new Doctrine\Tests\Models\CMS\CmsUserDTO(u.name, e.email, NULL, 123) FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e',
+            'SELECT new ' . CmsUserDTO::class . '(u.name, e.email, NULL, 123) FROM ' . CmsUser::class . ' u JOIN u.email e',
             'SELECT c0_.name AS sclr_0, c1_.email AS sclr_1, NULL AS sclr_2, 123 AS sclr_3 FROM cms_users c0_ INNER JOIN cms_emails c1_ ON c0_.email_id = c1_.id',
         );
     }
@@ -1760,7 +1788,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testWhereFunctionIsNullComparisonExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE IDENTITY(u.email) IS NULL',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE IDENTITY(u.email) IS NULL',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.email_id IS NULL',
         );
 
@@ -1770,7 +1798,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
 
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE IDENTITY(u.email) IS NOT NULL',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE IDENTITY(u.email) IS NOT NULL',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE c0_.email_id IS NOT NULL',
         );
 
@@ -1780,12 +1808,12 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
 
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE COALESCE(u.name, u.id) IS NOT NULL',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE COALESCE(u.name, u.id) IS NOT NULL',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE COALESCE(c0_.name, c0_.id) IS NOT NULL',
         );
 
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE COALESCE(u.id, IDENTITY(u.email)) IS NOT NULL',
+            'SELECT u FROM ' . CmsUser::class . ' u WHERE COALESCE(u.id, IDENTITY(u.email)) IS NOT NULL',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ WHERE COALESCE(c0_.id, c0_.email_id) IS NOT NULL',
         );
 
@@ -1800,7 +1828,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         self::registerDbalType(NegativeToPositiveType::NAME, NegativeToPositiveType::class);
 
         $this->assertSqlGeneration(
-            'SELECT p.customInteger FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p WHERE p.id = 1',
+            'SELECT p.customInteger FROM ' . CustomTypeParent::class . ' p WHERE p.id = 1',
             'SELECT -(c0_.customInteger) AS customInteger_0 FROM customtype_parents c0_ WHERE c0_.id = 1',
         );
     }
@@ -1810,7 +1838,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         self::registerDbalType(NegativeToPositiveType::NAME, NegativeToPositiveType::class);
 
         $this->assertSqlGeneration(
-            'SELECT p.id FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p WHERE p.id = 1',
+            'SELECT p.id FROM ' . CustomTypeParent::class . ' p WHERE p.id = 1',
             'SELECT c0_.id AS id_0 FROM customtype_parents c0_ WHERE c0_.id = 1',
         );
     }
@@ -1825,14 +1853,14 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
 
         $this->assertSqlGeneration(
-            'SELECT NEGATIVE_ABS(p.customInteger) FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p',
+            'SELECT NEGATIVE_ABS(p.customInteger) FROM ' . CustomTypeParent::class . ' p',
             'SELECT -(ABS(c0_.customInteger)) AS sclr_0 FROM customtype_parents c0_',
         );
 
         // a hidden result is only used to order the rows
         $this->assertSqlGeneration(
             'SELECT p.id, NEGATIVE_ABS(p.customInteger) AS HIDDEN v'
-                . ' FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p ORDER BY v',
+                . ' FROM ' . CustomTypeParent::class . ' p ORDER BY v',
             'SELECT c0_.id AS id_0, ABS(c0_.customInteger) AS sclr_1 FROM customtype_parents c0_ ORDER BY sclr_1 ASC',
         );
     }
@@ -1842,7 +1870,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         self::registerDbalType(NegativeToPositiveType::NAME, NegativeToPositiveType::class);
 
         $this->assertSqlGeneration(
-            'SELECT p FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p',
+            'SELECT p FROM ' . CustomTypeParent::class . ' p',
             'SELECT c0_.id AS id_0, -(c0_.customInteger) AS customInteger_1, c0_.child_id AS child_id_2 FROM customtype_parents c0_',
         );
     }
@@ -1852,7 +1880,7 @@ class SelectSqlGenerationTest extends OrmTestCase
         self::registerDbalType(NegativeToPositiveType::NAME, NegativeToPositiveType::class);
 
         $this->assertSqlGeneration(
-            'SELECT partial p.{id, customInteger} FROM Doctrine\Tests\Models\CustomType\CustomTypeParent p',
+            'SELECT partial p.{id, customInteger} FROM ' . CustomTypeParent::class . ' p',
             'SELECT c0_.id AS id_0, -(c0_.customInteger) AS customInteger_1, c0_.child_id AS child_id_2 FROM customtype_parents c0_',
         );
     }
@@ -1861,7 +1889,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testMultipleFromAndInheritanceCondition(): void
     {
         $this->assertSqlGeneration(
-            'SELECT fix, flex FROM Doctrine\Tests\Models\Company\CompanyFixContract fix, Doctrine\Tests\Models\Company\CompanyFlexContract flex',
+            'SELECT fix, flex FROM ' . CompanyFixContract::class . ' fix, ' . CompanyFlexContract::class . ' flex',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c1_.id AS id_3, c1_.completed AS completed_4, c1_.hoursWorked AS hoursWorked_5, c1_.pricePerHour AS pricePerHour_6, c1_.maxPrice AS maxPrice_7, c0_.discr AS discr_8, c0_.salesPerson_id AS salesPerson_id_9, c1_.discr AS discr_10, c1_.salesPerson_id AS salesPerson_id_11 FROM company_contracts c0_, company_contracts c1_ WHERE (c0_.discr IN ('fix') AND c1_.discr IN ('flexible', 'flexultra'))",
         );
     }
@@ -1870,15 +1898,15 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderByClauseSupportsSimpleArithmeticExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id + 1 ',
+            'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id + 1 ',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ ORDER BY c0_.id + 1 ASC',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY ( ( (u.id + 1) * (u.id - 1) ) / 2)',
+            'SELECT u FROM ' . CmsUser::class . ' u ORDER BY ( ( (u.id + 1) * (u.id - 1) ) / 2)',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ ORDER BY (((c0_.id + 1) * (c0_.id - 1)) / 2) ASC',
         );
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY ((u.id + 5000) * u.id + 3) ',
+            'SELECT u FROM ' . CmsUser::class . ' u ORDER BY ((u.id + 5000) * u.id + 3) ',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ ORDER BY ((c0_.id + 5000) * c0_.id + 3) ASC',
         );
     }
@@ -1886,7 +1914,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testOrderByClauseSupportsFunction(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY CONCAT(u.username, u.name) ',
+            'SELECT u FROM ' . CmsUser::class . ' u ORDER BY CONCAT(u.username, u.name) ',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, c0_.email_id AS email_id_4 FROM cms_users c0_ ORDER BY c0_.username || c0_.name ASC',
         );
     }
@@ -1895,17 +1923,17 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testStripNonAlphanumericCharactersFromAlias(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Generic\NonAlphaColumnsEntity e',
+            'SELECT e FROM ' . NonAlphaColumnsEntity::class . ' e',
             'SELECT n0_."simple-entity-id" AS simpleentityid_0, n0_."simple-entity-value" AS simpleentityvalue_1 FROM "not-a-simple-entity" n0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT e.value FROM Doctrine\Tests\Models\Generic\NonAlphaColumnsEntity e ORDER BY e.value',
+            'SELECT e.value FROM ' . NonAlphaColumnsEntity::class . ' e ORDER BY e.value',
             'SELECT n0_."simple-entity-value" AS simpleentityvalue_0 FROM "not-a-simple-entity" n0_ ORDER BY n0_."simple-entity-value" ASC',
         );
 
         $this->assertSqlGeneration(
-            'SELECT TRIM(e.value) FROM Doctrine\Tests\Models\Generic\NonAlphaColumnsEntity e ORDER BY e.value',
+            'SELECT TRIM(e.value) FROM ' . NonAlphaColumnsEntity::class . ' e ORDER BY e.value',
             'SELECT TRIM(n0_."simple-entity-value") AS sclr_0 FROM "not-a-simple-entity" n0_ ORDER BY n0_."simple-entity-value" ASC',
         );
     }
@@ -1914,17 +1942,17 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testColumnNameWithNumbersAndNonAlphanumericCharacters(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e FROM Doctrine\Tests\Models\Quote\NumericEntity e',
+            'SELECT e FROM ' . NumericEntity::class . ' e',
             'SELECT t0_."1:1" AS 11_0, t0_."2:2" AS 22_1 FROM table t0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT e.value FROM Doctrine\Tests\Models\Quote\NumericEntity e',
+            'SELECT e.value FROM ' . NumericEntity::class . ' e',
             'SELECT t0_."2:2" AS 22_0 FROM table t0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT TRIM(e.value) FROM Doctrine\Tests\Models\Quote\NumericEntity e',
+            'SELECT TRIM(e.value) FROM ' . NumericEntity::class . ' e',
             'SELECT TRIM(t0_."2:2") AS sclr_0 FROM table t0_',
         );
     }
@@ -1933,7 +1961,7 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testQuotedTableDeclaration(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u FROM Doctrine\Tests\Models\Quote\User u',
+            'SELECT u FROM ' . User::class . ' u',
             'SELECT q0_."user-id" AS userid_0, q0_."user-name" AS username_1 FROM "quote-user" q0_',
         );
     }
@@ -1942,34 +1970,34 @@ class SelectSqlGenerationTest extends OrmTestCase
     public function testQuotedWalkJoinVariableDeclaration(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u, a FROM Doctrine\Tests\Models\Quote\User u JOIN u.address a',
+            'SELECT u, a FROM ' . User::class . ' u JOIN u.address a',
             <<<'SQL'
 SELECT q0_."user-id" AS userid_0, q0_."user-name" AS username_1, q1_."address-id" AS addressid_2, q1_."address-zip" AS addresszip_3, q1_.type AS type_4, q1_."user-id" AS userid_5, q1_."city-id" AS cityid_6 FROM "quote-user" q0_ INNER JOIN "quote-address" q1_ ON q0_."user-id" = q1_."user-id" AND q1_.type IN ('simple', 'full')
 SQL,
         );
 
         $this->assertSqlGeneration(
-            'SELECT u, p FROM Doctrine\Tests\Models\Quote\User u JOIN u.phones p',
+            'SELECT u, p FROM ' . User::class . ' u JOIN u.phones p',
             'SELECT q0_."user-id" AS userid_0, q0_."user-name" AS username_1, q1_."phone-number" AS phonenumber_2, q1_."user-id" AS userid_3 FROM "quote-user" q0_ INNER JOIN "quote-phone" q1_ ON q0_."user-id" = q1_."user-id"',
         );
 
         $this->assertSqlGeneration(
-            'SELECT u, g FROM Doctrine\Tests\Models\Quote\User u JOIN u.groups g',
+            'SELECT u, g FROM ' . User::class . ' u JOIN u.groups g',
             'SELECT q0_."user-id" AS userid_0, q0_."user-name" AS username_1, q1_."group-id" AS groupid_2, q1_."group-name" AS groupname_3, q1_."parent-id" AS parentid_4 FROM "quote-user" q0_ INNER JOIN "quote-users-groups" q2_ ON q0_."user-id" = q2_."user-id" INNER JOIN "quote-group" q1_ ON q1_."group-id" = q2_."group-id"',
         );
 
         $this->assertSqlGeneration(
-            'SELECT a, u FROM Doctrine\Tests\Models\Quote\Address a JOIN a.user u',
+            'SELECT a, u FROM ' . Address::class . ' a JOIN a.user u',
             'SELECT q0_."address-id" AS addressid_0, q0_."address-zip" AS addresszip_1, q1_."user-id" AS userid_2, q1_."user-name" AS username_3, q0_.type AS type_4, q0_."user-id" AS userid_5, q0_."city-id" AS cityid_6 FROM "quote-address" q0_ INNER JOIN "quote-user" q1_ ON q0_."user-id" = q1_."user-id" WHERE q0_.type IN (\'simple\', \'full\')',
         );
 
         $this->assertSqlGeneration(
-            'SELECT g, u FROM Doctrine\Tests\Models\Quote\Group g JOIN g.users u',
+            'SELECT g, u FROM ' . \Doctrine\Tests\Models\Quote\Group::class . ' g JOIN g.users u',
             'SELECT q0_."group-id" AS groupid_0, q0_."group-name" AS groupname_1, q1_."user-id" AS userid_2, q1_."user-name" AS username_3, q0_."parent-id" AS parentid_4 FROM "quote-group" q0_ INNER JOIN "quote-users-groups" q2_ ON q0_."group-id" = q2_."group-id" INNER JOIN "quote-user" q1_ ON q1_."user-id" = q2_."user-id"',
         );
 
         $this->assertSqlGeneration(
-            'SELECT g, p FROM Doctrine\Tests\Models\Quote\Group g JOIN g.parent p',
+            'SELECT g, p FROM ' . \Doctrine\Tests\Models\Quote\Group::class . ' g JOIN g.parent p',
             'SELECT q0_."group-id" AS groupid_0, q0_."group-name" AS groupname_1, q1_."group-id" AS groupid_2, q1_."group-name" AS groupname_3, q0_."parent-id" AS parentid_4, q1_."parent-id" AS parentid_5 FROM "quote-group" q0_ INNER JOIN "quote-group" q1_ ON q0_."parent-id" = q1_."group-id"',
         );
     }
@@ -1978,17 +2006,17 @@ SQL,
     public function testCaseThenParameterArithmeticExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT SUM(CASE WHEN e.salary <= :value THEN e.salary - :value WHEN e.salary >= :value THEN :value - e.salary ELSE 0 END) FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT SUM(CASE WHEN e.salary <= :value THEN e.salary - :value WHEN e.salary >= :value THEN :value - e.salary ELSE 0 END) FROM ' . CompanyEmployee::class . ' e',
             'SELECT SUM(CASE WHEN c0_.salary <= ? THEN c0_.salary - ? WHEN c0_.salary >= ? THEN ? - c0_.salary ELSE 0 END) AS sclr_0 FROM company_employees c0_ INNER JOIN company_persons c1_ ON c0_.id = c1_.id LEFT JOIN company_managers c2_ ON c0_.id = c2_.id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT SUM(CASE WHEN e.salary <= :value THEN e.salary - :value WHEN e.salary >= :value THEN :value - e.salary ELSE e.salary + 0 END) FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT SUM(CASE WHEN e.salary <= :value THEN e.salary - :value WHEN e.salary >= :value THEN :value - e.salary ELSE e.salary + 0 END) FROM ' . CompanyEmployee::class . ' e',
             'SELECT SUM(CASE WHEN c0_.salary <= ? THEN c0_.salary - ? WHEN c0_.salary >= ? THEN ? - c0_.salary ELSE c0_.salary + 0 END) AS sclr_0 FROM company_employees c0_ INNER JOIN company_persons c1_ ON c0_.id = c1_.id LEFT JOIN company_managers c2_ ON c0_.id = c2_.id',
         );
 
         $this->assertSqlGeneration(
-            'SELECT SUM(CASE WHEN e.salary <= :value THEN (e.salary - :value) WHEN e.salary >= :value THEN (:value - e.salary) ELSE (e.salary + :value) END) FROM Doctrine\Tests\Models\Company\CompanyEmployee e',
+            'SELECT SUM(CASE WHEN e.salary <= :value THEN (e.salary - :value) WHEN e.salary >= :value THEN (:value - e.salary) ELSE (e.salary + :value) END) FROM ' . CompanyEmployee::class . ' e',
             'SELECT SUM(CASE WHEN c0_.salary <= ? THEN (c0_.salary - ?) WHEN c0_.salary >= ? THEN (? - c0_.salary) ELSE (c0_.salary + ?) END) AS sclr_0 FROM company_employees c0_ INNER JOIN company_persons c1_ ON c0_.id = c1_.id LEFT JOIN company_managers c2_ ON c0_.id = c2_.id',
         );
     }
@@ -1999,17 +2027,17 @@ SQL,
         $this->entityManager = $this->createTestEntityManagerWithPlatform(new PostgreSQLPlatform());
 
         $this->assertSqlGeneration(
-            'SELECT CASE WHEN LENGTH(u.name) <> 0 THEN CONCAT(u.id, u.name) ELSE u.id END AS name  FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT CASE WHEN LENGTH(u.name) <> 0 THEN CONCAT(u.id, u.name) ELSE u.id END AS name  FROM ' . CmsUser::class . ' u',
             'SELECT CASE WHEN LENGTH(c0_.name) <> 0 THEN c0_.id || c0_.name ELSE c0_.id END AS sclr_0 FROM cms_users c0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT CASE WHEN LENGTH(u.name) <> LENGTH(TRIM(u.name)) THEN TRIM(u.name) ELSE u.name END AS name  FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT CASE WHEN LENGTH(u.name) <> LENGTH(TRIM(u.name)) THEN TRIM(u.name) ELSE u.name END AS name  FROM ' . CmsUser::class . ' u',
             'SELECT CASE WHEN LENGTH(c0_.name) <> LENGTH(TRIM(c0_.name)) THEN TRIM(c0_.name) ELSE c0_.name END AS sclr_0 FROM cms_users c0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT CASE WHEN LENGTH(u.name) > :value THEN SUBSTRING(u.name, 0, :value) ELSE TRIM(u.name) END AS name  FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT CASE WHEN LENGTH(u.name) > :value THEN SUBSTRING(u.name, 0, :value) ELSE TRIM(u.name) END AS name  FROM ' . CmsUser::class . ' u',
             'SELECT CASE WHEN LENGTH(c0_.name) > ? THEN SUBSTRING(c0_.name FROM 0 FOR ?) ELSE TRIM(c0_.name) END AS sclr_0 FROM cms_users c0_',
         );
     }
@@ -2024,7 +2052,7 @@ SQL,
             "SELECT c0_.id AS id_0 FROM cms_users c0_ WHERE CONCAT(c0_.name, c0_.status, 's') = ?",
         );
         $this->assertSqlGeneration(
-            'SELECT CONCAT(u.id, u.name, u.status) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1',
+            'SELECT CONCAT(u.id, u.name, u.status) FROM ' . CmsUser::class . ' u WHERE u.id = ?1',
             'SELECT CONCAT(c0_.id, c0_.name, c0_.status) AS sclr_0 FROM cms_users c0_ WHERE c0_.id = ?',
         );
     }
@@ -2033,17 +2061,17 @@ SQL,
     public function testArithmeticPriority(): void
     {
         $this->assertSqlGeneration(
-            'SELECT 100/(2*2) FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT 100/(2*2) FROM ' . CmsUser::class . ' u',
             'SELECT 100 / (2 * 2) AS sclr_0 FROM cms_users c0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT (u.id / (u.id * 2)) FROM Doctrine\Tests\Models\CMS\CmsUser u',
+            'SELECT (u.id / (u.id * 2)) FROM ' . CmsUser::class . ' u',
             'SELECT (c0_.id / (c0_.id * 2)) AS sclr_0 FROM cms_users c0_',
         );
 
         $this->assertSqlGeneration(
-            'SELECT 100/(2*2) + (u.id / (u.id * 2)) FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE (u.id / (u.id * 2)) > 0',
+            'SELECT 100/(2*2) + (u.id / (u.id * 2)) FROM ' . CmsUser::class . ' u WHERE (u.id / (u.id * 2)) > 0',
             'SELECT 100 / (2 * 2) + (c0_.id / (c0_.id * 2)) AS sclr_0 FROM cms_users c0_ WHERE (c0_.id / (c0_.id * 2)) > 0',
         );
     }
@@ -2052,12 +2080,12 @@ SQL,
     public function testOrderByClauseShouldReplaceOrderByRelationMapping(): void
     {
         $this->assertSqlGeneration(
-            'SELECT r, b FROM Doctrine\Tests\Models\Routing\RoutingRoute r JOIN r.bookings b',
+            'SELECT r, b FROM ' . RoutingRoute::class . ' r JOIN r.bookings b',
             'SELECT r0_.id AS id_0, r1_.id AS id_1, r1_.passengerName AS passengerName_2, r1_.route_id AS route_id_3 FROM RoutingRoute r0_ INNER JOIN RoutingRouteBooking r1_ ON r0_.id = r1_.route_id ORDER BY r1_.passengerName ASC',
         );
 
         $this->assertSqlGeneration(
-            'SELECT r, b FROM Doctrine\Tests\Models\Routing\RoutingRoute r JOIN r.bookings b ORDER BY b.passengerName DESC',
+            'SELECT r, b FROM ' . RoutingRoute::class . ' r JOIN r.bookings b ORDER BY b.passengerName DESC',
             'SELECT r0_.id AS id_0, r1_.id AS id_1, r1_.passengerName AS passengerName_2, r1_.route_id AS route_id_3 FROM RoutingRoute r0_ INNER JOIN RoutingRouteBooking r1_ ON r0_.id = r1_.route_id ORDER BY r1_.passengerName DESC',
         );
     }
@@ -2066,12 +2094,12 @@ SQL,
     public function testHavingSupportIsNullExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING u.username IS NULL',
+            'SELECT u.name FROM ' . CmsUser::class . ' u HAVING u.username IS NULL',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ HAVING c0_.username IS NULL',
         );
 
         $this->assertSqlGeneration(
-            'SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING MAX(u.name) IS NULL',
+            'SELECT u.name FROM ' . CmsUser::class . ' u HAVING MAX(u.name) IS NULL',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ HAVING MAX(c0_.name) IS NULL',
         );
     }
@@ -2080,7 +2108,7 @@ SQL,
     public function testClassTableInheritanceJoinWithConditionAppliesToBaseTable(): void
     {
         $this->assertSqlGeneration(
-            'SELECT e.id FROM Doctrine\Tests\Models\Company\CompanyOrganization o JOIN o.events e WITH e.id = ?1',
+            'SELECT e.id FROM ' . CompanyOrganization::class . ' o JOIN o.events e WITH e.id = ?1',
             'SELECT c0_.id AS id_0 FROM company_organizations c1_ INNER JOIN (company_events c0_ LEFT JOIN company_auctions c2_ ON c0_.id = c2_.id LEFT JOIN company_raffles c3_ ON c0_.id = c3_.id) ON c1_.id = c0_.org_id AND (c0_.id = ?)',
         );
     }
@@ -2090,7 +2118,7 @@ SQL,
     {
         // Regression test for the bug
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyEmployee e LEFT JOIN Doctrine\Tests\Models\Company\CompanyContract c ON c.salesPerson = e.id',
+            'SELECT c FROM ' . CompanyEmployee::class . ' e LEFT JOIN ' . CompanyContract::class . ' c ON c.salesPerson = e.id',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_employees c1_ INNER JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id LEFT JOIN company_contracts c0_ ON (c0_.salesPerson_id = c2_.id) AND c0_.discr IN ('fix', 'flexible', 'flexultra')",
         );
     }
@@ -2100,7 +2128,7 @@ SQL,
     {
         // Ensure other WHERE predicates are passed through to the main WHERE clause
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyEmployee e LEFT JOIN Doctrine\Tests\Models\Company\CompanyContract c ON c.salesPerson = e.id WHERE e.salary > 1000',
+            'SELECT c FROM ' . CompanyEmployee::class . ' e LEFT JOIN ' . CompanyContract::class . ' c ON c.salesPerson = e.id WHERE e.salary > 1000',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_employees c1_ INNER JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id LEFT JOIN company_contracts c0_ ON (c0_.salesPerson_id = c2_.id) AND c0_.discr IN ('fix', 'flexible', 'flexultra') WHERE c1_.salary > 1000",
         );
     }
@@ -2110,7 +2138,7 @@ SQL,
     {
         // Test inner joins too
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyEmployee e INNER JOIN Doctrine\Tests\Models\Company\CompanyContract c ON c.salesPerson = e.id',
+            'SELECT c FROM ' . CompanyEmployee::class . ' e INNER JOIN ' . CompanyContract::class . ' c ON c.salesPerson = e.id',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_employees c1_ INNER JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id INNER JOIN company_contracts c0_ ON (c0_.salesPerson_id = c2_.id) AND c0_.discr IN ('fix', 'flexible', 'flexultra')",
         );
     }
@@ -2121,7 +2149,7 @@ SQL,
         // Test that the discriminator IN() predicate is still added into
         // the where clause when not joining onto that table
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c LEFT JOIN Doctrine\Tests\Models\Company\CompanyEmployee e ON e.id = c.salesPerson WHERE c.completed = true',
+            'SELECT c FROM ' . CompanyContract::class . ' c LEFT JOIN ' . CompanyEmployee::class . ' e ON e.id = c.salesPerson WHERE c.completed = true',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_contracts c0_ LEFT JOIN (company_employees c1_ INNER JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id) ON (c2_.id = c0_.salesPerson_id) WHERE (c0_.completed = 1) AND c0_.discr IN ('fix', 'flexible', 'flexultra')",
         );
     }
@@ -2133,7 +2161,7 @@ SQL,
         // into the where clause when not joining onto a single table inheritance entity
         // via a join association
         $this->assertSqlGeneration(
-            'SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c JOIN c.salesPerson s WHERE c.completed = true',
+            'SELECT c FROM ' . CompanyContract::class . ' c JOIN c.salesPerson s WHERE c.completed = true',
             "SELECT c0_.id AS id_0, c0_.completed AS completed_1, c0_.fixPrice AS fixPrice_2, c0_.hoursWorked AS hoursWorked_3, c0_.pricePerHour AS pricePerHour_4, c0_.maxPrice AS maxPrice_5, c0_.discr AS discr_6, c0_.salesPerson_id AS salesPerson_id_7 FROM company_contracts c0_ INNER JOIN company_employees c1_ ON c0_.salesPerson_id = c1_.id LEFT JOIN company_persons c2_ ON c1_.id = c2_.id LEFT JOIN company_managers c3_ ON c1_.id = c3_.id WHERE (c0_.completed = 1) AND c0_.discr IN ('fix', 'flexible', 'flexultra')",
         );
     }
@@ -2145,7 +2173,7 @@ SQL,
         // a join association that the discriminator IN() predicate is placed
         // into the ON clause of the join
         $this->assertSqlGeneration(
-            'SELECT e, COUNT(c) FROM Doctrine\Tests\Models\Company\CompanyEmployee e JOIN e.contracts c WHERE e.department = :department',
+            'SELECT e, COUNT(c) FROM ' . CompanyEmployee::class . ' e JOIN e.contracts c WHERE e.department = :department',
             "SELECT c0_.id AS id_0, c0_.name AS name_1, c1_.salary AS salary_2, c1_.department AS department_3, c1_.startDate AS startDate_4, c2_.title AS title_5, COUNT(c3_.id) AS sclr_6, c0_.discr AS discr_7, c0_.spouse_id AS spouse_id_8, c2_.car_id AS car_id_9 FROM company_employees c1_ INNER JOIN company_persons c0_ ON c1_.id = c0_.id LEFT JOIN company_managers c2_ ON c1_.id = c2_.id INNER JOIN company_contract_employees c4_ ON c1_.id = c4_.employee_id INNER JOIN company_contracts c3_ ON c3_.id = c4_.contract_id AND c3_.discr IN ('fix', 'flexible', 'flexultra') WHERE c1_.department = ?",
             [],
             ['department' => 'foobar'],
@@ -2156,7 +2184,7 @@ SQL,
     public function testHavingSupportResultVariableInExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u.name AS foo FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING foo IN (?1)',
+            'SELECT u.name AS foo FROM ' . CmsUser::class . ' u HAVING foo IN (?1)',
             'SELECT c0_.name AS name_0 FROM cms_users c0_ HAVING name_0 IN (?)',
         );
     }
@@ -2174,7 +2202,7 @@ SQL,
     public function testHavingSupportResultVariableNullComparisonExpression(): void
     {
         $this->assertSqlGeneration(
-            'SELECT u AS user, SUM(a.id) AS score FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN Doctrine\Tests\Models\CMS\CmsAddress a ON a.user = u GROUP BY u HAVING score IS NOT NULL AND score >= 5',
+            'SELECT u AS user, SUM(a.id) AS score FROM ' . CmsUser::class . ' u LEFT JOIN ' . CmsAddress::class . ' a ON a.user = u GROUP BY u HAVING score IS NOT NULL AND score >= 5',
             'SELECT c0_.id AS id_0, c0_.status AS status_1, c0_.username AS username_2, c0_.name AS name_3, SUM(c1_.id) AS sclr_4, c0_.email_id AS email_id_5 FROM cms_users c0_ LEFT JOIN cms_addresses c1_ ON (c1_.user_id = c0_.id) GROUP BY c0_.id, c0_.status, c0_.username, c0_.name, c0_.email_id HAVING sclr_4 IS NOT NULL AND sclr_4 >= 5',
         );
     }
@@ -2183,7 +2211,7 @@ SQL,
     public function testHavingSupportResultVariableInAggregateFunction(): void
     {
         $this->assertSqlGeneration(
-            'SELECT COUNT(u.name) AS countName FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING countName IS NULL',
+            'SELECT COUNT(u.name) AS countName FROM ' . CmsUser::class . ' u HAVING countName IS NULL',
             'SELECT COUNT(c0_.name) AS sclr_0 FROM cms_users c0_ HAVING sclr_0 IS NULL',
         );
     }
@@ -2196,7 +2224,7 @@ SQL,
     public function testHavingRegressionUsingVariableWithMathOperatorsExpression($operator): void
     {
         $this->assertSqlGeneration(
-            'SELECT COUNT(u.name) AS countName FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING 1 ' . $operator . ' countName > 0',
+            'SELECT COUNT(u.name) AS countName FROM ' . CmsUser::class . ' u HAVING 1 ' . $operator . ' countName > 0',
             'SELECT COUNT(c0_.name) AS sclr_0 FROM cms_users c0_ HAVING 1 ' . $operator . ' sclr_0 > 0',
         );
     }

@@ -57,7 +57,7 @@ class ManyToManyBasicAssociationTest extends OrmFunctionalTestCase
 
         self::assertEquals(0, $this->_em->getUnitOfWork()->size());
 
-        $query = $this->_em->createQuery('select u, g from Doctrine\Tests\Models\CMS\CmsUser u join u.groups g');
+        $query = $this->_em->createQuery('select u, g from ' . CmsUser::class . ' u join u.groups g');
 
         $result = $query->getResult();
 
@@ -80,7 +80,7 @@ class ManyToManyBasicAssociationTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('select u, g from Doctrine\Tests\Models\CMS\CmsUser u join u.groups g');
+        $query = $this->_em->createQuery('select u, g from ' . CmsUser::class . ' u join u.groups g');
         self::assertCount(0, $query->getResult());
     }
 
@@ -315,7 +315,7 @@ class ManyToManyBasicAssociationTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $newUser = $this->_em->createQuery('SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.groups g WHERE u.id = ?1')
+        $newUser = $this->_em->createQuery('SELECT u, g FROM ' . CmsUser::class . ' u LEFT JOIN u.groups g WHERE u.id = ?1')
                              ->setParameter(1, $user->getId())
                              ->getSingleResult();
         self::assertCount(0, $newUser->groups);

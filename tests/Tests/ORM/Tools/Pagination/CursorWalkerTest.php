@@ -14,7 +14,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testThrowsExceptionWithoutOrderBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p',
+            'SELECT p FROM ' . BlogPost::class . ' p',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
 
@@ -27,7 +27,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testBasicQueryWithOrderBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC',
+            'SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -42,7 +42,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testQueryWithReversedOrderBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC',
+            'SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, true);
@@ -57,7 +57,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testQueryWithMultipleOrderByColumnsReversed(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.title ASC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.title ASC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, true);
@@ -72,7 +72,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionSingleColumnAsc(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC',
+            'SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -87,7 +87,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionSingleColumnDesc(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id DESC',
+            'SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -102,7 +102,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionWithExistingWhere(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p WHERE p.id > 5 ORDER BY p.id ASC',
+            'SELECT p FROM ' . BlogPost::class . ' p WHERE p.id > 5 ORDER BY p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -117,7 +117,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionDoesNotOverwriteAParameterOfThePaginatedQuery(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p WHERE p.id <= :p_id_0 ORDER BY p.id ASC',
+            'SELECT p FROM ' . BlogPost::class . ' p WHERE p.id <= :p_id_0 ORDER BY p.id ASC',
         );
         $query->setParameter('p_id_0', 5);
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
@@ -136,7 +136,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testQueryWithJoinAndOrderByJoinedEntity(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.author a ORDER BY a.name ASC, p.id ASC',
+            'SELECT p, a FROM ' . BlogPost::class . ' p JOIN p.author a ORDER BY a.name ASC, p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -151,7 +151,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionMultipleColumnsDesc(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.title DESC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.title DESC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -166,7 +166,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionMultipleColumnsAsc(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT a FROM Doctrine\Tests\ORM\Tools\Pagination\Author a ORDER BY a.name ASC, a.id ASC',
+            'SELECT a FROM ' . Author::class . ' a ORDER BY a.name ASC, a.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -181,7 +181,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionThreeColumnsDesc(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\Person p ORDER BY p.biography DESC, p.name DESC, p.id DESC',
+            'SELECT p FROM ' . Person::class . ' p ORDER BY p.biography DESC, p.name DESC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -200,7 +200,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionMultipleColumnsMixedDirections(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.title ASC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.title ASC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -215,7 +215,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionMultipleColumnsReversed(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.title DESC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.title DESC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, true);
@@ -230,7 +230,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionMultipleColumnsWithExistingWhere(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p WHERE p.id > 5 ORDER BY p.title DESC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p WHERE p.id > 5 ORDER BY p.title DESC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -245,7 +245,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testCursorConditionLeadingBoundReusesTheParameterOfTheFirstColumn(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.title DESC, p.id DESC',
+            'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.title DESC, p.id DESC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -263,7 +263,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testNoExceptionWithToManyJoinWhenQueryProducesDuplicatesIsTrue(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT u, g FROM Doctrine\Tests\ORM\Tools\Pagination\User u JOIN u.groups g ORDER BY u.id ASC',
+            'SELECT u, g FROM ' . User::class . ' u JOIN u.groups g ORDER BY u.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);
@@ -278,7 +278,7 @@ class CursorWalkerTest extends PaginationTestCase
     public function testNoExceptionWithToOneJoinWhenQueryProducesDuplicatesIsFalse(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.author a ORDER BY a.name ASC, p.id ASC',
+            'SELECT p, a FROM ' . BlogPost::class . ' p JOIN p.author a ORDER BY a.name ASC, p.id ASC',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
         $query->setHint(CursorWalker::HINT_CURSOR_REVERSE, false);

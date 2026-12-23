@@ -39,7 +39,7 @@ class DDC736Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $result = $this->_em->createQuery('select c, c.name, ca, ca.payment from Doctrine\Tests\Models\ECommerce\ECommerceCart ca join ca.customer c')
+        $result = $this->_em->createQuery('select c, c.name, ca, ca.payment from ' . ECommerceCart::class . ' ca join ca.customer c')
             ->getSingleResult(/*\Doctrine\ORM\Query::HYDRATE_ARRAY*/);
 
         $cart2 = $result[0];
@@ -68,7 +68,7 @@ class DDC736Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dql    = 'select c, c.name, ca, ca.payment from Doctrine\Tests\Models\ECommerce\ECommerceCart ca join ca.customer c';
+        $dql    = 'select c, c.name, ca, ca.payment from ' . ECommerceCart::class . ' ca join ca.customer c';
         $result = $this->_em->createQuery($dql)
                             ->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [DisableFetchJoinTreeWalker::class])
                             ->getResult();

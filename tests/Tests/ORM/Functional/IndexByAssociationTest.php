@@ -60,7 +60,7 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
 
     public function testManyToOneDQL(): void
     {
-        $dql    = 'SELECT m, s FROM Doctrine\Tests\Models\StockExchange\Market m JOIN m.stocks s WHERE m.id = ?1';
+        $dql    = 'SELECT m, s FROM ' . Market::class . ' m JOIN m.stocks s WHERE m.id = ?1';
         $market = $this->_em->createQuery($dql)->setParameter(1, $this->market->getId())->getSingleResult();
 
         self::assertCount(2, $market->stocks);
@@ -83,7 +83,7 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
 
     public function testManytoManyDQL(): void
     {
-        $dql  = 'SELECT b, s FROM Doctrine\Tests\Models\StockExchange\Bond b JOIN b.stocks s WHERE b.id = ?1';
+        $dql  = 'SELECT b, s FROM ' . Bond::class . ' b JOIN b.stocks s WHERE b.id = ?1';
         $bond = $this->_em->createQuery($dql)->setParameter(1, $this->bond->getId())->getSingleResult();
 
         self::assertCount(2, $bond->stocks);
@@ -95,7 +95,7 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
 
     public function testDqlOverrideIndexBy(): void
     {
-        $dql  = 'SELECT b, s FROM Doctrine\Tests\Models\StockExchange\Bond b JOIN b.stocks s INDEX BY s.id WHERE b.id = ?1';
+        $dql  = 'SELECT b, s FROM ' . Bond::class . ' b JOIN b.stocks s INDEX BY s.id WHERE b.id = ?1';
         $bond = $this->_em->createQuery($dql)->setParameter(1, $this->bond->getId())->getSingleResult();
 
         self::assertCount(2, $bond->stocks);

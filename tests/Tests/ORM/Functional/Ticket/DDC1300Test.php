@@ -44,7 +44,7 @@ class DDC1300Test extends OrmFunctionalTestCase
         $this->_em->persist($locale);
         $this->_em->flush();
 
-        $query  = $this->_em->createQuery('SELECT f, fl FROM Doctrine\Tests\ORM\Functional\Ticket\DDC1300Foo f JOIN f.fooLocaleRefFoo fl');
+        $query  = $this->_em->createQuery('SELECT f, fl FROM ' . DDC1300Foo::class . ' f JOIN f.fooLocaleRefFoo fl');
         $result =  $query->getResult();
 
         self::assertCount(1, $result);

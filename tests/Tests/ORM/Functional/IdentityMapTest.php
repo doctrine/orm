@@ -129,7 +129,7 @@ class IdentityMapTest extends OrmFunctionalTestCase
         $this->_em->getConnection()->executeStatement('update cms_addresses set user_id = ?', [$user2->getId()]);
 
         //select
-        $q        = $this->_em->createQuery('select a, u from Doctrine\Tests\Models\CMS\CmsAddress a join a.user u');
+        $q        = $this->_em->createQuery('select a, u from ' . CmsAddress::class . ' a join a.user u');
         $address2 = $q->getSingleResult();
 
         self::assertSame($address, $address2);
@@ -140,7 +140,7 @@ class IdentityMapTest extends OrmFunctionalTestCase
 
         // But we want to have this external change!
         // Solution 2: Alternatively, a refresh query should work
-        $q = $this->_em->createQuery('select a, u from Doctrine\Tests\Models\CMS\CmsAddress a join a.user u');
+        $q = $this->_em->createQuery('select a, u from ' . CmsAddress::class . ' a join a.user u');
         $q->setHint(Query::HINT_REFRESH, true);
         $address3 = $q->getSingleResult();
 
@@ -185,7 +185,7 @@ class IdentityMapTest extends OrmFunctionalTestCase
         $this->_em->getConnection()->executeStatement('insert into cms_phonenumbers (phonenumber, user_id) VALUES (?,?)', [999, $user->getId()]);
 
         //select
-        $q     = $this->_em->createQuery('select u, p from Doctrine\Tests\Models\CMS\CmsUser u join u.phonenumbers p');
+        $q     = $this->_em->createQuery('select u, p from ' . CmsUser::class . ' u join u.phonenumbers p');
         $user2 = $q->getSingleResult();
 
         self::assertSame($user, $user2);
@@ -197,7 +197,7 @@ class IdentityMapTest extends OrmFunctionalTestCase
         // Solution 1: refresh().
         //$this->_em->refresh($user2); broken atm!
         // Solution 2: Alternatively, a refresh query should work
-        $q = $this->_em->createQuery('select u, p from Doctrine\Tests\Models\CMS\CmsUser u join u.phonenumbers p');
+        $q = $this->_em->createQuery('select u, p from ' . CmsUser::class . ' u join u.phonenumbers p');
         $q->setHint(Query::HINT_REFRESH, true);
         $user3 = $q->getSingleResult();
 
@@ -237,7 +237,7 @@ class IdentityMapTest extends OrmFunctionalTestCase
         $this->_em->getConnection()->executeStatement('insert into cms_phonenumbers (phonenumber, user_id) VALUES (?,?)', [999, $user->getId()]);
 
         //select
-        $q     = $this->_em->createQuery('select u, p from Doctrine\Tests\Models\CMS\CmsUser u join u.phonenumbers p');
+        $q     = $this->_em->createQuery('select u, p from ' . CmsUser::class . ' u join u.phonenumbers p');
         $user2 = $q->getSingleResult();
 
         self::assertSame($user, $user2);

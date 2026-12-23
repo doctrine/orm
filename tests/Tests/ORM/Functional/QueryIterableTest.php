@@ -29,7 +29,7 @@ final class QueryIterableTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('SELECT u AS user FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('SELECT u AS user FROM ' . CmsUser::class . ' u');
 
         $users = $query->getResult();
         self::assertCount(1, $users);
@@ -59,7 +59,7 @@ final class QueryIterableTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('SELECT u AS user, a AS address FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.address a');
+        $query = $this->_em->createQuery('SELECT u AS user, a AS address FROM ' . CmsUser::class . ' u JOIN u.address a');
 
         $users = $query->getResult();
         self::assertCount(1, $users);

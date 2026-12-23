@@ -24,6 +24,7 @@ use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
 use Doctrine\Tests\Mocks\ArrayResultFactory;
 use Doctrine\Tests\Mocks\EntityManagerMock;
 use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsArticle;
 use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\Models\Enums\AccessLevel;
@@ -53,7 +54,7 @@ class QueryTest extends OrmTestCase
 
     public function testGetParameters(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
 
         $parameters = new ArrayCollection();
 
@@ -62,7 +63,7 @@ class QueryTest extends OrmTestCase
 
     public function testGetParametersHasSomeAlready(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
         $query->setParameter(2, 84);
 
         $parameters = new ArrayCollection();
@@ -73,7 +74,7 @@ class QueryTest extends OrmTestCase
 
     public function testSetParameters(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
 
         $parameters = new ArrayCollection();
         $parameters->add(new Parameter(1, 'foo'));
@@ -89,7 +90,7 @@ class QueryTest extends OrmTestCase
     public function testSetLockMode(LockMode|int $lockMode): void
     {
         $query = $this->entityManager->wrapInTransaction(static function (EntityManagerInterface $em) use ($lockMode): Query {
-            $query = $em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+            $query = $em->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
             $query->setLockMode($lockMode);
 
             return $query;
@@ -110,7 +111,7 @@ class QueryTest extends OrmTestCase
 
     public function testSetLockModeNoneDoesNotRequireTransaction(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
         $query->setLockMode(LockMode::NONE);
 
         self::assertSame(LockMode::NONE, $query->getLockMode());
@@ -119,7 +120,7 @@ class QueryTest extends OrmTestCase
 
     public function testFree(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u where u.username = ?1');
         $query->setParameter(2, 84, ParameterType::INTEGER);
 
         $query->free();
@@ -129,7 +130,7 @@ class QueryTest extends OrmTestCase
 
     public function testClone(): void
     {
-        $dql = 'select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username = ?1';
+        $dql = 'select u from ' . CmsUser::class . ' u where u.username = ?1';
 
         $query = $this->entityManager->createQuery($dql);
         $query->setParameter(2, 84, ParameterType::INTEGER);
@@ -144,7 +145,7 @@ class QueryTest extends OrmTestCase
 
     public function testFluentQueryInterface(): void
     {
-        $q  = $this->entityManager->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a');
+        $q  = $this->entityManager->createQuery('select a from ' . CmsArticle::class . ' a');
         $q2 = $q->expireQueryCache(true)
           ->setQueryCacheLifetime(3600)
           ->setQueryCache(null)
@@ -165,7 +166,7 @@ class QueryTest extends OrmTestCase
     #[Group('DDC-968')]
     public function testHints(): void
     {
-        $q = $this->entityManager->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a');
+        $q = $this->entityManager->createQuery('select a from ' . CmsArticle::class . ' a');
         $q->setHint('foo', 'bar')->setHint('bar', 'baz');
 
         self::assertEquals('bar', $q->getHint('foo'));
@@ -179,7 +180,7 @@ class QueryTest extends OrmTestCase
     {
         $this->expectException(QueryException::class);
 
-        $q = $this->entityManager->createQuery('select u, a from Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a');
+        $q = $this->entityManager->createQuery('select u, a from ' . CmsUser::class . ' u LEFT JOIN u.articles a');
         $q->toIterable();
     }
 
@@ -187,20 +188,20 @@ class QueryTest extends OrmTestCase
     {
         $this->expectException(QueryException::class);
 
-        $q = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a');
+        $q = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u LEFT JOIN u.articles a');
         $q->toIterable();
     }
 
     public function testIterateWithDistinct(): void
     {
-        $q = $this->entityManager->createQuery('SELECT DISTINCT u from Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a');
+        $q = $this->entityManager->createQuery('SELECT DISTINCT u from ' . CmsUser::class . ' u LEFT JOIN u.articles a');
 
         self::assertInstanceOf(Generator::class, $q->toIterable());
     }
 
     public function testIterateEmptyResult(): void
     {
-        $q = $this->entityManager->createQuery('SELECT u from Doctrine\Tests\Models\CMS\CmsUser u');
+        $q = $this->entityManager->createQuery('SELECT u from ' . CmsUser::class . ' u');
 
         // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedForeach
         foreach ($q->toIterable() as $item) {
@@ -219,7 +220,7 @@ class QueryTest extends OrmTestCase
         ];
 
         $query = $this->entityManager
-                ->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.city IN (:cities)')
+                ->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.city IN (:cities)')
                 ->setParameter('cities', $cities);
 
         $parameters = $query->getParameters();
@@ -239,7 +240,7 @@ class QueryTest extends OrmTestCase
         ];
 
         $query = $this->entityManager
-                ->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.city IN (:cities)')
+                ->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.city IN (:cities)')
                 ->setParameter('cities', $cities, ArrayParameterType::STRING);
 
         $parameters = $query->getParameters();
@@ -271,7 +272,7 @@ class QueryTest extends OrmTestCase
     #[DataProvider('provideProcessParameterValueIterable')]
     public function testProcessParameterValueIterable(iterable $cities): void
     {
-        $query = $this->entityManager->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.city IN (:cities)');
+        $query = $this->entityManager->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.city IN (:cities)');
         self::assertEquals(
             [
                 0 => 'Paris',
@@ -287,14 +288,14 @@ class QueryTest extends OrmTestCase
         $group     = new CmsGroup();
         $group->id = 1;
 
-        $query = $this->entityManager->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.group IN (:group)');
+        $query = $this->entityManager->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.group IN (:group)');
         self::assertEquals(1, $query->processParameterValue($group));
     }
 
     #[Group('DDC-2224')]
     public function testProcessParameterValueClassMetadata(): void
     {
-        $query = $this->entityManager->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.city IN (:cities)');
+        $query = $this->entityManager->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.city IN (:cities)');
         self::assertEquals(
             CmsAddress::class,
             $query->processParameterValue($this->entityManager->getClassMetadata(CmsAddress::class)),
@@ -303,7 +304,7 @@ class QueryTest extends OrmTestCase
 
     public function testProcessParameterValueObject(): void
     {
-        $query    = $this->entityManager->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.user = :user');
+        $query    = $this->entityManager->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.user = :user');
         $user     = new CmsUser();
         $user->id = 12345;
 
@@ -328,14 +329,14 @@ class QueryTest extends OrmTestCase
 
     public function testProcessParameterValueNull(): void
     {
-        $query = $this->entityManager->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a WHERE a.user = :user');
+        $query = $this->entityManager->createQuery('SELECT a FROM ' . CmsAddress::class . ' a WHERE a.user = :user');
 
         self::assertNull($query->processParameterValue(null));
     }
 
     public function testProcessParameterValueBackedEnum(): void
     {
-        $query = $this->entityManager->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.status = :status');
+        $query = $this->entityManager->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.status = :status');
 
         self::assertSame(['active'], $query->processParameterValue([UserStatus::Active]));
         self::assertSame([2], $query->processParameterValue([AccessLevel::User]));
@@ -343,7 +344,7 @@ class QueryTest extends OrmTestCase
 
     public function testProcessParameterValueBackedEnumArray(): void
     {
-        $query = $this->entityManager->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.status IN (:status)');
+        $query = $this->entityManager->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.status IN (:status)');
 
         self::assertSame(['active'], $query->processParameterValue([UserStatus::Active]));
         self::assertSame([2], $query->processParameterValue([AccessLevel::User]));
@@ -382,7 +383,7 @@ class QueryTest extends OrmTestCase
         $entityManager->getConfiguration()->setResultCache(new ArrayAdapter());
         $entityManager->getConfiguration()->setQueryCache(new ArrayAdapter());
 
-        $res = $entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u')
+        $res = $entityManager->createQuery('select u from ' . CmsUser::class . ' u')
             ->useQueryCache(true)
             ->enableResultCache(60)
             //let it cache
@@ -390,7 +391,7 @@ class QueryTest extends OrmTestCase
 
         self::assertCount(1, $res);
 
-        $res = $entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u')
+        $res = $entityManager->createQuery('select u from ' . CmsUser::class . ' u')
             ->useQueryCache(true)
             ->disableResultCache()
             ->getResult();
@@ -425,7 +426,7 @@ class QueryTest extends OrmTestCase
 
         $entityManager->getConfiguration()->setResultCache(new ArrayAdapter());
 
-        $query = $entityManager->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u')
+        $query = $entityManager->createQuery('SELECT u FROM ' . CmsUser::class . ' u')
             ->enableResultCache();
 
         // Performs the query and sets up the initial cache
@@ -444,7 +445,7 @@ class QueryTest extends OrmTestCase
     #[Group('#6162')]
     public function testSelectJoinSubquery(): void
     {
-        $query = $this->entityManager->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u JOIN (SELECT )');
+        $query = $this->entityManager->createQuery('select u from ' . CmsUser::class . ' u JOIN (SELECT )');
 
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('Subquery');
@@ -454,7 +455,7 @@ class QueryTest extends OrmTestCase
     #[Group('#6162')]
     public function testSelectFromSubquery(): void
     {
-        $query = $this->entityManager->createQuery('select u from (select Doctrine\Tests\Models\CMS\CmsUser c) as u');
+        $query = $this->entityManager->createQuery('select u from (select ' . CmsUser::class . ' c) as u');
 
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('Subquery');

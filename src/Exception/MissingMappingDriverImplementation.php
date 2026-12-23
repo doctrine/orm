@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM\Exception;
 
+use Doctrine\ORM\Configuration;
 use LogicException;
 
 final class MissingMappingDriverImplementation extends LogicException implements ManagerException
@@ -12,7 +13,7 @@ final class MissingMappingDriverImplementation extends LogicException implements
     {
         return new self(
             "It's a requirement to specify a Metadata Driver and pass it " .
-            'to Doctrine\\ORM\\Configuration::setMetadataDriverImpl().',
+            'to ' . Configuration::class . '::setMetadataDriverImpl().',
         );
     }
 }

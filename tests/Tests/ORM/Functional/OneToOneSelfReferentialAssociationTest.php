@@ -72,7 +72,7 @@ class OneToOneSelfReferentialAssociationTest extends OrmFunctionalTestCase
     {
         $customerId = $this->createFixture();
 
-        $query = $this->_em->createQuery('select c, m from Doctrine\Tests\Models\ECommerce\ECommerceCustomer c left join c.mentor m where c.id = :id');
+        $query = $this->_em->createQuery('select c, m from ' . ECommerceCustomer::class . ' c left join c.mentor m where c.id = :id');
         $query->setParameter('id', $customerId);
 
         $result   = $query->getResult();

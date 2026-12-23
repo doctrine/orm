@@ -52,12 +52,12 @@ class OneToManyOrphanRemovalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $query  = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsUser should be removed by EntityManager');
 
-        $query  = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p');
+        $query  = $this->_em->createQuery('SELECT p FROM ' . CmsPhonenumber::class . ' p');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsPhonenumber should be removed by orphanRemoval');
@@ -73,7 +73,7 @@ class OneToManyOrphanRemovalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p');
+        $query  = $this->_em->createQuery('SELECT p FROM ' . CmsPhonenumber::class . ' p');
         $result = $query->getResult();
 
         self::assertCount(1, $result, 'CmsPhonenumber should be removed by orphanRemoval');
@@ -91,7 +91,7 @@ class OneToManyOrphanRemovalTest extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        $query  = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p');
+        $query  = $this->_em->createQuery('SELECT p FROM ' . CmsPhonenumber::class . ' p');
         $result = $query->getResult();
 
         self::assertCount(1, $result, 'CmsPhonenumber should be removed by orphanRemoval');
@@ -110,7 +110,7 @@ class OneToManyOrphanRemovalTest extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        $query  = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p');
+        $query  = $this->_em->createQuery('SELECT p FROM ' . CmsPhonenumber::class . ' p');
         $result = $query->getResult();
 
         self::assertCount(1, $result, 'Old CmsPhonenumbers should be removed by orphanRemoval and new one added');
@@ -124,7 +124,7 @@ class OneToManyOrphanRemovalTest extends OrmFunctionalTestCase
         $user->phonenumbers->clear();
         $this->_em->flush();
 
-        $query  = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p');
+        $query  = $this->_em->createQuery('SELECT p FROM ' . CmsPhonenumber::class . ' p');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsPhonenumber should be removed by orphanRemoval');

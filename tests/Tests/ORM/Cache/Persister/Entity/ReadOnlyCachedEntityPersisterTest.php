@@ -25,7 +25,7 @@ class ReadOnlyCachedEntityPersisterTest extends EntityPersisterTestCase
     public function testInvokeUpdate(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionMessage('Cannot update a readonly entity "Doctrine\Tests\Models\Cache\Country"');
+        $this->expectExceptionMessage('Cannot update a readonly entity "' . Country::class . '"');
         $persister = $this->createPersisterDefault();
         $entity    = new Country('Foo');
 

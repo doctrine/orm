@@ -18,6 +18,18 @@ use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\ParserResult;
 use Doctrine\ORM\Query\QueryException;
 use Doctrine\Tests\Mocks\NullSqlWalker;
+use Doctrine\Tests\Models\CMS\CmsAddress;
+use Doctrine\Tests\Models\CMS\CmsArticle;
+use Doctrine\Tests\Models\CMS\CmsGroup;
+use Doctrine\Tests\Models\CMS\CmsPhonenumber;
+use Doctrine\Tests\Models\CMS\CmsUser;
+use Doctrine\Tests\Models\Company\CompanyContract;
+use Doctrine\Tests\Models\Company\CompanyEmployee;
+use Doctrine\Tests\Models\Company\CompanyPerson;
+use Doctrine\Tests\Models\DDC117\DDC117Article;
+use Doctrine\Tests\Models\DDC117\DDC117Editor;
+use Doctrine\Tests\Models\Forum\ForumUser;
+use Doctrine\Tests\Models\Generic\BooleanModel;
 use Doctrine\Tests\OrmTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -73,12 +85,12 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testPlainFromClauseWithAlias(): void
     {
-        $this->assertValidDQL('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u.id FROM ' . CmsUser::class . ' u');
     }
 
     public function testSelectSingleComponentWithAsterisk(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u');
     }
 
     #[DataProvider('invalidDQL')]
@@ -101,11 +113,11 @@ class LanguageRecognitionTest extends OrmTestCase
     {
         return [
 
-            ['SELECT \'foo\' AS foo\bar FROM Doctrine\Tests\Models\CMS\CmsUser u'],
+            ['SELECT \'foo\' AS foo\bar FROM ' . CmsUser::class . ' u'],
             /* Checks for invalid IdentificationVariables and AliasIdentificationVariables */
-            ['SELECT \foo FROM Doctrine\Tests\Models\CMS\CmsUser \foo'],
-            ['SELECT foo\ FROM Doctrine\Tests\Models\CMS\CmsUser foo\\'],
-            ['SELECT foo\bar FROM Doctrine\Tests\Models\CMS\CmsUser foo\bar'],
+            ['SELECT \foo FROM ' . CmsUser::class . ' \foo'],
+            ['SELECT foo\ FROM ' . CmsUser::class . ' foo\\'],
+            ['SELECT foo\bar FROM ' . CmsUser::class . ' foo\bar'],
 
             /* Checks for invalid AbstractSchemaName */
             ['SELECT u FROM UnknownClass u'],  // unknown
@@ -116,10 +128,10 @@ class LanguageRecognitionTest extends OrmTestCase
             ['SELECT u FROM Doctrine\Tests\Models\CMS\\\\CmsUser u'], // syntactically bogus (duplicate \\)array('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser\ u'), // syntactically bogus (trailing \)
 
             /* Checks for invalid AliasResultVariable */
-            ['SELECT \'foo\' AS \foo FROM Doctrine\Tests\Models\CMS\CmsUser u'],
-            ['SELECT \'foo\' AS \foo\bar FROM Doctrine\Tests\Models\CMS\CmsUser u'],
-            ['SELECT \'foo\' AS foo\ FROM Doctrine\Tests\Models\CMS\CmsUser u'],
-            ['SELECT \'foo\' AS foo\\\\bar FROM Doctrine\Tests\Models\CMS\CmsUser u'],
+            ['SELECT \'foo\' AS \foo FROM ' . CmsUser::class . ' u'],
+            ['SELECT \'foo\' AS \foo\bar FROM ' . CmsUser::class . ' u'],
+            ['SELECT \'foo\' AS foo\ FROM ' . CmsUser::class . ' u'],
+            ['SELECT \'foo\' AS foo\\\\bar FROM ' . CmsUser::class . ' u'],
 
             ['0'],
         ];
@@ -127,42 +139,42 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testSelectSingleComponentWithMultipleColumns(): void
     {
-        $this->assertValidDQL('SELECT u.name, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u.name, u.username FROM ' . CmsUser::class . ' u');
     }
 
     public function testSelectMultipleComponentsUsingMultipleFrom(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE u = p.user');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u, ' . CmsPhonenumber::class . ' p WHERE u = p.user');
     }
 
     public function testSelectMultipleComponentsWithAsterisk(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u JOIN u.phonenumbers p');
     }
 
     public function testSelectDistinctIsSupported(): void
     {
-        $this->assertValidDQL('SELECT DISTINCT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT DISTINCT u.name FROM ' . CmsUser::class . ' u');
     }
 
     public function testAggregateFunctionInSelect(): void
     {
-        $this->assertValidDQL('SELECT COUNT(u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT COUNT(u.id) FROM ' . CmsUser::class . ' u');
     }
 
     public function testMultipleParenthesisInSelect(): void
     {
-        $this->assertValidDQL('SELECT (((u.id))) as v FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT (((u.id))) as v FROM ' . CmsUser::class . ' u');
     }
 
     public function testDuplicatedAliasInAggregateFunction(): void
     {
-        $this->assertInvalidDQL('SELECT COUNT(u.id) AS num, SUM(u.id) AS num FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertInvalidDQL('SELECT COUNT(u.id) AS num, SUM(u.id) AS num FROM ' . CmsUser::class . ' u');
     }
 
     public function testAggregateFunctionWithDistinctInSelect(): void
     {
-        $this->assertValidDQL('SELECT COUNT(DISTINCT u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT COUNT(DISTINCT u.name) FROM ' . CmsUser::class . ' u');
     }
 
     public function testFunctionalExpressionsSupportedInWherePart(): void
@@ -177,137 +189,137 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testArithmeticExpressionsSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE ((u.id + 5000) * u.id + 3) < 10000000');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE ((u.id + 5000) * u.id + 3) < 10000000');
     }
 
     public function testInExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id IN (1, 2)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id IN (1, 2)');
     }
 
     public function testInExpressionWithoutSpacesSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id IN (1,2,3)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id IN (1,2,3)');
     }
 
     public function testNotInExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id NOT IN (1)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id NOT IN (1)');
     }
 
     public function testInExpressionWithSingleValuedAssociationPathExpression(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u WHERE u.avatar IN (?1, ?2)');
+        $this->assertValidDQL('SELECT u FROM ' . ForumUser::class . ' u WHERE u.avatar IN (?1, ?2)');
     }
 
     public function testInvalidInExpressionWithCollectionValuedAssociationPathExpression(): void
     {
-        $this->assertInvalidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.phonenumbers IN (?1, ?2)');
+        $this->assertInvalidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.phonenumbers IN (?1, ?2)');
     }
 
     public function testInstanceOfExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF Doctrine\Tests\Models\Company\CompanyEmployee');
+        $this->assertValidDQL('SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF ' . CompanyEmployee::class);
     }
 
     public function testInstanceOfExpressionWithInputParamSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF ?1');
+        $this->assertValidDQL('SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF ?1');
     }
 
     public function testNotInstanceOfExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u NOT INSTANCE OF ?1');
+        $this->assertValidDQL('SELECT u FROM ' . CompanyPerson::class . ' u WHERE u NOT INSTANCE OF ?1');
     }
 
     public function testExistsExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE EXISTS (SELECT p.phonenumber FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.phonenumber = 1234)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE EXISTS (SELECT p.phonenumber FROM ' . CmsPhonenumber::class . ' p WHERE p.phonenumber = 1234)');
     }
 
     public function testNotExistsExpressionSupportedInWherePart(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE NOT EXISTS (SELECT p.phonenumber FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.phonenumber = 1234)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE NOT EXISTS (SELECT p.phonenumber FROM ' . CmsPhonenumber::class . ' p WHERE p.phonenumber = 1234)');
     }
 
     public function testAggregateFunctionInHavingClause(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.phonenumbers p HAVING COUNT(p.phonenumber) > 2');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u LEFT JOIN u.phonenumbers p HAVING COUNT(p.phonenumber) > 2');
         $this->assertValidDQL("SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.phonenumbers p HAVING MAX(u.name) = 'romanb'");
     }
 
     public function testLeftJoin(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u LEFT JOIN u.phonenumbers p');
     }
 
     public function testJoin(): void
     {
-        $this->assertValidDQL('SELECT u,p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u,p FROM ' . CmsUser::class . ' u JOIN u.phonenumbers p');
     }
 
     public function testInnerJoin(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u INNER JOIN u.phonenumbers p');
     }
 
     public function testMultipleLeftJoin(): void
     {
-        $this->assertValidDQL('SELECT u, a, p FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a LEFT JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u, a, p FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a LEFT JOIN u.phonenumbers p');
     }
 
     public function testMultipleInnerJoin(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a INNER JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u INNER JOIN u.articles a INNER JOIN u.phonenumbers p');
     }
 
     public function testMixingOfJoins(): void
     {
-        $this->assertValidDQL('SELECT u.name, a.topic, p.phonenumber FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles a LEFT JOIN u.phonenumbers p');
+        $this->assertValidDQL('SELECT u.name, a.topic, p.phonenumber FROM ' . CmsUser::class . ' u INNER JOIN u.articles a LEFT JOIN u.phonenumbers p');
     }
 
     public function testJoinClassPathUsingON(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN Doctrine\Tests\Models\CMS\CmsArticle a ON a.user = u.id');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u JOIN ' . CmsArticle::class . ' a ON a.user = u.id');
     }
 
     #[IgnoreDeprecations]
     public function testJoinClassPathUsingWITH(): void
     {
         $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12192');
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN Doctrine\Tests\Models\CMS\CmsArticle a WITH a.user = u.id');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u JOIN ' . CmsArticle::class . ' a WITH a.user = u.id');
     }
 
     #[Group('DDC-3701')]
     public function testJoinClassPathUsingWHERE(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN Doctrine\Tests\Models\CMS\CmsArticle a WHERE a.user = u.id');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u JOIN ' . CmsArticle::class . ' a WHERE a.user = u.id');
     }
 
     #[Group('DDC-3701')]
     public function testDDC3701WHEREIsNotWITH(): void
     {
-        $this->assertInvalidDQL('SELECT c FROM Doctrine\Tests\Models\Company\CompanyContract c JOIN Doctrine\Tests\Models\Company\CompanyEmployee e WHERE e.id = c.salesPerson WHERE c.completed = true');
+        $this->assertInvalidDQL('SELECT c FROM ' . CompanyContract::class . ' c JOIN ' . CompanyEmployee::class . ' e WHERE e.id = c.salesPerson WHERE c.completed = true');
     }
 
     public function testOrderBySingleColumn(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.name');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u ORDER BY u.name');
     }
 
     public function testOrderBySingleColumnAscending(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.name ASC');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u ORDER BY u.name ASC');
     }
 
     public function testOrderBySingleColumnDescending(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.name DESC');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u ORDER BY u.name DESC');
     }
 
     public function testOrderByMultipleColumns(): void
     {
-        $this->assertValidDQL('SELECT u.name, u.username FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username DESC, u.name DESC');
+        $this->assertValidDQL('SELECT u.name, u.username FROM ' . CmsUser::class . ' u ORDER BY u.username DESC, u.name DESC');
     }
 
     public function testSubselectInInExpression(): void
@@ -322,7 +334,7 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testArithmeticExpressionInSelectPart(): void
     {
-        $this->assertValidDQL('SELECT SUM(u.id) / COUNT(u.id) FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT SUM(u.id) / COUNT(u.id) FROM ' . CmsUser::class . ' u');
     }
 
     public function testArithmeticExpressionInSubselectPart(): void
@@ -338,8 +350,8 @@ class LanguageRecognitionTest extends OrmTestCase
     #[Group('DDC-1079')]
     public function testSelectLiteralInSubselect(): void
     {
-        $this->assertValidDQL('SELECT (SELECT 1 FROM Doctrine\Tests\Models\CMS\CmsUser u2) value FROM Doctrine\Tests\Models\CMS\CmsUser u');
-        $this->assertValidDQL('SELECT (SELECT 0 FROM Doctrine\Tests\Models\CMS\CmsUser u2) value FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT (SELECT 1 FROM ' . CmsUser::class . ' u2) value FROM ' . CmsUser::class . ' u');
+        $this->assertValidDQL('SELECT (SELECT 0 FROM ' . CmsUser::class . ' u2) value FROM ' . CmsUser::class . ' u');
     }
 
     #[Group('DDC-1077')]
@@ -355,12 +367,12 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testPositionalInputParameter(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = ?1');
     }
 
     public function testNamedInputParameter(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :id');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :id');
     }
 
     public function testJoinConditionOverrideNotSupported(): void
@@ -370,17 +382,17 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testIndexByClauseWithOneComponent(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INDEX BY u.id');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u INDEX BY u.id');
     }
 
     public function testIndexBySupportsJoins(): void
     {
-        $this->assertValidDQL('SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.articles a INDEX BY a.id'); // INDEX BY is now referring to articles
+        $this->assertValidDQL('SELECT u, a FROM ' . CmsUser::class . ' u LEFT JOIN u.articles a INDEX BY a.id'); // INDEX BY is now referring to articles
     }
 
     public function testIndexBySupportsJoins2(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u INDEX BY u.id LEFT JOIN u.phonenumbers p INDEX BY p.phonenumber');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u INDEX BY u.id LEFT JOIN u.phonenumbers p INDEX BY p.phonenumber');
     }
 
     public function testBetweenExpressionSupported(): void
@@ -410,32 +422,32 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testFieldComparisonWithoutAlias(): void
     {
-        $this->assertInvalidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE id = 1');
+        $this->assertInvalidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE id = 1');
     }
 
     public function testDuplicatedAliasDeclaration(): void
     {
-        $this->assertInvalidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.articles u WHERE u.id = 1');
+        $this->assertInvalidDQL('SELECT u FROM ' . CmsUser::class . ' u INNER JOIN u.articles u WHERE u.id = 1');
     }
 
     public function testImplicitJoinInWhereOnSingleValuedAssociationPathExpression(): void
     {
         // This should be allowed because avatar is a single-value association.
         // SQL: SELECT ... FROM forum_user fu INNER JOIN forum_avatar fa ON fu.avatar_id = fa.id WHERE fa.id = ?
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\Forum\ForumUser u JOIN u.avatar a WHERE a.id = ?1');
+        $this->assertValidDQL('SELECT u FROM ' . ForumUser::class . ' u JOIN u.avatar a WHERE a.id = ?1');
     }
 
     public function testImplicitJoinInWhereOnCollectionValuedPathExpression(): void
     {
         // This should be forbidden, because articles is a collection
-        $this->assertInvalidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.articles a WHERE a.title = ?');
+        $this->assertInvalidDQL('SELECT u FROM ' . CmsUser::class . ' u JOIN u.articles a WHERE a.title = ?');
     }
 
     public function testInvalidSyntaxIsRejected(): void
     {
         $this->assertInvalidDQL('FOOBAR CmsUser');
-        $this->assertInvalidDQL('DELETE FROM Doctrine\Tests\Models\CMS\CmsUser.articles');
-        $this->assertInvalidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.articles.comments');
+        $this->assertInvalidDQL('DELETE FROM ' . CmsUser::class . '.articles');
+        $this->assertInvalidDQL('SELECT u FROM ' . CmsUser::class . ' u JOIN u.articles.comments');
 
         // Currently UNDEFINED OFFSET error
         $this->assertInvalidDQL('SELECT c FROM CmsUser.articles.comments c');
@@ -458,12 +470,12 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testDeleteAll(): void
     {
-        $this->assertValidDQL('DELETE FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('DELETE FROM ' . CmsUser::class . ' u');
     }
 
     public function testDeleteWithCondition(): void
     {
-        $this->assertValidDQL('DELETE FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = 3');
+        $this->assertValidDQL('DELETE FROM ' . CmsUser::class . ' u WHERE u.id = 3');
     }
 
     /**
@@ -472,69 +484,69 @@ class LanguageRecognitionTest extends OrmTestCase
      */
     public function testImplicitJoinWithCartesianProductAndConditionInWhere(): void
     {
-        $this->assertValidDQL('SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u, Doctrine\Tests\Models\CMS\CmsArticle a WHERE u.name = a.topic');
+        $this->assertValidDQL('SELECT u, a FROM ' . CmsUser::class . ' u, ' . CmsArticle::class . ' a WHERE u.name = a.topic');
     }
 
     public function testAllExpressionWithCorrelatedSubquery(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id > ALL (SELECT u2.id FROM Doctrine\Tests\Models\CMS\CmsUser u2 WHERE u2.name = u.name)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id > ALL (SELECT u2.id FROM ' . CmsUser::class . ' u2 WHERE u2.name = u.name)');
     }
 
     public function testCustomJoinsAndWithKeywordSupported(): void
     {
-        $this->assertValidDQL('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.phonenumbers p WITH p.phonenumber = 123 WHERE u.id = 1');
+        $this->assertValidDQL('SELECT u, p FROM ' . CmsUser::class . ' u INNER JOIN u.phonenumbers p WITH p.phonenumber = 123 WHERE u.id = 1');
     }
 
     public function testAnyExpressionWithCorrelatedSubquery(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id > ANY (SELECT u2.id FROM Doctrine\Tests\Models\CMS\CmsUser u2 WHERE u2.name = u.name)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id > ANY (SELECT u2.id FROM ' . CmsUser::class . ' u2 WHERE u2.name = u.name)');
     }
 
     public function testSomeExpressionWithCorrelatedSubquery(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id > SOME (SELECT u2.id FROM Doctrine\Tests\Models\CMS\CmsUser u2 WHERE u2.name = u.name)');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id > SOME (SELECT u2.id FROM ' . CmsUser::class . ' u2 WHERE u2.name = u.name)');
     }
 
     public function testArithmeticExpressionWithoutParenthesisInWhereClause(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE SIZE(u.phonenumbers) + 1 > 10');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE SIZE(u.phonenumbers) + 1 > 10');
     }
 
     public function testMemberOfExpression(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE :param MEMBER OF u.phonenumbers');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE :param MEMBER OF u.phonenumbers');
         //$this->assertValidDQL("SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE 'Joe' MEMBER OF u.nicknames");
     }
 
     public function testSizeFunction(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE SIZE(u.phonenumbers) > 1');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE SIZE(u.phonenumbers) > 1');
     }
 
     public function testEmptyCollectionComparisonExpression(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.phonenumbers IS EMPTY');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.phonenumbers IS EMPTY');
     }
 
     public function testSingleValuedAssociationFieldInWhere(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.address = ?1');
-        $this->assertValidDQL('SELECT p FROM Doctrine\Tests\Models\CMS\CmsPhonenumber p WHERE p.user = ?1');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.address = ?1');
+        $this->assertValidDQL('SELECT p FROM ' . CmsPhonenumber::class . ' p WHERE p.user = ?1');
     }
 
     public function testBooleanLiteralInWhere(): void
     {
-        $this->assertValidDQL('SELECT b FROM Doctrine\Tests\Models\Generic\BooleanModel b WHERE b.booleanField = true');
+        $this->assertValidDQL('SELECT b FROM ' . BooleanModel::class . ' b WHERE b.booleanField = true');
     }
 
     public function testSubqueryInSelectExpression(): void
     {
-        $this->assertValidDQL('select u, (select max(p.phonenumber) from Doctrine\Tests\Models\CMS\CmsPhonenumber p) maxId from Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('select u, (select max(p.phonenumber) from ' . CmsPhonenumber::class . ' p) maxId from ' . CmsUser::class . ' u');
     }
 
     public function testUsageOfQComponentOutsideSubquery(): void
     {
-        $this->assertInvalidDQL('select u, (select max(p.phonenumber) from Doctrine\Tests\Models\CMS\CmsPhonenumber p) maxId from Doctrine\Tests\Models\CMS\CmsUser u WHERE p.user = ?1');
+        $this->assertInvalidDQL('select u, (select max(p.phonenumber) from ' . CmsPhonenumber::class . ' p) maxId from ' . CmsUser::class . ' u WHERE p.user = ?1');
     }
 
     public function testUnknownAbstractSchemaName(): void
@@ -544,22 +556,22 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testCorrectPartialObjectLoad(): void
     {
-        $this->assertValidDQL('SELECT PARTIAL u.{id,name} FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT PARTIAL u.{id,name} FROM ' . CmsUser::class . ' u');
     }
 
     public function testIncorrectPartialObjectLoadBecauseOfMissingIdentifier(): void
     {
-        $this->assertInvalidDQL('SELECT PARTIAL u.{name} FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertInvalidDQL('SELECT PARTIAL u.{name} FROM ' . CmsUser::class . ' u');
     }
 
     public function testScalarExpressionInSelect(): void
     {
-        $this->assertValidDQL('SELECT u, 42 + u.id AS someNumber FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u, 42 + u.id AS someNumber FROM ' . CmsUser::class . ' u');
     }
 
     public function testInputParameterInSelect(): void
     {
-        $this->assertValidDQL('SELECT u, u.id + ?1 AS someNumber FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u, u.id + ?1 AS someNumber FROM ' . CmsUser::class . ' u');
     }
 
     #[Group('DDC-1091')]
@@ -585,54 +597,54 @@ class LanguageRecognitionTest extends OrmTestCase
     public function testInverseSideSingleValuedAssociationPathNotAllowed(): void
     {
         self::markTestSkipped('The exception is currently thrown in the SQLWalker, not earlier.');
-        $this->assertInvalidDQL('SELECT u.id FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.address = ?1');
+        $this->assertInvalidDQL('SELECT u.id FROM ' . CmsUser::class . ' u WHERE u.address = ?1');
     }
 
     #[Group('DDC-617')]
     public function testSelectOnlyNonRootEntityAlias(): void
     {
-        $this->assertInvalidDQL('SELECT g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g');
+        $this->assertInvalidDQL('SELECT g FROM ' . CmsUser::class . ' u JOIN u.groups g');
     }
 
     #[Group('DDC-1108')]
     public function testInputParameterSingleChar(): void
     {
-        $this->assertValidDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :q');
+        $this->assertValidDQL('SELECT u FROM ' . CmsUser::class . ' u WHERE u.name = :q');
     }
 
     #[Group('DDC-1053')]
     public function testGroupBy(): void
     {
-        $this->assertValidDQL('SELECT g.id, count(u.id) FROM Doctrine\Tests\Models\CMS\CmsGroup g JOIN g.users u GROUP BY g.id');
+        $this->assertValidDQL('SELECT g.id, count(u.id) FROM ' . CmsGroup::class . ' g JOIN g.users u GROUP BY g.id');
     }
 
     #[Group('DDC-1053')]
     public function testGroupByIdentificationVariable(): void
     {
-        $this->assertValidDQL('SELECT g, count(u.id) FROM Doctrine\Tests\Models\CMS\CmsGroup g JOIN g.users u GROUP BY g');
+        $this->assertValidDQL('SELECT g, count(u.id) FROM ' . CmsGroup::class . ' g JOIN g.users u GROUP BY g');
     }
 
     #[Group('DDC-1053')]
     public function testGroupByUnknownIdentificationVariable(): void
     {
-        $this->assertInvalidDQL('SELECT g, count(u.id) FROM Doctrine\Tests\Models\CMS\CmsGroup g JOIN g.users u GROUP BY m');
+        $this->assertInvalidDQL('SELECT g, count(u.id) FROM ' . CmsGroup::class . ' g JOIN g.users u GROUP BY m');
     }
 
     #[Group('DDC-117')]
     public function testSizeOfForeignKeyOneToManyPrimaryKeyEntity(): void
     {
-        $this->assertValidDQL('SELECT a, t FROM Doctrine\Tests\Models\DDC117\DDC117Article a JOIN a.translations t WHERE SIZE(a.translations) > 0');
+        $this->assertValidDQL('SELECT a, t FROM ' . DDC117Article::class . ' a JOIN a.translations t WHERE SIZE(a.translations) > 0');
     }
 
     #[Group('DDC-117')]
     public function testSizeOfForeignKeyManyToManyPrimaryKeyEntity(): void
     {
-        $this->assertValidDQL('SELECT e, t FROM Doctrine\Tests\Models\DDC117\DDC117Editor e JOIN e.reviewingTranslations t WHERE SIZE(e.reviewingTranslations) > 0');
+        $this->assertValidDQL('SELECT e, t FROM ' . DDC117Editor::class . ' e JOIN e.reviewingTranslations t WHERE SIZE(e.reviewingTranslations) > 0');
     }
 
     public function testCaseSupportContainingNullIfExpression(): void
     {
-        $this->assertValidDQL('SELECT u.id, NULLIF(u.name, u.name) AS shouldBeNull FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u.id, NULLIF(u.name, u.name) AS shouldBeNull FROM ' . CmsUser::class . ' u');
     }
 
     public function testCaseSupportContainingCoalesceExpression(): void
@@ -642,22 +654,22 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testSelectClauseSupportsNullLiteral(): void
     {
-        $this->assertValidDQL('SELECT u.name, NULL FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT u.name, NULL FROM ' . CmsUser::class . ' u');
     }
 
     public function testSelectClauseSupportsAliasedNullLiteral(): void
     {
-        $this->assertValidDQL('SELECT NULL AS nil FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT NULL AS nil FROM ' . CmsUser::class . ' u');
     }
 
     public function testSubselectSupportsNullLiteral(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id IN (SELECT NULL FROM Doctrine\Tests\Models\CMS\CmsUser u2)');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u WHERE u.id IN (SELECT NULL FROM ' . CmsUser::class . ' u2)');
     }
 
     public function testGeneralCaseSupportsNullLiteralInThenAndElseClauses(): void
     {
-        $this->assertValidDQL('SELECT CASE WHEN u.id > 10 THEN NULL ELSE NULL END FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT CASE WHEN u.id > 10 THEN NULL ELSE NULL END FROM ' . CmsUser::class . ' u');
     }
 
     public function testSimpleCaseSupportsNullLiteralInThenAndElseClauses(): void
@@ -667,19 +679,19 @@ class LanguageRecognitionTest extends OrmTestCase
 
     public function testCoalesceSupportsNullLiteral(): void
     {
-        $this->assertValidDQL('SELECT COALESCE(NULL, u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $this->assertValidDQL('SELECT COALESCE(NULL, u.name) FROM ' . CmsUser::class . ' u');
     }
 
     #[Group('DDC-1858')]
     public function testHavingSupportIsNullExpression(): void
     {
-        $this->assertValidDQL('SELECT u.name FROM Doctrine\Tests\Models\CMS\CmsUser u HAVING u.username IS NULL');
+        $this->assertValidDQL('SELECT u.name FROM ' . CmsUser::class . ' u HAVING u.username IS NULL');
     }
 
     #[Group('DDC-3085')]
     public function testHavingSupportResultVariableInNullComparisonExpression(): void
     {
-        $this->assertValidDQL('SELECT u AS user, SUM(a.id) AS score FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN Doctrine\Tests\Models\CMS\CmsAddress a ON a.user = u GROUP BY u HAVING score IS NOT NULL AND score >= 5');
+        $this->assertValidDQL('SELECT u AS user, SUM(a.id) AS score FROM ' . CmsUser::class . ' u LEFT JOIN ' . CmsAddress::class . ' a ON a.user = u GROUP BY u HAVING score IS NOT NULL AND score >= 5');
     }
 
     #[Group('DDC-1858')]
@@ -708,7 +720,7 @@ class LanguageRecognitionTest extends OrmTestCase
     public function testStringPrimaryAcceptsAggregateExpression(): void
     {
         $this->assertValidDQL(
-            'SELECT CONCAT(a.topic, MAX(a.version)) last FROM Doctrine\Tests\Models\CMS\CmsArticle a GROUP BY a',
+            'SELECT CONCAT(a.topic, MAX(a.version)) last FROM ' . CmsArticle::class . ' a GROUP BY a',
         );
     }
 }

@@ -91,7 +91,7 @@ class GearmanLockTest extends OrmFunctionalTestCase
 
     public function testDqlWithLock(): void
     {
-        $this->asyncDqlWithLock('SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a', [], LockMode::PESSIMISTIC_WRITE);
+        $this->asyncDqlWithLock('SELECT a FROM ' . CmsArticle::class . ' a', [], LockMode::PESSIMISTIC_WRITE);
         $this->asyncFindWithLock(CmsArticle::class, $this->articleId, LockMode::PESSIMISTIC_WRITE);
 
         $this->assertLockWorked();

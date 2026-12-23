@@ -42,7 +42,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $cache = new ArrayAdapter();
 
@@ -59,7 +59,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $query2 = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query2 = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
         $this->setResultCache($query2, $cache);
         $query2->setResultCacheId('my_cache_id');
 
@@ -73,7 +73,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
     public function testSetResultCacheId(): void
     {
         $cache = new ArrayAdapter();
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $this->setResultCache($query, $cache);
         $query->setResultCacheId('testing_result_cache_id');
@@ -90,7 +90,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
     {
         $cache = new ArrayAdapter();
         $this->getQueryLog()->reset()->enable();
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux WHERE ux.id = ?1');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux WHERE ux.id = ?1');
 
         $this->setResultCache($query, $cache);
 
@@ -114,7 +114,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
     public function testEnableResultCache(): void
     {
         $cache = new ArrayAdapter();
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $query->enableResultCache();
         $this->setResultCache($query, $cache);
@@ -131,7 +131,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
         $cache = new ArrayAdapter();
         $this->getQueryLog()->reset()->enable();
 
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
         $query->enableResultCache();
         $this->setResultCache($query, $cache);
         $query->setResultCacheId('testing_iterable_result_cache_id');
@@ -142,7 +142,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
         $this->assertQueryCount(1);
         self::assertCacheHasItem('testing_iterable_result_cache_id', $cache);
 
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
         $query->enableResultCache();
         $this->setResultCache($query, $cache);
         $query->setResultCacheId('testing_iterable_result_cache_id');
@@ -158,7 +158,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
     {
         $cache = new ArrayAdapter();
         $this->getQueryLog()->reset()->enable();
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux WHERE ux.id = ?1');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux WHERE ux.id = ?1');
 
         $this->setResultCache($query, $cache);
         $query->enableResultCache();
@@ -183,7 +183,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
     public function testDisableResultCache(): void
     {
         $cache = new ArrayAdapter();
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $this->setResultCache($query, $cache);
         $query->setResultCacheId('testing_result_cache_id');
@@ -285,7 +285,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
         $this->_em->persist($user2);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a WHERE a.user = ?1');
+        $query = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a WHERE a.user = ?1');
         $query->setParameter(1, $user1);
 
         $cache = new ArrayAdapter();
@@ -300,7 +300,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $query2 = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a WHERE a.user = ?1');
+        $query2 = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a WHERE a.user = ?1');
         $query2->setParameter(1, $user1);
 
         $this->setResultCache($query2, $cache);
@@ -311,7 +311,7 @@ class ResultCacheTest extends OrmFunctionalTestCase
         self::assertCount(1, $articles);
         self::assertEquals('baz', $articles[0]->topic);
 
-        $query3 = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsArticle a WHERE a.user = ?1');
+        $query3 = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a WHERE a.user = ?1');
         $query3->setParameter(1, $user2);
 
         $this->setResultCache($query3, $cache);

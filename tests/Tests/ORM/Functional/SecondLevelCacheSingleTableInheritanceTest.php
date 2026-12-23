@@ -128,7 +128,7 @@ class SecondLevelCacheSingleTableInheritanceTest extends SecondLevelCacheFunctio
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT a FROM Doctrine\Tests\Models\Cache\Attraction a';
+        $dql     = 'SELECT a FROM ' . Attraction::class . ' a';
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->getResult();
@@ -224,7 +224,7 @@ class SecondLevelCacheSingleTableInheritanceTest extends SecondLevelCacheFunctio
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql = 'SELECT attraction FROM Doctrine\Tests\Models\Cache\Attraction attraction';
+        $dql = 'SELECT attraction FROM ' . Attraction::class . ' attraction';
 
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)

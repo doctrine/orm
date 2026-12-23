@@ -99,12 +99,12 @@ class EntityManagerTest extends OrmTestCase
              ->select('u')->from(CmsUser::class, 'u');
         $q2 = clone $q;
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q->getQuery()->getDql());
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q2->getQuery()->getDql());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u', $q->getQuery()->getDql());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u', $q2->getQuery()->getDql());
 
         $q3 = clone $q;
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q3->getQuery()->getDql());
+        self::assertEquals('SELECT u FROM ' . CmsUser::class . ' u', $q3->getQuery()->getDql());
     }
 
     public function testCreateQueryDqlIsOptional(): void

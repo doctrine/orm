@@ -24,6 +24,7 @@ use Doctrine\DBAL\Schema\SchemaConfig;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Deprecations\Deprecation;
+use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -97,7 +98,7 @@ class SchemaTool
             Deprecation::trigger(
                 'doctrine/orm',
                 'https://github.com/doctrine/orm/pull/12780',
-                'Not using the schema editor API is deprecated and will be impossible in Doctrine ORM 4.0. Call Doctrine\ORM\Configuration::setUseSchemaEditorApi(true) to enable it.',
+                'Not using the schema editor API is deprecated and will be impossible in Doctrine ORM 4.0. Call ' . Configuration::class . '::setUseSchemaEditorApi(true) to enable it.',
             );
         }
     }

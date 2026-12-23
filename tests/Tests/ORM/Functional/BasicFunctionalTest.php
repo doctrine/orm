@@ -138,7 +138,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $user2 = $this->_em->createQuery('select u from \Doctrine\Tests\Models\CMS\CmsUser u where u.id=?1')
+        $user2 = $this->_em->createQuery('select u from \\' . CmsUser::class . ' u where u.id=?1')
                 ->setParameter(1, $userId)
                 ->getSingleResult();
 
@@ -220,7 +220,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u');
+        $query = $this->_em->createQuery('select u from ' . CmsUser::class . ' u');
 
         $users = $query->getResult();
 
@@ -268,7 +268,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select u.username from Doctrine\Tests\Models\CMS\CmsUser u order by u.username DESC');
+        $query = $this->_em->createQuery('select u.username from ' . CmsUser::class . ' u order by u.username DESC');
 
         $users = $query->getSingleColumnResult();
 
@@ -290,7 +290,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select u from Doctrine\Tests\Models\CMS\CmsUser u join u.phonenumbers p');
+        $query = $this->_em->createQuery('select u from ' . CmsUser::class . ' u join u.phonenumbers p');
 
         $users = $query->getResult();
 
@@ -306,7 +306,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->persist($user);
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('select u,p from Doctrine\Tests\Models\CMS\CmsUser u left join u.phonenumbers p');
+        $query = $this->_em->createQuery('select u,p from ' . CmsUser::class . ' u left join u.phonenumbers p');
 
         $users = $query->getResult();
 
@@ -391,7 +391,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $user->addPhonenumber($ph2);
 
         self::assertCount(2, $user->phonenumbers);
-        $dql  = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1';
+        $dql  = 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
         $user = $this->_em->createQuery($dql)
                           ->setParameter(1, $user->id)
                           ->setHint(Query::HINT_REFRESH, true)
@@ -426,7 +426,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $userId = $user->id;
         $user   = $this->_em->getReference(CmsUser::class, $user->id);
 
-        $dql  = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1';
+        $dql  = 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
         $user = $this->_em->createQuery($dql)
                           ->setParameter(1, $userId)
                           ->getSingleResult();
@@ -631,12 +631,12 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         self::assertEquals(0, $this->_em->createQuery(
-            'select count(p.phonenumber) from Doctrine\Tests\Models\CMS\CmsPhonenumber p',
+            'select count(p.phonenumber) from ' . CmsPhonenumber::class . ' p',
         )
                 ->getSingleScalarResult());
 
         self::assertEquals(0, $this->_em->createQuery(
-            'select count(u.id) from Doctrine\Tests\Models\CMS\CmsUser u',
+            'select count(u.id) from ' . CmsUser::class . ' u',
         )
                 ->getSingleScalarResult());
     }
@@ -704,7 +704,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('select u,a,ad from Doctrine\Tests\Models\CMS\CmsUser u join u.articles a join u.address ad');
+        $query = $this->_em->createQuery('select u,a,ad from ' . CmsUser::class . ' u join u.articles a join u.address ad');
         $user2 = $query->getSingleResult();
 
         self::assertCount(1, $user2->articles);
@@ -755,7 +755,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $userRef  = $this->_em->getReference(CmsUser::class, $user->getId());
-        $address2 = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsAddress a where a.user = :user')
+        $address2 = $this->_em->createQuery('select a from ' . CmsAddress::class . ' a where a.user = :user')
                 ->setParameter('user', $userRef)
                 ->getSingleResult();
 
@@ -934,7 +934,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a WHERE a.id = ?1';
+        $dql     = 'SELECT a FROM ' . CmsArticle::class . ' a WHERE a.id = ?1';
         $article = $this->_em->createQuery($dql)
                              ->setParameter(1, $article->id)
                              ->setFetchMode(CmsArticle::class, 'user', ClassMetadata::FETCH_EAGER)
@@ -1043,8 +1043,8 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
 
         $this->expectException(ORMInvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Expected value of type "Doctrine\Tests\Models\CMS\CmsAddress" for association field ' .
-            '"Doctrine\Tests\Models\CMS\CmsUser#$address", got "Doctrine\Tests\Models\CMS\CmsUser" instead.',
+            'Expected value of type "' . CmsAddress::class . '" for association field ' .
+            '"' . CmsUser::class . '#$address", got "' . CmsUser::class . '" instead.',
         );
 
         $this->_em->persist($user);

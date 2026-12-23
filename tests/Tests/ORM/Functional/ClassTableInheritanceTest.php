@@ -239,7 +239,7 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
 
         $orgId = $org->getId();
 
-        $q = $this->_em->createQuery('select a from Doctrine\Tests\Models\Company\CompanyOrganization a where a.id = ?1');
+        $q = $this->_em->createQuery('select a from ' . CompanyOrganization::class . ' a where a.id = ?1');
         $q->setParameter(1, $orgId);
 
         $result = $q->getResult();

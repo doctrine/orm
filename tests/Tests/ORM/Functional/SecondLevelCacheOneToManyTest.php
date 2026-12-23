@@ -383,7 +383,7 @@ class SecondLevelCacheOneToManyTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $query  = sprintf(
-            'SELECT t, tt FROM Doctrine\Tests\Models\Cache\Traveler t JOIN t.travels tt WHERE t.id = %s',
+            'SELECT t, tt FROM ' . Traveler::class . ' t JOIN t.travels tt WHERE t.id = %s',
             $travelerId,
         );
         $result = $this->_em->createQuery($query)->getSingleResult();

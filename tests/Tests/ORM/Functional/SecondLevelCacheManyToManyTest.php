@@ -192,7 +192,7 @@ class SecondLevelCacheManyToManyTest extends SecondLevelCacheFunctionalTestCase
     {
         $this->expectException(CacheException::class);
 
-        $this->expectExceptionMessage('Cannot update a readonly collection "Doctrine\Tests\Models\Cache\Travel#visitedCities');
+        $this->expectExceptionMessage('Cannot update a readonly collection "' . Travel::class . '#visitedCities');
         $this->evictRegions();
 
         $this->loadFixturesCountries();

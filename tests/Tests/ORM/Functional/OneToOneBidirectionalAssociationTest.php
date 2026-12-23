@@ -63,7 +63,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query    = $this->_em->createQuery('select c, ca from Doctrine\Tests\Models\ECommerce\ECommerceCustomer c join c.cart ca');
+        $query    = $this->_em->createQuery('select c, ca from ' . ECommerceCustomer::class . ' c join c.cart ca');
         $result   = $query->getResult();
         $customer = $result[0];
 
@@ -77,7 +77,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         $metadata                                         = $this->_em->getClassMetadata(ECommerceCart::class);
         $metadata->associationMappings['customer']->fetch = ClassMetadata::FETCH_LAZY;
 
-        $query  = $this->_em->createQuery('select c from Doctrine\Tests\Models\ECommerce\ECommerceCart c');
+        $query  = $this->_em->createQuery('select c from ' . ECommerceCart::class . ' c');
         $result = $query->getResult();
         $cart   = $result[0];
 
@@ -91,7 +91,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         $metadata                                       = $this->_em->getClassMetadata(ECommerceCustomer::class);
         $metadata->associationMappings['mentor']->fetch = ClassMetadata::FETCH_EAGER;
 
-        $query    = $this->_em->createQuery('select c from Doctrine\Tests\Models\ECommerce\ECommerceCustomer c');
+        $query    = $this->_em->createQuery('select c from ' . ECommerceCustomer::class . ' c');
         $result   = $query->getResult();
         $customer = $result[0];
 
@@ -117,7 +117,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         self::assertEquals('Roman', $cust->getName());
         self::assertSame($cust, $cart->getCustomer());
 
-        $query = $this->_em->createQuery('select ca from Doctrine\Tests\Models\ECommerce\ECommerceCart ca where ca.id =?1');
+        $query = $this->_em->createQuery('select ca from ' . ECommerceCart::class . ' ca where ca.id =?1');
         $query->setParameter(1, $cart->getId());
 
         $cart2 = $query->getSingleResult();
@@ -127,7 +127,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query2 = $this->_em->createQuery('select ca, c from Doctrine\Tests\Models\ECommerce\ECommerceCart ca left join ca.customer c where ca.id =?1');
+        $query2 = $this->_em->createQuery('select ca, c from ' . ECommerceCart::class . ' ca left join ca.customer c where ca.id =?1');
         $query2->setParameter(1, $cart->getId());
 
         $cart3 = $query2->getSingleResult();

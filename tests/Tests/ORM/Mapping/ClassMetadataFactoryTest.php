@@ -460,7 +460,7 @@ class ClassMetadataFactoryTest extends OrmTestCase
     public function testInvalidSubClassCase(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Entity class \'Doctrine\Tests\ORM\Mapping\cube\' used in the discriminator map of class \'Doctrine\Tests\ORM\Mapping\Shape\' does not exist.');
+        $this->expectExceptionMessage('Entity class \'' . cube::class . '\' used in the discriminator map of class \'' . Shape::class . '\' does not exist.');
 
         $cmf    = new ClassMetadataFactory();
         $driver = $this->createAttributeDriver([__DIR__]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Cache;
 
 use Doctrine\ORM\Cache\CacheFactory;
+use Doctrine\ORM\Cache\ConcurrentRegion;
 use Doctrine\ORM\Cache\DefaultCacheFactory;
 use Doctrine\ORM\Cache\Persister\Collection\CachedCollectionPersister;
 use Doctrine\ORM\Cache\Persister\Collection\NonStrictReadWriteCachedCollectionPersister;
@@ -15,6 +16,7 @@ use Doctrine\ORM\Cache\Persister\Entity\NonStrictReadWriteCachedEntityPersister;
 use Doctrine\ORM\Cache\Persister\Entity\ReadOnlyCachedEntityPersister;
 use Doctrine\ORM\Cache\Persister\Entity\ReadWriteCachedEntityPersister;
 use Doctrine\ORM\Cache\Region\DefaultRegion;
+use Doctrine\ORM\Cache\Region\FileLockRegion;
 use Doctrine\ORM\Cache\RegionsConfiguration;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Persisters\Collection\OneToManyPersister;
@@ -255,9 +257,9 @@ class DefaultCacheFactoryTest extends OrmTestCase
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
-            'If you want to use a "READ_WRITE" cache an implementation of "Doctrine\ORM\Cache\ConcurrentRegion" '
+            'If you want to use a "READ_WRITE" cache an implementation of "' . ConcurrentRegion::class . '" '
             . 'is required, The default implementation provided by doctrine is '
-            . '"Doctrine\ORM\Cache\Region\FileLockRegion" if you want to use it please provide a valid directory',
+            . '"' . FileLockRegion::class . '" if you want to use it please provide a valid directory',
         );
 
         $factory->getRegion(
@@ -276,9 +278,9 @@ class DefaultCacheFactoryTest extends OrmTestCase
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
-            'If you want to use a "READ_WRITE" cache an implementation of "Doctrine\ORM\Cache\ConcurrentRegion" '
+            'If you want to use a "READ_WRITE" cache an implementation of "' . ConcurrentRegion::class . '" '
             . 'is required, The default implementation provided by doctrine is '
-            . '"Doctrine\ORM\Cache\Region\FileLockRegion" if you want to use it please provide a valid directory',
+            . '"' . FileLockRegion::class . '" if you want to use it please provide a valid directory',
         );
 
         $factory->getRegion(

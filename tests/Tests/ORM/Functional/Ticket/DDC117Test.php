@@ -117,7 +117,7 @@ class DDC117Test extends OrmFunctionalTestCase
     #[Group('DDC-117')]
     public function testFetchDql(): void
     {
-        $dql  = 'SELECT r, s FROM Doctrine\Tests\Models\DDC117\DDC117Reference r JOIN r.source s WHERE s.title = ?1';
+        $dql  = 'SELECT r, s FROM ' . DDC117Reference::class . ' r JOIN r.source s WHERE s.title = ?1';
         $refs = $this->_em->createQuery($dql)->setParameter(1, 'Foo')->getResult();
 
         self::assertGreaterThan(0, $refs, 'Has to contain at least one Reference.');
@@ -148,7 +148,7 @@ class DDC117Test extends OrmFunctionalTestCase
     {
         $idCriteria = ['source' => $this->article1->id(), 'target' => $this->article2->id()];
 
-        $dql = 'DELETE Doctrine\Tests\Models\DDC117\DDC117Reference r WHERE r.source = ?1 AND r.target = ?2';
+        $dql = 'DELETE ' . DDC117Reference::class . ' r WHERE r.source = ?1 AND r.target = ?2';
         $this->_em->createQuery($dql)
                   ->setParameter(1, $this->article1->id())
                   ->setParameter(2, $this->article2->id())
@@ -171,7 +171,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $dql        = 'SELECT a, r FROM Doctrine\Tests\Models\DDC117\DDC117Article a INNER JOIN a.references r WHERE a.id = ?1';
+        $dql        = 'SELECT a, r FROM ' . DDC117Article::class . ' a INNER JOIN a.references r WHERE a.id = ?1';
         $articleDql = $this->_em->createQuery($dql)
                                 ->setParameter(1, $this->article1->id())
                                 ->getSingleResult();
@@ -196,7 +196,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $dql      = 'SELECT t, a FROM Doctrine\Tests\Models\DDC117\DDC117Translation t JOIN t.article a WHERE t.article = ?1 AND t.language = ?2';
+        $dql      = 'SELECT t, a FROM ' . DDC117Translation::class . ' t JOIN t.article a WHERE t.article = ?1 AND t.language = ?2';
         $dqlTrans = $this->_em->createQuery($dql)
                               ->setParameter(1, $this->article1->id())
                               ->setParameter(2, 'en')
@@ -303,7 +303,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $dql    = 'SELECT e, t FROM Doctrine\Tests\Models\DDC117\DDC117Editor e JOIN e.reviewingTranslations t WHERE e.id = ?1';
+        $dql    = 'SELECT e, t FROM ' . DDC117Editor::class . ' e JOIN e.reviewingTranslations t WHERE e.id = ?1';
         $editor = $this->_em->createQuery($dql)->setParameter(1, $editor->id)->getSingleResult();
         self::assertTrue($editor->reviewingTranslations->isInitialized());
         self::assertContainsOnly(DDC117Translation::class, $editor->reviewingTranslations);
@@ -336,7 +336,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $dql   = 'SELECT t, e FROM Doctrine\Tests\Models\DDC117\DDC117Translation t ' .
+        $dql   = 'SELECT t, e FROM ' . DDC117Translation::class . ' t ' .
                'JOIN t.reviewedByEditors e WHERE t.article = ?1 AND t.language = ?2';
         $trans = $this->_em->createQuery($dql)
                            ->setParameter(1, $this->translation->getArticleId())
@@ -394,7 +394,7 @@ class DDC117Test extends OrmFunctionalTestCase
     #[Group('DDC-1652')]
     public function testArrayHydrationWithCompositeKey(): void
     {
-        $dql    = 'SELECT r,s,t FROM Doctrine\Tests\Models\DDC117\DDC117Reference r INNER JOIN r.source s INNER JOIN r.target t';
+        $dql    = 'SELECT r,s,t FROM ' . DDC117Reference::class . ' r INNER JOIN r.source s INNER JOIN r.target t';
         $before = count($this->_em->createQuery($dql)->getResult());
 
         $this->article1 = $this->_em->find(DDC117Article::class, $this->article1->id());
@@ -411,7 +411,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        $dql  = 'SELECT r,s,t FROM Doctrine\Tests\Models\DDC117\DDC117Reference r INNER JOIN r.source s INNER JOIN r.target t';
+        $dql  = 'SELECT r,s,t FROM ' . DDC117Reference::class . ' r INNER JOIN r.source s INNER JOIN r.target t';
         $data = $this->_em->createQuery($dql)->getArrayResult();
 
         self::assertCount($before + 3, $data);

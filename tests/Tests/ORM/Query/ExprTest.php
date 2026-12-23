@@ -283,7 +283,7 @@ class ExprTest extends OrmTestCase
 
     public function testIsInstanceOfExpr(): void
     {
-        self::assertEquals('u INSTANCE OF Doctrine\Tests\Models\Company\CompanyEmployee', (string) $this->expr->isInstanceOf('u', CompanyEmployee::class));
+        self::assertEquals('u INSTANCE OF ' . CompanyEmployee::class, (string) $this->expr->isInstanceOf('u', CompanyEmployee::class));
     }
 
     public function testIsMemberOfExpr(): void

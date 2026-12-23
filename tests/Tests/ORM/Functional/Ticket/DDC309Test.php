@@ -35,13 +35,13 @@ class DDC309Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         /** @var Generator<int, DDC309Country> $q */
-        $q = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\ORM\Functional\Ticket\DDC309Country c')->toIterable();
+        $q = $this->_em->createQuery('SELECT c FROM ' . DDC309Country::class . ' c')->toIterable();
         $c = $q->current();
 
         self::assertEquals(1, $c->id);
 
         /** @var Generator<int, DDC309User> $r */
-        $r = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\ORM\Functional\Ticket\DDC309User u')->toIterable();
+        $r = $this->_em->createQuery('SELECT u FROM ' . DDC309User::class . ' u')->toIterable();
         $u = $r->current();
 
         self::assertEquals(1, $u->id);

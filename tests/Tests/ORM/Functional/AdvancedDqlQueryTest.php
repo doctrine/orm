@@ -8,6 +8,7 @@ use Doctrine\Tests\IterableTester;
 use Doctrine\Tests\Models\Company\CompanyCar;
 use Doctrine\Tests\Models\Company\CompanyEmployee;
 use Doctrine\Tests\Models\Company\CompanyManager;
+use Doctrine\Tests\Models\Company\CompanyPerson;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
 use function count;
@@ -29,7 +30,7 @@ class AdvancedDqlQueryTest extends OrmFunctionalTestCase
     public function testAggregateWithHavingClause(): void
     {
         $dql = 'SELECT p.department, AVG(p.salary) AS avgSalary ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'GROUP BY p.department HAVING SUM(p.salary) > 200000 ORDER BY p.department';
 
         $result = $this->_em->createQuery($dql)->getScalarResult();
@@ -62,7 +63,7 @@ GROUP BY p.department HAVING SUM(p.salary) > 200000 ORDER BY p.department -- com
     public function testUnnamedScalarResultsAreOneBased(): void
     {
         $dql = 'SELECT p.department, AVG(p.salary) ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'GROUP BY p.department HAVING SUM(p.salary) > 200000 ORDER BY p.department';
 
         $result = $this->_em->createQuery($dql)->getScalarResult();
@@ -75,7 +76,7 @@ GROUP BY p.department HAVING SUM(p.salary) > 200000 ORDER BY p.department -- com
     public function testOrderByResultVariableCollectionSize(): void
     {
         $dql = 'SELECT p.name, size(p.friends) AS friends ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyPerson p ' .
+               'FROM ' . CompanyPerson::class . ' p ' .
                'WHERE p.friends IS NOT EMPTY ' .
                'ORDER BY friends DESC, p.name DESC';
 
@@ -144,7 +145,7 @@ DQL;
 
     public function testIsNullAssociation(): void
     {
-        $dql    = 'SELECT p FROM Doctrine\Tests\Models\Company\CompanyPerson p ' .
+        $dql    = 'SELECT p FROM ' . CompanyPerson::class . ' p ' .
                'WHERE p.spouse IS NULL';
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
@@ -163,8 +164,8 @@ DQL;
 
     public function testSelectSubselect(): void
     {
-        $dql    = 'SELECT p, (SELECT c.brand FROM Doctrine\Tests\Models\Company\CompanyCar c WHERE p.car = c) brandName ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyManager p';
+        $dql    = 'SELECT p, (SELECT c.brand FROM ' . CompanyCar::class . ' c WHERE p.car = c) brandName ' .
+               'FROM ' . CompanyManager::class . ' p';
         $query  = $this->_em->createQuery($dql);
         $result = $query->getArrayResult();
 
@@ -193,7 +194,7 @@ DQL;
 
     public function testGroupByMultipleFields(): void
     {
-        $dql    = 'SELECT p.department, p.name, count(p.id) FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+        $dql    = 'SELECT p.department, p.name, count(p.id) FROM ' . CompanyEmployee::class . ' p ' .
                'GROUP BY p.department, p.name';
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
@@ -207,11 +208,11 @@ DQL;
 
     public function testUpdateAs(): void
     {
-        $dql = 'UPDATE Doctrine\Tests\Models\Company\CompanyEmployee AS p SET p.salary = 1';
+        $dql = 'UPDATE ' . CompanyEmployee::class . ' AS p SET p.salary = 1';
         $this->_em->createQuery($dql)->execute();
 
         $query = $this->_em->createQuery(
-            'SELECT count(p.id) FROM Doctrine\Tests\Models\Company\CompanyEmployee p WHERE p.salary = 1',
+            'SELECT count(p.id) FROM ' . CompanyEmployee::class . ' p WHERE p.salary = 1',
         );
         self::assertGreaterThan(0, $query->getResult());
 
@@ -222,10 +223,10 @@ DQL;
 
     public function testDeleteAs(): void
     {
-        $dql = 'DELETE Doctrine\Tests\Models\Company\CompanyEmployee AS p';
+        $dql = 'DELETE ' . CompanyEmployee::class . ' AS p';
         $this->_em->createQuery($dql)->getResult();
 
-        $dql    = 'SELECT count(p) FROM Doctrine\Tests\Models\Company\CompanyEmployee p';
+        $dql    = 'SELECT count(p) FROM ' . CompanyEmployee::class . ' p';
         $result = $this->_em->createQuery($dql)->getSingleScalarResult();
 
         self::assertEquals(0, $result);

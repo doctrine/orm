@@ -51,7 +51,7 @@ class DDC618Test extends OrmFunctionalTestCase
 
     public function testIndexByHydrateObject(): void
     {
-        $dql    = 'SELECT A FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Author A INDEX BY A.name ORDER BY A.name ASC';
+        $dql    = 'SELECT A FROM ' . DDC618Author::class . ' A INDEX BY A.name ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_OBJECT);
 
         $joe   = $this->_em->find(DDC618Author::class, 10);
@@ -63,7 +63,7 @@ class DDC618Test extends OrmFunctionalTestCase
 
     public function testIndexByHydrateArray(): void
     {
-        $dql    = 'SELECT A FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Author A INDEX BY A.name ORDER BY A.name ASC';
+        $dql    = 'SELECT A FROM ' . DDC618Author::class . ' A INDEX BY A.name ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_ARRAY);
 
         $joe   = $this->_em->find(DDC618Author::class, 10);
@@ -76,7 +76,7 @@ class DDC618Test extends OrmFunctionalTestCase
     #[Group('DDC-1018')]
     public function testIndexByJoin(): void
     {
-        $dql    = 'SELECT A, B FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Author A ' .
+        $dql    = 'SELECT A, B FROM ' . DDC618Author::class . ' A ' .
                'INNER JOIN A.books B INDEX BY B.title ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_OBJECT);
 
@@ -98,14 +98,14 @@ class DDC618Test extends OrmFunctionalTestCase
     #[Group('DDC-1018')]
     public function testIndexByToOneJoinSilentlyIgnored(): void
     {
-        $dql    = 'SELECT B, A FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Book B ' .
+        $dql    = 'SELECT B, A FROM ' . DDC618Book::class . ' B ' .
                'INNER JOIN B.author A INDEX BY A.name ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_OBJECT);
 
         self::assertInstanceOf(DDC618Book::class, $result[0]);
         self::assertInstanceOf(DDC618Author::class, $result[0]->author);
 
-        $dql    = 'SELECT B, A FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Book B ' .
+        $dql    = 'SELECT B, A FROM ' . DDC618Book::class . ' B ' .
                'INNER JOIN B.author A INDEX BY A.name ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_ARRAY);
 
@@ -115,7 +115,7 @@ class DDC618Test extends OrmFunctionalTestCase
     #[Group('DDC-1018')]
     public function testCombineIndexBy(): void
     {
-        $dql    = 'SELECT A, B FROM Doctrine\Tests\ORM\Functional\Ticket\DDC618Author A INDEX BY A.id ' .
+        $dql    = 'SELECT A, B FROM ' . DDC618Author::class . ' A INDEX BY A.id ' .
                'INNER JOIN A.books B INDEX BY B.title ORDER BY A.name ASC';
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_OBJECT);
 

@@ -43,7 +43,7 @@ class DDC3330Test extends OrmFunctionalTestCase
 
         $query = $this->_em->createQuery(
             'SELECT b, h' .
-            ' FROM Doctrine\Tests\ORM\Functional\Ticket\DDC3330Building b' .
+            ' FROM ' . DDC3330Building::class . ' b' .
             ' LEFT JOIN b.halls h' .
             ' ORDER BY b.id ASC, h.name DESC',
         );

@@ -55,7 +55,7 @@ class DDC3300Test extends OrmFunctionalTestCase
 #[Entity]
 #[InheritanceType('SINGLE_TABLE')]
 #[DiscriminatorColumn(name: 'discr', type: 'string')]
-#[DiscriminatorMap(['boss' => 'Doctrine\Tests\ORM\Functional\Ticket\DDC3300Boss', 'employee' => 'Doctrine\Tests\ORM\Functional\Ticket\DDC3300Employee'])]
+#[DiscriminatorMap(['boss' => DDC3300Boss::class, 'employee' => DDC3300Employee::class])]
 abstract class DDC3300Person
 {
     /** @var int */

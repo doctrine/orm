@@ -95,7 +95,7 @@ class ManyToManySelfReferentialAssociationTest extends AbstractManyToManyAssocia
         $metadata                                        = $this->_em->getClassMetadata(ECommerceProduct::class);
         $metadata->associationMappings['related']->fetch = ClassMetadata::FETCH_LAZY;
 
-        $query    = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\Models\ECommerce\ECommerceProduct p');
+        $query    = $this->_em->createQuery('SELECT p FROM ' . ECommerceProduct::class . ' p');
         $products = $query->getResult();
         $this->assertLoadingOfOwningSide($products);
     }
@@ -138,7 +138,7 @@ class ManyToManySelfReferentialAssociationTest extends AbstractManyToManyAssocia
     /** @phpstan-return list<ECommerceProduct> */
     protected function findProducts(): array
     {
-        $query = $this->_em->createQuery('SELECT p, r FROM Doctrine\Tests\Models\ECommerce\ECommerceProduct p LEFT JOIN p.related r ORDER BY p.id, r.id');
+        $query = $this->_em->createQuery('SELECT p, r FROM ' . ECommerceProduct::class . ' p LEFT JOIN p.related r ORDER BY p.id, r.id');
 
         return $query->getResult();
     }

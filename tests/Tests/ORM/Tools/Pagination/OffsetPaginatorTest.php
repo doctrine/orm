@@ -17,6 +17,8 @@ use Doctrine\ORM\Query\QueryException;
 use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use Doctrine\ORM\Tools\Pagination\Window;
 use Doctrine\ORM\Tools\Pagination\WindowPage;
+use Doctrine\Tests\Models\CMS\CmsArticle;
+use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -75,10 +77,10 @@ class OffsetPaginatorTest extends OrmTestCase
             'SELECT u,
                 (
                     SELECT MAX(a.version)
-                    FROM Doctrine\\Tests\\Models\\CMS\\CmsArticle a
+                    FROM ' . CmsArticle::class . ' a
                     WHERE a.user = u AND 1 = :paramInSubSelect
                 ) AS HIDDEN max_version
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            FROM ' . CmsUser::class . ' u
             WHERE u.id = :paramInWhere',
         );
         $query->setParameters(['paramInWhere' => $paramInWhere, 'paramInSubSelect' => $paramInSubSelect]);
@@ -129,7 +131,7 @@ class OffsetPaginatorTest extends OrmTestCase
         $this->hydrator->method('hydrateAll')->willReturn([]);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u');
 
         $page = (new OffsetPaginator(true, false))->paginate($query, new Window(0, 1));
 
@@ -158,7 +160,7 @@ class OffsetPaginatorTest extends OrmTestCase
         $this->hydrator->method('hydrateAll')->willReturn([[3]]);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u');
 
         self::assertSame(3, (new OffsetPaginator(true, false))->getTotalCount($query));
         self::assertCount(1, $executedSql, 'Only the COUNT query has been executed.');
@@ -186,7 +188,7 @@ class OffsetPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->with(self::anything(), []);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u');
         $query->setParameters(['paramInWhere' => 1]);
 
         return (new OffsetPaginator(true, false))->paginate($query, new Window(0, 1));

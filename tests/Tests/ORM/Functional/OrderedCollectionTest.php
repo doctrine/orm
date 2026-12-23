@@ -107,7 +107,7 @@ class OrderedCollectionTest extends OrmFunctionalTestCase
     {
         $routeId = $this->createPersistedRouteWithLegs();
 
-        $route = $this->_em->createQuery('SELECT r, l FROM Doctrine\Tests\Models\Routing\RoutingRoute r JOIN r.legs l WHERE r.id = ?1')
+        $route = $this->_em->createQuery('SELECT r, l FROM ' . RoutingRoute::class . ' r JOIN r.legs l WHERE r.id = ?1')
                            ->setParameter(1, $routeId)
                            ->getSingleResult();
 

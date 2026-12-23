@@ -20,6 +20,7 @@ use Doctrine\Tests\Models\Cache\Attraction;
 use Doctrine\Tests\Models\Cache\City;
 use Doctrine\Tests\Models\Cache\Country;
 use Doctrine\Tests\Models\Cache\State;
+use Doctrine\Tests\Models\Cache\TravelerProfile;
 use Doctrine\Tests\Models\Cache\TravelerProfileInfo;
 use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
@@ -41,7 +42,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertTrue($this->cache->containsEntity(Country::class, $this->countries[1]->getId()));
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c';
         $result1 = $this->_em->createQuery($dql)->setCacheable(true)->getResult();
 
         self::assertCount(2, $result1);
@@ -104,7 +105,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertFalse($this->cache->containsEntity(Country::class, $this->countries[1]->getId()));
 
         $this->getQueryLog()->reset()->enable();
-        $dql      = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql      = 'SELECT c FROM ' . Country::class . ' c';
         $queryGet = $this->_em->createQuery($dql)
             ->setCacheMode(Cache::MODE_GET)
             ->setCacheable(true);
@@ -144,7 +145,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertFalse($this->cache->containsEntity(Country::class, $this->countries[1]->getId()));
 
         $this->getQueryLog()->reset()->enable();
-        $dql    = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql    = 'SELECT c FROM ' . Country::class . ' c';
         $result = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->getResult();
@@ -185,7 +186,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
 
         $region = $this->cache->getEntityCacheRegion(Country::class);
         $this->getQueryLog()->reset()->enable();
-        $dql    = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql    = 'SELECT c FROM ' . Country::class . ' c';
         $result = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->getResult();
@@ -240,7 +241,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c';
         $result1 = $this->_em->createQuery($dql)->setCacheable(true)->getResult();
 
         self::assertCount(2, $result1);
@@ -312,7 +313,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT s, c, a FROM Doctrine\Tests\Models\Cache\State s JOIN s.cities c JOIN c.attractions a';
+        $dql     = 'SELECT s, c, a FROM ' . State::class . ' s JOIN s.cities c JOIN c.attractions a';
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->getResult();
@@ -387,7 +388,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
 
         $this->getQueryLog()->reset()->enable();
         $name    = $this->countries[0]->getName();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c WHERE c.name = :name';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c WHERE c.name = :name';
         $result1 = $this->_em->createQuery($dql)
                 ->setCacheable(true)
                 ->setParameter('name', $name)
@@ -423,7 +424,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertTrue($this->cache->containsEntity(Country::class, $this->countries[1]->getId()));
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c';
         $result1 = $this->_em->createQuery($dql)->setCacheable(true)->getResult();
 
         self::assertCount(2, $result1);
@@ -477,7 +478,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT s, c FROM Doctrine\Tests\Models\Cache\State s JOIN s.cities c';
+        $dql     = 'SELECT s, c FROM ' . State::class . ' s JOIN s.cities c';
         $result1 = $this->_em->createQuery($dql)
                 ->setCacheable(true)
                 ->getResult();
@@ -543,7 +544,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->secondLevelCacheLogger->clearStats();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c, s FROM Doctrine\Tests\Models\Cache\City c JOIN c.state s';
+        $dql     = 'SELECT c, s FROM ' . City::class . ' c JOIN c.state s';
         $result1 = $this->_em->createQuery($dql)
                 ->setCacheable(true)
                 ->getResult();
@@ -610,7 +611,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->secondLevelCacheLogger->clearStats();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c, s FROM Doctrine\Tests\Models\Cache\City c JOIN c.state s';
+        $dql     = 'SELECT c, s FROM ' . City::class . ' c JOIN c.state s';
         $result1 = $this->_em->createQuery($dql)
                 ->setCacheable(true)
                 ->getResult();
@@ -654,7 +655,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT s, c FROM Doctrine\Tests\Models\Cache\State s JOIN s.cities c';
+        $dql     = 'SELECT s, c FROM ' . State::class . ' s JOIN s.cities c';
         $result1 = $this->_em->createQuery($dql)
                 ->setCacheable(true)
                 ->getResult();
@@ -699,7 +700,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->loadFixturesTravelersWithProfile();
         $this->loadFixturesTravelersProfileInfo();
 
-        $dql = 'SELECT p FROM Doctrine\Tests\Models\Cache\TravelerProfile p ORDER BY p.id';
+        $dql = 'SELECT p FROM ' . TravelerProfile::class . ' p ORDER BY p.id';
 
         $this->_em->clear();
         $this->_em->createQuery($dql)->setCacheable(true)->getResult();
@@ -808,7 +809,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c';
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)
             ->setFirstResult(1)
@@ -857,7 +858,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         };
 
         $this->getQueryLog()->reset()->enable();
-        $dql     = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql     = 'SELECT c FROM ' . Country::class . ' c';
         $query   = $this->_em->createQuery($dql);
         $result1 = $query->setCacheable(true)
             ->setLifetime(3600)
@@ -902,7 +903,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql   = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c';
+        $dql   = 'SELECT c FROM ' . Country::class . ' c';
         $query = $this->_em->createQuery($dql);
 
         $query1  = clone $query;
@@ -970,7 +971,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
 
         $stateId     = $this->states[0]->getId();
         $countryName = $this->states[0]->getCountry()->getName();
-        $dql         = 'SELECT s FROM Doctrine\Tests\Models\Cache\State s WHERE s.id = :id';
+        $dql         = 'SELECT s FROM ' . State::class . ' s WHERE s.id = :id';
         $query       = $this->_em->createQuery($dql);
         $this->getQueryLog()->reset()->enable();
 
@@ -1017,7 +1018,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $cityId = $this->cities[0]->getId();
-        $dql    = 'SELECT c, s FROM Doctrine\Tests\Models\Cache\City c JOIN c.state s WHERE c.id = :id';
+        $dql    = 'SELECT c, s FROM ' . City::class . ' c JOIN c.state s WHERE c.id = :id';
         $query  = $this->_em->createQuery($dql);
         $this->getQueryLog()->reset()->enable();
 
@@ -1062,7 +1063,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $stateId = $this->states[0]->getId();
-        $dql     = 'SELECT s, c FROM Doctrine\Tests\Models\Cache\State s JOIN s.cities c WHERE s.id = :id';
+        $dql     = 'SELECT s, c FROM ' . State::class . ' s JOIN s.cities c WHERE s.id = :id';
         $query   = $this->_em->createQuery($dql);
         $this->getQueryLog()->reset()->enable();
 
@@ -1104,7 +1105,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertTrue($this->cache->containsEntity(Country::class, $this->countries[0]->getId()));
         self::assertTrue($this->cache->containsEntity(Country::class, $this->countries[1]->getId()));
 
-        $this->_em->createQuery('DELETE Doctrine\Tests\Models\Cache\Country u WHERE u.id = 4')
+        $this->_em->createQuery('DELETE ' . Country::class . ' u WHERE u.id = 4')
             ->setHint(Query::HINT_CACHE_EVICT, true)
             ->execute();
 
@@ -1135,7 +1136,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->evictRegions();
         $this->loadFixturesCountries();
 
-        $this->_em->createQuery('SELECT PARTIAL c.{id} FROM Doctrine\Tests\Models\Cache\Country c')
+        $this->_em->createQuery('SELECT PARTIAL c.{id} FROM ' . Country::class . ' c')
             ->setCacheable(true)
             ->getResult();
     }
@@ -1147,7 +1148,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->evictRegions();
         $this->loadFixturesCountries();
 
-        $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\Cache\Country c')
+        $this->_em->createQuery('SELECT c FROM ' . Country::class . ' c')
             ->setCacheable(true)
             ->setHint(Query::HINT_FORCE_PARTIAL_LOAD, true)
             ->getResult();
@@ -1157,7 +1158,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionMessage('Second-level cache query supports only select statements.');
-        $this->_em->createQuery('DELETE Doctrine\Tests\Models\Cache\Country u WHERE u.id = 4')
+        $this->_em->createQuery('DELETE ' . Country::class . ' u WHERE u.id = 4')
             ->setCacheable(true)
             ->getResult();
     }
@@ -1177,7 +1178,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->_em->clear();
 
         $this->getQueryLog()->reset()->enable();
-        $dql = 'SELECT country FROM Doctrine\Tests\Models\Cache\Country country';
+        $dql = 'SELECT country FROM ' . Country::class . ' country';
 
         $result1 = $this->_em->createQuery($dql)
             ->setCacheable(true)

@@ -52,7 +52,7 @@ class DDC279Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $query = $this->_em->createQuery(
-            'SELECT x, y, z FROM Doctrine\Tests\ORM\Functional\Ticket\DDC279EntityX x ' .
+            'SELECT x, y, z FROM ' . DDC279EntityX::class . ' x ' .
             'INNER JOIN x.y y INNER JOIN y.z z WHERE x.id = ?1',
         )->setParameter(1, $x->id);
 

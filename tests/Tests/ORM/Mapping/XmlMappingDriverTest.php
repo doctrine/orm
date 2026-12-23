@@ -72,7 +72,7 @@ class XmlMappingDriverTest extends MappingDriverTestCase
     public function testFailingSecondLevelCacheAssociation(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionMessage('Entity association field "Doctrine\Tests\ORM\Mapping\XMLSLC#foo" not configured as part of the second-level cache.');
+        $this->expectExceptionMessage('Entity association field "' . XMLSLC::class . '#foo" not configured as part of the second-level cache.');
         $mappingDriver = $this->loadDriver();
 
         $class = new ClassMetadata(XMLSLC::class);
@@ -181,7 +181,7 @@ class XmlMappingDriverTest extends MappingDriverTestCase
     public function testItMentionsFilenameAndEntityNameOnInvalidMapping(): void
     {
         $this->expectException(PersistenceMappingException::class);
-        $this->expectExceptionMessage('Invalid mapping file \'Doctrine.Tests.Models.Generic.BooleanModel.dcm.xml\' for class \'Doctrine\Tests\Models\Generic\BooleanModel\'.');
+        $this->expectExceptionMessage('Invalid mapping file \'Doctrine.Tests.Models.Generic.BooleanModel.dcm.xml\' for class \'' . BooleanModel::class . '\'.');
         $this->createClassMetadata(BooleanModel::class);
     }
 

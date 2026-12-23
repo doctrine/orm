@@ -14,7 +14,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 {
     public function testLimitSubquery(): void
     {
-        $dql        = 'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN p.category c JOIN p.author a';
+        $dql        = 'SELECT p, c, a FROM ' . MyBlogPost::class . ' p JOIN p.category c JOIN p.author a';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -28,7 +28,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testHintCanDisableDistinct(): void
     {
-        $dql        = 'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN p.category c JOIN p.author a';
+        $dql        = 'SELECT p, c, a FROM ' . MyBlogPost::class . ' p JOIN p.category c JOIN p.author a';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -43,7 +43,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testLimitSubqueryWithSort(): void
     {
-        $dql        = 'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN p.category c JOIN p.author a ORDER BY p.title';
+        $dql        = 'SELECT p, c, a FROM ' . MyBlogPost::class . ' p JOIN p.category c JOIN p.author a ORDER BY p.title';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -57,7 +57,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testLimitSubqueryWithSortFunction(): void
     {
-        $dql   = 'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN p.category c GROUP BY p.id ORDER BY COUNT(c.id)';
+        $dql   = 'SELECT p FROM ' . MyBlogPost::class . ' p JOIN p.category c GROUP BY p.id ORDER BY COUNT(c.id)';
         $query = $this->entityManager->createQuery($dql);
 
         $limitQuery = clone $query;
@@ -71,7 +71,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testCountQueryMixedResultsWithName(): void
     {
-        $dql        = 'SELECT a, sum(a.name) as foo FROM Doctrine\Tests\ORM\Tools\Pagination\Author a';
+        $dql        = 'SELECT a, sum(a.name) as foo FROM ' . Author::class . ' a';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -85,7 +85,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testAggQueryMixedResultsWithNameAndSort(): void
     {
-        $dql   = 'SELECT a, sum(a.name) as foo FROM Doctrine\Tests\ORM\Tools\Pagination\Author a ORDER BY foo DESC';
+        $dql   = 'SELECT a, sum(a.name) as foo FROM ' . Author::class . ' a ORDER BY foo DESC';
         $query = $this->entityManager->createQuery($dql);
 
         $limitQuery = clone $query;
@@ -99,7 +99,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testAggQueryMultipleMixedResultsWithSort(): void
     {
-        $dql   = 'SELECT a, sum(a.name) as foo, (SELECT count(subA.id) FROM Doctrine\Tests\ORM\Tools\Pagination\Author subA WHERE subA.id = a.id ) as bar FROM Doctrine\Tests\ORM\Tools\Pagination\Author a ORDER BY foo DESC, bar ASC';
+        $dql   = 'SELECT a, sum(a.name) as foo, (SELECT count(subA.id) FROM ' . Author::class . ' subA WHERE subA.id = a.id ) as bar FROM ' . Author::class . ' a ORDER BY foo DESC, bar ASC';
         $query = $this->entityManager->createQuery($dql);
 
         $limitQuery = clone $query;
@@ -114,7 +114,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
     #[Group('DDC-2890')]
     public function testLimitSubqueryWithSortOnAssociation(): void
     {
-        $dql        = 'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p ORDER BY p.author';
+        $dql        = 'SELECT p FROM ' . MyBlogPost::class . ' p ORDER BY p.author';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -131,7 +131,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
      */
     public function testLimitSubqueryWithArbitraryJoin(): void
     {
-        $dql        = 'SELECT p, c FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN Doctrine\Tests\ORM\Tools\Pagination\Category c ON p.category = c';
+        $dql        = 'SELECT p, c FROM ' . MyBlogPost::class . ' p JOIN ' . Category::class . ' c ON p.category = c';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 
@@ -145,7 +145,7 @@ class LimitSubqueryWalkerTest extends PaginationTestCase
 
     public function testLimitSubqueryWithSortWithArbitraryJoin(): void
     {
-        $dql        = 'SELECT p, c FROM Doctrine\Tests\ORM\Tools\Pagination\MyBlogPost p JOIN Doctrine\Tests\ORM\Tools\Pagination\Category c ON p.category = c ORDER BY p.title';
+        $dql        = 'SELECT p, c FROM ' . MyBlogPost::class . ' p JOIN ' . Category::class . ' c ON p.category = c ORDER BY p.title';
         $query      = $this->entityManager->createQuery($dql);
         $limitQuery = clone $query;
 

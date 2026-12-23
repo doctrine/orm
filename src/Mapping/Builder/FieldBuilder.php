@@ -236,7 +236,7 @@ class FieldBuilder
     {
         $cm = $this->builder->getClassMetadata();
         if ($this->generatedValue) {
-            $cm->setIdGeneratorType(constant('Doctrine\ORM\Mapping\ClassMetadata::GENERATOR_TYPE_' . $this->generatedValue));
+            $cm->setIdGeneratorType(constant(ClassMetadata::class . '::GENERATOR_TYPE_' . $this->generatedValue));
         }
 
         if ($this->version) {

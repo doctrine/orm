@@ -27,7 +27,7 @@ class UnitOfWorkLifecycleTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         $this->expectException(ORMInvalidArgumentException::class);
-        $this->expectExceptionMessage('A managed+dirty entity Doctrine\Tests\Models\CMS\CmsUser');
+        $this->expectExceptionMessage('A managed+dirty entity ' . CmsUser::class);
 
         $this->_em->getUnitOfWork()->scheduleForInsert($user);
     }
@@ -44,7 +44,7 @@ class UnitOfWorkLifecycleTest extends OrmFunctionalTestCase
         $this->_em->remove($user);
 
         $this->expectException(ORMInvalidArgumentException::class);
-        $this->expectExceptionMessage('Removed entity Doctrine\Tests\Models\CMS\CmsUser');
+        $this->expectExceptionMessage('Removed entity ' . CmsUser::class);
 
         $this->_em->getUnitOfWork()->scheduleForInsert($user);
     }
@@ -59,7 +59,7 @@ class UnitOfWorkLifecycleTest extends OrmFunctionalTestCase
         $this->_em->getUnitOfWork()->scheduleForInsert($user);
 
         $this->expectException(ORMInvalidArgumentException::class);
-        $this->expectExceptionMessage('Entity Doctrine\Tests\Models\CMS\CmsUser');
+        $this->expectExceptionMessage('Entity ' . CmsUser::class);
 
         $this->_em->getUnitOfWork()->scheduleForInsert($user);
     }
@@ -79,7 +79,7 @@ class UnitOfWorkLifecycleTest extends OrmFunctionalTestCase
         $user = new CmsUser();
 
         $this->expectException(ORMInvalidArgumentException::class);
-        $this->expectExceptionMessage('Only managed entities can be marked or checked as read only. But Doctrine\Tests\Models\CMS\CmsUser@');
+        $this->expectExceptionMessage('Only managed entities can be marked or checked as read only. But ' . CmsUser::class . '@');
 
         $this->_em->getUnitOfWork()->markReadOnly($user);
     }

@@ -57,7 +57,7 @@ class PostLoadEventTest extends OrmFunctionalTestCase
 
         $eventManager->addEventListener([Events::postLoad], $mockListener);
 
-        $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :id');
+        $query = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = :id');
 
         $query->setParameter('id', $this->userId);
         $query->getResult();
@@ -76,7 +76,7 @@ class PostLoadEventTest extends OrmFunctionalTestCase
 
         $eventManager->addEventListener([Events::postLoad], $mockListener);
 
-        $query = $this->_em->createQuery('SELECT u, e FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e WHERE u.id = :id');
+        $query = $this->_em->createQuery('SELECT u, e FROM ' . CmsUser::class . ' u JOIN u.email e WHERE u.id = :id');
 
         $query->setParameter('id', $this->userId);
         $query->getResult();
@@ -95,7 +95,7 @@ class PostLoadEventTest extends OrmFunctionalTestCase
 
         $eventManager->addEventListener([Events::postLoad], $mockListener);
 
-        $query = $this->_em->createQuery('SELECT u, p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.phonenumbers p WHERE u.id = :id');
+        $query = $this->_em->createQuery('SELECT u, p FROM ' . CmsUser::class . ' u JOIN u.phonenumbers p WHERE u.id = :id');
 
         $query->setParameter('id', $this->userId);
         $query->getResult();
@@ -144,7 +144,7 @@ class PostLoadEventTest extends OrmFunctionalTestCase
 
         $eventManager->addEventListener([Events::postLoad], $mockListener);
 
-        $query = $this->_em->createQuery('SELECT PARTIAL u.{id, name}, p FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.phonenumbers p WHERE u.id = :id');
+        $query = $this->_em->createQuery('SELECT PARTIAL u.{id, name}, p FROM ' . CmsUser::class . ' u JOIN u.phonenumbers p WHERE u.id = :id');
 
         $query->setParameter('id', $this->userId);
         $query->getResult();

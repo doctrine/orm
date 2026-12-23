@@ -32,18 +32,18 @@ class CustomTypeParent
     public $customInteger;
 
     /** @var CustomTypeChild */
-    #[OneToOne(targetEntity: 'Doctrine\Tests\Models\CustomType\CustomTypeChild', cascade: ['persist', 'remove'])]
+    #[OneToOne(targetEntity: CustomTypeChild::class, cascade: ['persist', 'remove'])]
     public $child;
 
     /** @phpstan-var Collection<int, CustomTypeParent> */
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\Models\CustomType\CustomTypeParent', mappedBy: 'myFriends')]
+    #[ManyToMany(targetEntity: self::class, mappedBy: 'myFriends')]
     private $friendsWithMe;
 
     /** @phpstan-var Collection<int, CustomTypeParent> */
     #[JoinTable(name: 'customtype_parent_friends')]
     #[JoinColumn(name: 'customtypeparent_id', referencedColumnName: 'id')]
     #[InverseJoinColumn(name: 'friend_customtypeparent_id', referencedColumnName: 'id')]
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\Models\CustomType\CustomTypeParent', inversedBy: 'friendsWithMe')]
+    #[ManyToMany(targetEntity: self::class, inversedBy: 'friendsWithMe')]
     private $myFriends;
 
     public function __construct()

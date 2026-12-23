@@ -13,7 +13,7 @@ class CountOutputWalkerTest extends PaginationTestCase
     public function testCountQuery(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.category c JOIN p.author a',
+            'SELECT p, c, a FROM ' . BlogPost::class . ' p JOIN p.category c JOIN p.author a',
         );
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CountOutputWalker::class);
         $query->setFirstResult(0)->setMaxResults(null);
@@ -27,7 +27,7 @@ class CountOutputWalkerTest extends PaginationTestCase
     public function testCountQueryMixedResultsWithName(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT a, sum(a.name) as foo FROM Doctrine\Tests\ORM\Tools\Pagination\Author a',
+            'SELECT a, sum(a.name) as foo FROM ' . Author::class . ' a',
         );
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CountOutputWalker::class);
         $query->setFirstResult(0)->setMaxResults(null);
@@ -41,7 +41,7 @@ class CountOutputWalkerTest extends PaginationTestCase
     public function testCountQueryGroupBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p.name FROM Doctrine\Tests\ORM\Tools\Pagination\Person p GROUP BY p.name',
+            'SELECT p.name FROM ' . Person::class . ' p GROUP BY p.name',
         );
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CountOutputWalker::class);
         $query->setFirstResult(0)->setMaxResults(null);
@@ -55,7 +55,7 @@ class CountOutputWalkerTest extends PaginationTestCase
     public function testCountQueryHaving(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT g, u, count(u.id) AS userCount FROM Doctrine\Tests\ORM\Tools\Pagination\Group g LEFT JOIN g.users u GROUP BY g.id HAVING userCount > 0',
+            'SELECT g, u, count(u.id) AS userCount FROM ' . Group::class . ' g LEFT JOIN g.users u GROUP BY g.id HAVING userCount > 0',
         );
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CountOutputWalker::class);
         $query->setFirstResult(0)->setMaxResults(null);
@@ -74,7 +74,7 @@ class CountOutputWalkerTest extends PaginationTestCase
         }
 
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id',
+            'SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id',
         );
         $query->setHint(Query::HINT_CUSTOM_OUTPUT_WALKER, CountOutputWalker::class);
         $query->setFirstResult(0)->setMaxResults(null);

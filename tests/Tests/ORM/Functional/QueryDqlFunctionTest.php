@@ -32,7 +32,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testAggregateSum(): void
     {
-        $salarySum = $this->_em->createQuery('SELECT SUM(m.salary) AS salary FROM Doctrine\Tests\Models\Company\CompanyManager m')
+        $salarySum = $this->_em->createQuery('SELECT SUM(m.salary) AS salary FROM ' . CompanyManager::class . ' m')
                                ->getSingleResult();
 
         self::assertEquals(1_500_000, $salarySum['salary']);
@@ -40,7 +40,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testAggregateAvg(): void
     {
-        $salaryAvg = $this->_em->createQuery('SELECT AVG(m.salary) AS salary FROM Doctrine\Tests\Models\Company\CompanyManager m')
+        $salaryAvg = $this->_em->createQuery('SELECT AVG(m.salary) AS salary FROM ' . CompanyManager::class . ' m')
                                ->getSingleResult();
 
         self::assertEquals(375000, round((float) $salaryAvg['salary'], 0));
@@ -48,7 +48,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testAggregateMin(): void
     {
-        $salary = $this->_em->createQuery('SELECT MIN(m.salary) AS salary FROM Doctrine\Tests\Models\Company\CompanyManager m')
+        $salary = $this->_em->createQuery('SELECT MIN(m.salary) AS salary FROM ' . CompanyManager::class . ' m')
                                ->getSingleResult();
 
         self::assertEquals(100000, $salary['salary']);
@@ -56,7 +56,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testAggregateMax(): void
     {
-        $salary = $this->_em->createQuery('SELECT MAX(m.salary) AS salary FROM Doctrine\Tests\Models\Company\CompanyManager m')
+        $salary = $this->_em->createQuery('SELECT MAX(m.salary) AS salary FROM ' . CompanyManager::class . ' m')
                                ->getSingleResult();
 
         self::assertEquals(800000, $salary['salary']);
@@ -64,7 +64,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testAggregateCount(): void
     {
-        $managerCount = $this->_em->createQuery('SELECT COUNT(m.id) AS managers FROM Doctrine\Tests\Models\Company\CompanyManager m')
+        $managerCount = $this->_em->createQuery('SELECT COUNT(m.id) AS managers FROM ' . CompanyManager::class . ' m')
                                ->getSingleResult();
 
         self::assertEquals(4, $managerCount['managers']);
@@ -72,7 +72,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionAbs(): void
     {
-        $result = $this->_em->createQuery('SELECT m, ABS(m.salary * -1) AS abs FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, ABS(m.salary * -1) AS abs FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getResult();
 
         self::assertCount(4, $result);
@@ -84,7 +84,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionConcat(): void
     {
-        $arg = $this->_em->createQuery('SELECT m, CONCAT(m.name, m.department) AS namedep FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $arg = $this->_em->createQuery('SELECT m, CONCAT(m.name, m.department) AS namedep FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $arg);
@@ -96,7 +96,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionLength(): void
     {
-        $result = $this->_em->createQuery('SELECT m, LENGTH(CONCAT(m.name, m.department)) AS namedeplength FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, LENGTH(CONCAT(m.name, m.department)) AS namedeplength FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $result);
@@ -109,7 +109,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
     public function testFunctionLocate(): void
     {
         $dql = "SELECT m, LOCATE('e', LOWER(m.name)) AS loc, LOCATE('e', LOWER(m.name), 7) AS loc2 " .
-               'FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC';
+               'FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC';
 
         $result = $this->_em->createQuery($dql)
                          ->getArrayResult();
@@ -127,7 +127,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionLower(): void
     {
-        $result = $this->_em->createQuery('SELECT m, LOWER(m.name) AS lowername FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, LOWER(m.name) AS lowername FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $result);
@@ -139,7 +139,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionMod(): void
     {
-        $result = $this->_em->createQuery('SELECT m, MOD(m.salary, 3500) AS amod FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, MOD(m.salary, 3500) AS amod FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $result);
@@ -151,7 +151,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionSqrt(): void
     {
-        $result = $this->_em->createQuery('SELECT m, SQRT(m.salary) AS sqrtsalary FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, SQRT(m.salary) AS sqrtsalary FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $result);
@@ -163,7 +163,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testFunctionUpper(): void
     {
-        $result = $this->_em->createQuery('SELECT m, UPPER(m.name) AS uppername FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, UPPER(m.name) AS uppername FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                          ->getArrayResult();
 
         self::assertCount(4, $result);
@@ -176,7 +176,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
     public function testFunctionSubstring(): void
     {
         $dql = 'SELECT m, SUBSTRING(m.name, 1, 3) AS str1, SUBSTRING(m.name, 5) AS str2 ' .
-                'FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.name';
+                'FROM ' . CompanyManager::class . ' m ORDER BY m.name';
 
         $result = $this->_em->createQuery($dql)
                          ->getArrayResult();
@@ -197,7 +197,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
     {
         $dql = "SELECT m, TRIM(TRAILING '.' FROM m.name) AS str1, " .
                " TRIM(LEADING '.' FROM m.name) AS str2, TRIM(CONCAT(' ', CONCAT(m.name, ' '))) AS str3 " .
-               'FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC';
+               'FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC';
 
         $result = $this->_em->createQuery($dql)->getArrayResult();
 
@@ -218,7 +218,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testOperatorAdd(): void
     {
-        $result = $this->_em->createQuery('SELECT m, m.salary+2500 AS add FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, m.salary+2500 AS add FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                 ->getResult();
 
         self::assertCount(4, $result);
@@ -230,7 +230,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testOperatorSub(): void
     {
-        $result = $this->_em->createQuery('SELECT m, m.salary-2500 AS sub FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, m.salary-2500 AS sub FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                 ->getResult();
 
         self::assertCount(4, $result);
@@ -242,7 +242,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testOperatorMultiply(): void
     {
-        $result = $this->_em->createQuery('SELECT m, m.salary*2 AS op FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, m.salary*2 AS op FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                 ->getResult();
 
         self::assertCount(4, $result);
@@ -254,7 +254,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testOperatorDiv(): void
     {
-        $result = $this->_em->createQuery('SELECT m, (m.salary/0.5) AS op FROM Doctrine\Tests\Models\Company\CompanyManager m ORDER BY m.salary ASC')
+        $result = $this->_em->createQuery('SELECT m, (m.salary/0.5) AS op FROM ' . CompanyManager::class . ' m ORDER BY m.salary ASC')
                 ->getResult();
 
         self::assertCount(4, $result);
@@ -266,7 +266,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
 
     public function testConcatFunction(): void
     {
-        $arg = $this->_em->createQuery('SELECT CONCAT(m.name, m.department) AS namedep FROM Doctrine\Tests\Models\Company\CompanyManager m order by namedep desc')
+        $arg = $this->_em->createQuery('SELECT CONCAT(m.name, m.department) AS namedep FROM ' . CompanyManager::class . ' m order by namedep desc')
                 ->getArrayResult();
 
         self::assertCount(4, $arg);
@@ -383,7 +383,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
         $dql    = 'SELECT m, ' .
                     'BIT_OR(4, 2) AS bit_or,' .
                     'BIT_OR( (m.salary/100000) , 2 ) AS salary_bit_or ' .
-                    'FROM Doctrine\Tests\Models\Company\CompanyManager m ' .
+                    'FROM ' . CompanyManager::class . ' m ' .
                 'ORDER BY ' .
                     'm.id ';
         $result = $this->_em->createQuery($dql)->getArrayResult();
@@ -405,7 +405,7 @@ class QueryDqlFunctionTest extends OrmFunctionalTestCase
         $dql    = 'SELECT m, ' .
                     'BIT_AND(4, 2) AS bit_and,' .
                     'BIT_AND( (m.salary/100000) , 2 ) AS salary_bit_and ' .
-                    'FROM Doctrine\Tests\Models\Company\CompanyManager m ' .
+                    'FROM ' . CompanyManager::class . ' m ' .
                 'ORDER BY ' .
                     'm.id ';
         $result = $this->_em->createQuery($dql)->getArrayResult();

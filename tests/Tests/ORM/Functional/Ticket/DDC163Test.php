@@ -47,7 +47,7 @@ class DDC163Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $dql = 'SELECT PARTIAL person.{id,name}, PARTIAL spouse.{id,name}, PARTIAL friend.{id,name}
-            FROM  Doctrine\Tests\Models\Company\CompanyPerson person
+            FROM  ' . CompanyPerson::class . ' person
             LEFT JOIN person.spouse spouse
             LEFT JOIN person.friends friend
             LEFT JOIN spouse.friends spouse_friend

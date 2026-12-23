@@ -48,12 +48,12 @@ class OneToOneOrphanRemovalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u');
+        $query  = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsUser should be removed by EntityManager');
 
-        $query  = $this->_em->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsAddress a');
+        $query  = $this->_em->createQuery('SELECT a FROM ' . CmsAddress::class . ' a');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsAddress should be removed by orphanRemoval');
@@ -86,7 +86,7 @@ class OneToOneOrphanRemovalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('SELECT e FROM Doctrine\Tests\Models\CMS\CmsEmail e');
+        $query  = $this->_em->createQuery('SELECT e FROM ' . CmsEmail::class . ' e');
         $result = $query->getResult();
 
         self::assertCount(0, $result, 'CmsEmail should be removed by orphanRemoval');

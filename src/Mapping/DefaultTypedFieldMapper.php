@@ -65,7 +65,7 @@ final class DefaultTypedFieldMapper implements TypedFieldMapper
             ! $type->isBuiltin()
             && enum_exists($type->getName())
             && (! isset($mapping['type']) || (
-                defined('Doctrine\DBAL\Types\Types::ENUM')
+                defined(Types::class . '::ENUM')
                 && $mapping['type'] === Types::ENUM
             ))
         ) {

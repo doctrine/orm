@@ -55,6 +55,7 @@ use Doctrine\Tests\Models\DDC869\DDC869CreditCardPayment;
 use Doctrine\Tests\Models\DDC869\DDC869PaymentRepository;
 use Doctrine\Tests\Models\DDC889\DDC889Class;
 use Doctrine\Tests\Models\DDC889\DDC889Entity;
+use Doctrine\Tests\Models\DDC889\DDC889SuperClass;
 use Doctrine\Tests\Models\DDC964\DDC964Admin;
 use Doctrine\Tests\Models\DDC964\DDC964Guest;
 use Doctrine\Tests\Models\Enums\Card;
@@ -631,7 +632,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     public function testInvalidEntityOrMappedSuperClassShouldMentionParentClasses(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Class "Doctrine\Tests\Models\DDC889\DDC889Class" sub class of "Doctrine\Tests\Models\DDC889\DDC889SuperClass" is not a valid entity or mapped super class.');
+        $this->expectExceptionMessage('Class "' . DDC889Class::class . '" sub class of "' . DDC889SuperClass::class . '" is not a valid entity or mapped super class.');
 
         $this->createClassMetadata(DDC889Class::class);
     }
@@ -642,7 +643,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
         $factory = $this->createClassMetadataFactory();
 
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('No identifier/primary key specified for Entity "Doctrine\Tests\Models\DDC889\DDC889Entity" sub class of "Doctrine\Tests\Models\DDC889\DDC889SuperClass". Every Entity must have an identifier/primary key.');
+        $this->expectExceptionMessage('No identifier/primary key specified for Entity "' . DDC889Entity::class . '" sub class of "' . DDC889SuperClass::class . '". Every Entity must have an identifier/primary key.');
 
         $factory->getMetadataFor(DDC889Entity::class);
     }
