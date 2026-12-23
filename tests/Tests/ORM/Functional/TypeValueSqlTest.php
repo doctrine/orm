@@ -118,7 +118,7 @@ class TypeValueSqlTest extends OrmFunctionalTestCase
 
         $this->_em->clear();
 
-        $query = $this->_em->createQuery('SELECT p, p.customInteger, c from Doctrine\Tests\Models\CustomType\CustomTypeParent p JOIN p.child c where p.id = ' . $parentId);
+        $query = $this->_em->createQuery('SELECT p, p.customInteger, c from ' . CustomTypeParent::class . ' p JOIN p.child c where p.id = ' . $parentId);
 
         $result = $query->getResult();
 

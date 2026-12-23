@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping\Driver\AttributeReader;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
+use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\InheritanceType;
 use Doctrine\ORM\Mapping\InverseJoinColumn;
 use Doctrine\ORM\Mapping\JoinColumn;
@@ -30,7 +31,7 @@ class AttributeReaderTest extends TestCase
         $property = new ReflectionProperty(TestEntity::class, 'id');
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
-            'The attribute "Doctrine\ORM\Mapping\Index" is repeatable. Call getPropertyAttributeCollection() instead.',
+            'The attribute "' . Index::class . '" is repeatable. Call getPropertyAttributeCollection() instead.',
         );
         $reader->getPropertyAttribute($property, ORM\Index::class);
     }
@@ -41,7 +42,7 @@ class AttributeReaderTest extends TestCase
         $property = new ReflectionProperty(TestEntity::class, 'id');
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
-            'The attribute "Doctrine\ORM\Mapping\Id" is not repeatable. Call getPropertyAttribute() instead.',
+            'The attribute "' . Id::class . '" is not repeatable. Call getPropertyAttribute() instead.',
         );
         $reader->getPropertyAttributeCollection($property, ORM\Id::class);
     }

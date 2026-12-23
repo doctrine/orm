@@ -25,6 +25,7 @@ use Doctrine\ORM\Mapping\SequenceGenerator;
 use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
+use Doctrine\Tests\Models\Company\CompanyContract;
 use Doctrine\Tests\Models\Company\CompanyFixContract;
 use Doctrine\Tests\Models\DDC869\DDC869ChequePayment;
 use Doctrine\Tests\Models\DDC869\DDC869CreditCardPayment;
@@ -140,9 +141,9 @@ class BasicInheritanceMappingTest extends OrmTestCase
     {
         $this->expectException(MappingException::class);
         $this->expectExceptionMessage(
-            'Entity \'Doctrine\Tests\ORM\Mapping\HierarchyBEntity\' has to be part of the discriminator map'
-            . ' of \'Doctrine\Tests\ORM\Mapping\HierarchyBase\' to be properly mapped in the inheritance hierarchy.'
-            . ' Alternatively you can make \'Doctrine\Tests\ORM\Mapping\HierarchyBEntity\' an abstract class to'
+            'Entity \'' . HierarchyBEntity::class . '\' has to be part of the discriminator map'
+            . ' of \'' . HierarchyBase::class . '\' to be properly mapped in the inheritance hierarchy.'
+            . ' Alternatively you can make \'' . HierarchyBEntity::class . '\' an abstract class to'
             . ' avoid this exception from occurring.',
         );
 
@@ -297,7 +298,7 @@ class BasicInheritanceMappingTest extends OrmTestCase
         $cm = $this->cmf->getMetadataFor(CompanyFixContract::class);
 
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Overrides are only allowed for fields or associations declared in mapped superclasses or traits. This is not the case for Doctrine\Tests\Models\Company\CompanyFixContract::salesPerson, which was inherited from Doctrine\Tests\Models\Company\CompanyContract.');
+        $this->expectExceptionMessage('Overrides are only allowed for fields or associations declared in mapped superclasses or traits. This is not the case for ' . CompanyFixContract::class . '::salesPerson, which was inherited from ' . CompanyContract::class . '.');
 
         $cm->setAssociationOverride('salesPerson', ['inversedBy' => 'other_inversed_by_name']);
     }
@@ -498,7 +499,7 @@ abstract class SuperclassBase
     public $id;
 }
 
-#[Entity(repositoryClass: 'Doctrine\ORM\EntityRepository')]
+#[Entity(repositoryClass: EntityRepository::class)]
 class SubclassWithRepository extends DDC869Payment
 {
 }

@@ -34,7 +34,7 @@ class DDC1995Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF ?1';
+        $dql   = 'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF ?1';
         $class = $this->_em->getClassMetadata(CompanyEmployee::class);
 
         $result = $this->_em->createQuery($dql)
@@ -60,7 +60,7 @@ class DDC1995Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dql    = 'SELECT u FROM Doctrine\Tests\Models\Company\CompanyPerson u WHERE u INSTANCE OF :type';
+        $dql    = 'SELECT u FROM ' . CompanyPerson::class . ' u WHERE u INSTANCE OF :type';
         $class1 = $this->_em->getClassMetadata(CompanyEmployee::class);
         $class2 = $this->_em->getClassMetadata(CompanyPerson::class);
 

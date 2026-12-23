@@ -81,7 +81,7 @@ class OneToManySelfReferentialAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query  = $this->_em->createQuery('select c1, c2 from Doctrine\Tests\Models\ECommerce\ECommerceCategory c1 join c1.children c2');
+        $query  = $this->_em->createQuery('select c1, c2 from ' . ECommerceCategory::class . ' c1 join c1.children c2');
         $result = $query->getResult();
         self::assertCount(1, $result);
         $parent   = $result[0];
@@ -101,7 +101,7 @@ class OneToManySelfReferentialAssociationTest extends OrmFunctionalTestCase
         $metadata                                         = $this->_em->getClassMetadata(ECommerceCategory::class);
         $metadata->associationMappings['children']->fetch = ClassMetadata::FETCH_LAZY;
 
-        $query    = $this->_em->createQuery('select c from Doctrine\Tests\Models\ECommerce\ECommerceCategory c order by c.id asc');
+        $query    = $this->_em->createQuery('select c from ' . ECommerceCategory::class . ' c order by c.id asc');
         $result   = $query->getResult();
         $parent   = $result[0];
         $children = $parent->getChildren();

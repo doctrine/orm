@@ -156,7 +156,7 @@ class GH7820Line
 {
     public function __construct(
         #[Id]
-        #[Column(type: 'Doctrine\Tests\ORM\Functional\Ticket\GH7820LineTextType', length: 255)]
+        #[Column(type: GH7820LineTextType::class, length: 255)]
         private GH7820LineText $text,
         #[Column(type: 'integer')]
         private int $lineNumber,

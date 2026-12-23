@@ -29,10 +29,10 @@ class User
     #[JoinTable(name: 'author_reader', schema: 'readers')]
     #[JoinColumn(name: 'author_id', referencedColumnName: 'id')]
     #[InverseJoinColumn(name: 'reader_id', referencedColumnName: 'id')]
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\Models\NonPublicSchemaJoins\User', inversedBy: 'authors')]
+    #[ManyToMany(targetEntity: self::class, inversedBy: 'authors')]
     public $readers;
 
     /** @var User[] */
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\Models\NonPublicSchemaJoins\User', mappedBy: 'readers')]
+    #[ManyToMany(targetEntity: self::class, mappedBy: 'readers')]
     public $authors;
 }

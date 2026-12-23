@@ -6,6 +6,7 @@ namespace Doctrine\Tests\ORM\Tools\Pagination;
 
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\CountWalker;
+use Doctrine\Tests\Models\CMS\CmsGroup;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 
@@ -15,7 +16,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQuery(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.category c JOIN p.author a',
+            'SELECT p, c, a FROM ' . BlogPost::class . ' p JOIN p.category c JOIN p.author a',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);
@@ -30,7 +31,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryWithoutDistinctUsesCountStar(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.category c JOIN p.author a',
+            'SELECT p, c, a FROM ' . BlogPost::class . ' p JOIN p.category c JOIN p.author a',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, false);
@@ -44,7 +45,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryMixedResultsWithName(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT a, sum(a.name) as foo FROM Doctrine\Tests\ORM\Tools\Pagination\Author a',
+            'SELECT a, sum(a.name) as foo FROM ' . Author::class . ' a',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);
@@ -59,7 +60,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryKeepsGroupBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT b FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost b GROUP BY b.id',
+            'SELECT b FROM ' . BlogPost::class . ' b GROUP BY b.id',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);
@@ -74,7 +75,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryRemovesOrderBy(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.category c JOIN p.author a ORDER BY a.name',
+            'SELECT p, c, a FROM ' . BlogPost::class . ' p JOIN p.category c JOIN p.author a ORDER BY a.name',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);
@@ -89,7 +90,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryRemovesLimits(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p, c, a FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p JOIN p.category c JOIN p.author a',
+            'SELECT p, c, a FROM ' . BlogPost::class . ' p JOIN p.category c JOIN p.author a',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);
@@ -104,7 +105,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryHavingException(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT g, COUNT(u.id) AS userCount FROM Doctrine\Tests\Models\CMS\CmsGroup g LEFT JOIN g.users u GROUP BY g.id HAVING userCount > 0',
+            'SELECT g, COUNT(u.id) AS userCount FROM ' . CmsGroup::class . ' g LEFT JOIN g.users u GROUP BY g.id HAVING userCount > 0',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setFirstResult(0)->setMaxResults(null);
@@ -121,7 +122,7 @@ class CountWalkerTest extends PaginationTestCase
     public function testCountQueryWithArbitraryJoin(): void
     {
         $query = $this->entityManager->createQuery(
-            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p LEFT JOIN Doctrine\Tests\ORM\Tools\Pagination\Category c ON p.category = c',
+            'SELECT p FROM ' . BlogPost::class . ' p LEFT JOIN ' . Category::class . ' c ON p.category = c',
         );
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CountWalker::class]);
         $query->setHint(CountWalker::HINT_DISTINCT, true);

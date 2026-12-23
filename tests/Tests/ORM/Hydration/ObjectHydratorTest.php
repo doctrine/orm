@@ -1973,7 +1973,7 @@ class ObjectHydratorTest extends HydrationTestCase
     public function testMissingMetaMappingException(): void
     {
         $this->expectException(HydrationException::class);
-        $this->expectExceptionMessage('The meta mapping for the discriminator column "c_discr" is missing for "Doctrine\Tests\Models\Company\CompanyFixContract" using the DQL alias "c".');
+        $this->expectExceptionMessage('The meta mapping for the discriminator column "c_discr" is missing for "' . CompanyFixContract::class . '" using the DQL alias "c".');
         $rsm = new ResultSetMapping();
 
         $rsm->addEntityResult(CompanyFixContract::class, 'c');
@@ -1997,7 +1997,7 @@ class ObjectHydratorTest extends HydrationTestCase
     public function testMissingDiscriminatorColumnException(): void
     {
         $this->expectException(HydrationException::class);
-        $this->expectExceptionMessage('The discriminator column "discr" is missing for "Doctrine\Tests\Models\Company\CompanyEmployee" using the DQL alias "e".');
+        $this->expectExceptionMessage('The discriminator column "discr" is missing for "' . CompanyEmployee::class . '" using the DQL alias "e".');
         $rsm = new ResultSetMapping();
 
         $rsm->addEntityResult(CompanyFixContract::class, 'c');

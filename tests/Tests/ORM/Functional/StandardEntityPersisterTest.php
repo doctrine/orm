@@ -73,7 +73,7 @@ class StandardEntityPersisterTest extends OrmFunctionalTestCase
 
         $q = $this->_em->createQuery(
             'SELECT p, f
-               FROM Doctrine\Tests\Models\ECommerce\ECommerceProduct p
+               FROM ' . ECommerceProduct::class . ' p
                JOIN p.features f',
         );
 
@@ -103,7 +103,7 @@ class StandardEntityPersisterTest extends OrmFunctionalTestCase
 
         $q = $this->_em->createQuery(
             'SELECT p, f
-               FROM Doctrine\Tests\Models\ECommerce\ECommerceProduct p
+               FROM ' . ECommerceProduct::class . ' p
                JOIN p.features f',
         );
 

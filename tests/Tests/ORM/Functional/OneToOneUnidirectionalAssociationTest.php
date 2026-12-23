@@ -57,7 +57,7 @@ class OneToOneUnidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query   = $this->_em->createQuery('select p, s from Doctrine\Tests\Models\ECommerce\ECommerceProduct p left join p.shipping s');
+        $query   = $this->_em->createQuery('select p, s from ' . ECommerceProduct::class . ' p left join p.shipping s');
         $result  = $query->getResult();
         $product = $result[0];
 
@@ -71,7 +71,7 @@ class OneToOneUnidirectionalAssociationTest extends OrmFunctionalTestCase
         $metadata                                         = $this->_em->getClassMetadata(ECommerceProduct::class);
         $metadata->associationMappings['shipping']->fetch = ClassMetadata::FETCH_LAZY;
 
-        $query   = $this->_em->createQuery('select p from Doctrine\Tests\Models\ECommerce\ECommerceProduct p');
+        $query   = $this->_em->createQuery('select p from ' . ECommerceProduct::class . ' p');
         $result  = $query->getResult();
         $product = $result[0];
 
@@ -83,7 +83,7 @@ class OneToOneUnidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query = $this->_em->createQuery('select p from Doctrine\Tests\Models\ECommerce\ECommerceProduct p');
+        $query = $this->_em->createQuery('select p from ' . ECommerceProduct::class . ' p');
         $query->setHint(Query::HINT_FORCE_PARTIAL_LOAD, true);
 
         $result  = $query->getResult();

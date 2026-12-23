@@ -436,7 +436,7 @@ class DDC93Timestamps
 #[Entity]
 #[InheritanceType('SINGLE_TABLE')]
 #[DiscriminatorColumn(name: 't', type: 'string', length: 10)]
-#[DiscriminatorMap(['v' => 'Doctrine\Tests\ORM\Functional\DDC93Car'])]
+#[DiscriminatorMap(['v' => DDC93Car::class])]
 abstract class DDC93Vehicle
 {
     /** @var int */

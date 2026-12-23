@@ -44,7 +44,7 @@ class DDC1918Test extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        $query = $this->_em->createQuery('SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g');
+        $query = $this->_em->createQuery('SELECT u, g FROM ' . CmsUser::class . ' u JOIN u.groups g');
 
         $paginator = new OffsetPaginator(true);
 

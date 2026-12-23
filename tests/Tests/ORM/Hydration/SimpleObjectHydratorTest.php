@@ -29,7 +29,7 @@ class SimpleObjectHydratorTest extends HydrationTestCase
     public function testMissingDiscriminatorColumnException(): void
     {
         $this->expectException(HydrationException::class);
-        $this->expectExceptionMessage('The discriminator column "discr" is missing for "Doctrine\Tests\Models\Company\CompanyPerson" using the DQL alias "p".');
+        $this->expectExceptionMessage('The discriminator column "discr" is missing for "' . CompanyPerson::class . '" using the DQL alias "p".');
         $rsm = new ResultSetMapping();
         $rsm->addEntityResult(CompanyPerson::class, 'p');
         $rsm->addFieldResult('p', 'p__id', 'id');
@@ -162,7 +162,7 @@ class SimpleObjectHydratorTest extends HydrationTestCase
     public function testNotListedValueInEnumArray(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Case "unknown_case" is not listed in enum "Doctrine\Tests\Models\Enums\Unit"');
+        $this->expectExceptionMessage('Case "unknown_case" is not listed in enum "' . Unit::class . '"');
         $rsm = new ResultSetMapping();
         $rsm->addEntityResult(Scale::class, 's');
         $rsm->addFieldResult('s', 's__id', 'id');

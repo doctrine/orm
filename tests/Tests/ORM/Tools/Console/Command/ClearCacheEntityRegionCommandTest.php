@@ -66,7 +66,7 @@ class ClearCacheEntityRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Clearing second-level cache for entity "Doctrine\Tests\Models\Cache\Country"',
+            'Clearing second-level cache for entity "' . Country::class . '"',
             $tester,
         );
     }
@@ -86,7 +86,7 @@ class ClearCacheEntityRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Clearing second-level cache entry for entity "Doctrine\Tests\Models\Cache\Country" identified by "1"',
+            'Clearing second-level cache entry for entity "' . Country::class . '" identified by "1"',
             $tester,
         );
     }
@@ -106,7 +106,7 @@ class ClearCacheEntityRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Flushing cache provider configured for entity named "Doctrine\Tests\Models\Cache\Country"',
+            'Flushing cache provider configured for entity named "' . Country::class . '"',
             $tester,
         );
     }

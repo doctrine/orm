@@ -39,7 +39,7 @@ class GH8011Test extends OrmFunctionalTestCase
     public function testOrderWithArithmeticExpressionWithSingleValuedPathExpression(): void
     {
         $dql = 'SELECT p ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY p.id + p.id ASC';
 
         /** @var CompanyEmployee[] $result */
@@ -53,7 +53,7 @@ class GH8011Test extends OrmFunctionalTestCase
     public function testOrderWithArithmeticExpressionWithLiteralAndSingleValuedPathExpression(): void
     {
         $dql = 'SELECT p ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY 1 + p.id ASC';
 
         /** @var CompanyEmployee[] $result */
@@ -67,7 +67,7 @@ class GH8011Test extends OrmFunctionalTestCase
     public function testOrderWithArithmeticExpressionWithLiteralAndSingleValuedPathExpression2(): void
     {
         $dql = 'SELECT p ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY ((1 + p.id)) ASC';
 
         /** @var CompanyEmployee[] $result */
@@ -81,7 +81,7 @@ class GH8011Test extends OrmFunctionalTestCase
     public function testOrderWithArithmeticExpressionWithSingleValuedPathExpressionAndLiteral(): void
     {
         $dql = 'SELECT p ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY p.id + 1 ASC';
 
         /** @var CompanyEmployee[] $result */
@@ -97,7 +97,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY s + 1 DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -113,7 +113,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY ((s + 1)) DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -129,7 +129,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY 1 + s DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -145,7 +145,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY ((1 + s)) DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -161,7 +161,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY s + p.id DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -177,7 +177,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY ((s + p.id)) DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -193,7 +193,7 @@ class GH8011Test extends OrmFunctionalTestCase
         $this->skipIfPostgres(__FUNCTION__);
 
         $dql = 'SELECT p, p.salary AS HIDDEN s ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY p.id + s DESC';
 
         /** @var CompanyEmployee[] $result */
@@ -207,7 +207,7 @@ class GH8011Test extends OrmFunctionalTestCase
     public function testOrderWithArithmeticExpressionWithLiteralAndResultVariableUsingHiddenResultVariable(): void
     {
         $dql = 'SELECT p, 1 + p.salary AS HIDDEN _order ' .
-               'FROM Doctrine\Tests\Models\Company\CompanyEmployee p ' .
+               'FROM ' . CompanyEmployee::class . ' p ' .
                'ORDER BY _order DESC';
 
         /** @var CompanyEmployee[] $result */

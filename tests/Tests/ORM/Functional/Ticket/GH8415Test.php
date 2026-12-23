@@ -35,7 +35,7 @@ class GH8415Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('SELECT leaf FROM Doctrine\Tests\ORM\Functional\Ticket\GH8415LeafClass leaf JOIN leaf.target t');
+        $query  = $this->_em->createQuery('SELECT leaf FROM ' . GH8415LeafClass::class . ' leaf JOIN leaf.target t');
         $result = $query->getOneOrNullResult();
 
         $this->assertInstanceOf(GH8415LeafClass::class, $result);

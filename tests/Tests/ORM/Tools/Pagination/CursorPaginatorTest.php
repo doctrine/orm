@@ -18,6 +18,7 @@ use Doctrine\ORM\Tools\Pagination\Cursor;
 use Doctrine\ORM\Tools\Pagination\CursorItem;
 use Doctrine\ORM\Tools\Pagination\CursorPaginator;
 use Doctrine\ORM\Tools\Pagination\Exception\InvalidCursor;
+use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmTestCase;
 use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -100,10 +101,10 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $otherQuery = new Query($this->em);
-        $otherQuery->setDQL('SELECT b FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost b ORDER BY b.id ASC');
+        $otherQuery->setDQL('SELECT b FROM ' . BlogPost::class . ' b ORDER BY b.id ASC');
 
         $paginator = new CursorPaginator(10, queryProducesDuplicates: false);
 
@@ -124,7 +125,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(3, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -141,7 +142,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -158,7 +159,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -174,7 +175,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -190,7 +191,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -206,7 +207,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -225,7 +226,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(1, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -245,7 +246,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(1, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -263,7 +264,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $cursor = (new Cursor(['p__id' => 1], true))->encodeToString();
         $page   = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, $cursor);
@@ -278,7 +279,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -298,7 +299,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -321,7 +322,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -343,7 +344,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -363,7 +364,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -382,7 +383,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $cursor = new Cursor(['p.id' => 1], true);
         $page   = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, $cursor);
@@ -398,7 +399,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, '');
 
@@ -418,7 +419,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $previousCursor = (new Cursor(['p__id' => 3], false))->encodeToString();
 
@@ -434,7 +435,7 @@ class CursorPaginatorTest extends OrmTestCase
     public function testPaginateThrowsInvalidCursorForNonStringNonCursorNonNull(): void
     {
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $this->expectException(InvalidCursor::class);
         (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, ['injected' => 'array']);
@@ -455,7 +456,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false, useOutputWalkers: false))
             ->paginate($query, null);
@@ -471,7 +472,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->expects(self::exactly(2))->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false, useOutputWalkers: false))
             ->paginate($query, null);
@@ -488,7 +489,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
         $query->setHint('custom.hint', 'custom_value');
 
         $page = (new CursorPaginator(10, queryProducesDuplicates: false))->paginate($query, null);
@@ -513,7 +514,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->willReturn($result);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT b FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost b ORDER BY b.author ASC');
+        $query->setDQL('SELECT b FROM ' . BlogPost::class . ' b ORDER BY b.author ASC');
 
         $page = (new CursorPaginator(1, queryProducesDuplicates: false))->paginate($query, null);
 
@@ -534,7 +535,7 @@ class CursorPaginatorTest extends OrmTestCase
         $this->em->getConfiguration()->setQueryCache($queryCache);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id ASC');
+        $query->setDQL('SELECT p FROM ' . BlogPost::class . ' p ORDER BY p.id ASC');
 
         $paginator = new CursorPaginator(10, queryProducesDuplicates: false);
 

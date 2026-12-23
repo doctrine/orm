@@ -19,7 +19,7 @@ class DDC12272Test extends TestCase
 {
     public function testColumnAliasUsesPlatformIdentifierFolding(): void
     {
-        $foldingClass = 'Doctrine\DBAL\Schema\Name\UnquotedIdentifierFolding';
+        $foldingClass = UnquotedIdentifierFolding::class;
 
         if (! class_exists($foldingClass)) {
             self::markTestSkipped('The DBAL version does not expose identifier folding.');

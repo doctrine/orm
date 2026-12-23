@@ -96,7 +96,7 @@ class ProxiesLikeEntitiesTest extends OrmFunctionalTestCase
         $proxy->id = $this->user->getId();
         $result    = $this
             ->_em
-            ->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u = ?1')
+            ->createQuery('SELECT u FROM ' . CmsUser::class . ' u WHERE u = ?1')
             ->setParameter(1, $proxy)
             ->getSingleResult();
         self::assertSame($this->user->getId(), $result->getId());
@@ -126,7 +126,7 @@ class ProxiesLikeEntitiesTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $result = $this->_em
-            ->createQuery('SELECT u FROM Doctrine\Tests\Proxies\__CG__\Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = ?1')
+            ->createQuery('SELECT u FROM ' . CmsUserProxy::class . ' u WHERE u.id = ?1')
             ->setParameter(1, $this->user->getId())
             ->getSingleResult();
 
@@ -136,6 +136,6 @@ class ProxiesLikeEntitiesTest extends OrmFunctionalTestCase
 
     protected function tearDown(): void
     {
-        $this->_em->createQuery('DELETE FROM Doctrine\Tests\Models\CMS\CmsUser u')->execute();
+        $this->_em->createQuery('DELETE FROM ' . CmsUser::class . ' u')->execute();
     }
 }

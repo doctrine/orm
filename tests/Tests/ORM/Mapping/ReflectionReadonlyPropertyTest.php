@@ -42,7 +42,7 @@ class ReflectionReadonlyPropertyTest extends TestCase
         $reflection->setValue($author, 'John Doe');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Attempting to change readonly property Doctrine\Tests\Models\ReadonlyProperties\Author::$name.');
+        $this->expectExceptionMessage('Attempting to change readonly property ' . Author::class . '::$name.');
         $reflection->setValue($author, 'Jane Doe');
     }
 

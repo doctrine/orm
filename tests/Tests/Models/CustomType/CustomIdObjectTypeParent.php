@@ -18,7 +18,7 @@ use Doctrine\Tests\DbalTypes\CustomIdObject;
 class CustomIdObjectTypeParent
 {
     /** @phpstan-var Collection<int, CustomIdObjectTypeChild> */
-    #[OneToMany(targetEntity: 'Doctrine\Tests\Models\CustomType\CustomIdObjectTypeChild', cascade: ['persist', 'remove'], mappedBy: 'parent')]
+    #[OneToMany(targetEntity: CustomIdObjectTypeChild::class, cascade: ['persist', 'remove'], mappedBy: 'parent')]
     public $children;
 
     public function __construct(

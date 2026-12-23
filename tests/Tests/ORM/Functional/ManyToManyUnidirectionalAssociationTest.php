@@ -73,7 +73,7 @@ class ManyToManyUnidirectionalAssociationTest extends AbstractManyToManyAssociat
     {
         $this->createFixture();
 
-        $query      = $this->_em->createQuery('SELECT c, p FROM Doctrine\Tests\Models\ECommerce\ECommerceCart c LEFT JOIN c.products p ORDER BY c.id, p.id');
+        $query      = $this->_em->createQuery('SELECT c, p FROM ' . ECommerceCart::class . ' c LEFT JOIN c.products p ORDER BY c.id, p.id');
         $result     = $query->getResult();
         $firstCart  = $result[0];
         $products   = $firstCart->getProducts();
@@ -92,7 +92,7 @@ class ManyToManyUnidirectionalAssociationTest extends AbstractManyToManyAssociat
         $metadata                                         = $this->_em->getClassMetadata(ECommerceCart::class);
         $metadata->associationMappings['products']->fetch = ClassMetadata::FETCH_LAZY;
 
-        $query      = $this->_em->createQuery('SELECT c FROM Doctrine\Tests\Models\ECommerce\ECommerceCart c');
+        $query      = $this->_em->createQuery('SELECT c FROM ' . ECommerceCart::class . ' c');
         $result     = $query->getResult();
         $firstCart  = $result[0];
         $products   = $firstCart->getProducts();

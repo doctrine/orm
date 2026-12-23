@@ -31,7 +31,7 @@ class Ticket4646InstanceOfParametricTest extends OrmFunctionalTestCase
         $this->_em->persist(new PersonTicket4646Parametric());
         $this->_em->persist(new EmployeeTicket4646Parametric());
         $this->_em->flush();
-        $dql   = 'SELECT p FROM Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Parametric p
+        $dql   = 'SELECT p FROM ' . PersonTicket4646Parametric::class . ' p
                 WHERE p INSTANCE OF :parameter';
         $query = $this->_em->createQuery($dql);
         $query->setParameter(
@@ -48,7 +48,7 @@ class Ticket4646InstanceOfParametricTest extends OrmFunctionalTestCase
 #[Entity]
 #[InheritanceType(value: 'JOINED')]
 #[DiscriminatorColumn(name: 'kind', type: 'string')]
-#[DiscriminatorMap(value: ['person' => 'Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Parametric', 'employee' => 'Doctrine\Tests\ORM\Functional\Ticket\EmployeeTicket4646Parametric'])]
+#[DiscriminatorMap(value: ['person' => self::class, 'employee' => EmployeeTicket4646Parametric::class])]
 class PersonTicket4646Parametric
 {
     #[Id]

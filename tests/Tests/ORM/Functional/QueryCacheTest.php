@@ -9,6 +9,7 @@ use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Exec\AbstractSqlExecutor;
 use Doctrine\ORM\Query\Exec\SqlFinalizer;
 use Doctrine\ORM\Query\ParserResult;
+use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Depends;
 use Psr\Cache\CacheItemInterface;
@@ -29,7 +30,7 @@ class QueryCacheTest extends OrmFunctionalTestCase
 
     public function testQueryCacheDependsOnHints(): array
     {
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $cache = new ArrayAdapter();
         $query->setQueryCache($cache);
@@ -93,7 +94,7 @@ class QueryCacheTest extends OrmFunctionalTestCase
     {
         $this->_em->getConfiguration()->setQueryCache($this->createStub(CacheItemPoolInterface::class));
 
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $cache = $this->createMock(CacheItemPoolInterface::class);
         $query->setQueryCache($cache);
@@ -122,7 +123,7 @@ class QueryCacheTest extends OrmFunctionalTestCase
     {
         $this->_em->getConfiguration()->setQueryCache($this->createStub(CacheItemPoolInterface::class));
 
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $sqlExecutorStub = new class extends AbstractSqlExecutor {
             public function execute(Connection $conn, array $params, array $types): int

@@ -11,6 +11,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Tools\Debug;
+use Doctrine\Tests\ORM\Tools\TestAsset\ChildClass;
+use Doctrine\Tests\ORM\Tools\TestAsset\ChildWithSameAttributesClass;
+use Doctrine\Tests\ORM\Tools\TestAsset\ParentClass;
 use Doctrine\Tests\OrmTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
@@ -131,10 +134,10 @@ class DebugTest extends OrmTestCase
                 [
                     'parentPublicAttribute' => 1,
                     'parentProtectedAttribute:protected' => 2,
-                    'parentPrivateAttribute:Doctrine\Tests\ORM\Tools\TestAsset\ParentClass:private' => 3,
+                    'parentPrivateAttribute:' . ParentClass::class . ':private' => 3,
                     'childPublicAttribute' => 4,
                     'childProtectedAttribute:protected' => 5,
-                    'childPrivateAttribute:Doctrine\Tests\ORM\Tools\TestAsset\ChildClass:private' => 6,
+                    'childPrivateAttribute:' . ChildClass::class . ':private' => 6,
                 ],
             ],
             'same-attributes' => [
@@ -142,8 +145,8 @@ class DebugTest extends OrmTestCase
                 [
                     'parentPublicAttribute' => 4,
                     'parentProtectedAttribute:protected' => 5,
-                    'parentPrivateAttribute:Doctrine\Tests\ORM\Tools\TestAsset\ParentClass:private' => 3,
-                    'parentPrivateAttribute:Doctrine\Tests\ORM\Tools\TestAsset\ChildWithSameAttributesClass:private' => 6,
+                    'parentPrivateAttribute:' . ParentClass::class . ':private' => 3,
+                    'parentPrivateAttribute:' . ChildWithSameAttributesClass::class . ':private' => 6,
                 ],
             ],
         ];

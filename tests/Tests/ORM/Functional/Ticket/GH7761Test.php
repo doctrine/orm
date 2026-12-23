@@ -85,7 +85,7 @@ class GH7761Entity
     #[JoinTable(name: 'gh7761_to_child')]
     #[JoinColumn(name: 'entity_id')]
     #[InverseJoinColumn(name: 'child_id')]
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\ORM\Functional\Ticket\GH7761ChildEntity', cascade: ['all'])]
+    #[ManyToMany(targetEntity: GH7761ChildEntity::class, cascade: ['all'])]
     public $children;
 
     public function __construct()

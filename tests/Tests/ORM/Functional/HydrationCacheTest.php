@@ -33,7 +33,7 @@ class HydrationCacheTest extends OrmFunctionalTestCase
     {
         $cache = new ArrayAdapter();
 
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\Cms\CmsUser u';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u';
 
         $this->_em->createQuery($dql)
                   ->setHydrationCacheProfile(new QueryCacheProfile(0, null, $cache))
@@ -74,7 +74,7 @@ class HydrationCacheTest extends OrmFunctionalTestCase
     {
         $cache = new ArrayAdapter();
 
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\Cms\CmsUser u WHERE u.id = ?1';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id = ?1';
         $query = $this->_em->createQuery($dql)
             ->setParameter(1, 1)
             ->setHydrationCacheProfile(new QueryCacheProfile(0, null, $cache));

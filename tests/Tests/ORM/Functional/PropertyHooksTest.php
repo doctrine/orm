@@ -96,7 +96,7 @@ class PropertyHooksTest extends OrmFunctionalTestCase
     public function testMappingVirtualPropertyIsNotSupported(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Mapping virtual property "fullName" on entity "Doctrine\Tests\Models\PropertyHooks\MappingVirtualProperty" is not allowed.');
+        $this->expectExceptionMessage('Mapping virtual property "fullName" on entity "' . MappingVirtualProperty::class . '" is not allowed.');
 
         $this->_em->getClassMetadata(MappingVirtualProperty::class);
     }

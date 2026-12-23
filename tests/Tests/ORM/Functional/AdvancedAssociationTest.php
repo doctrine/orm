@@ -76,7 +76,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         // test2 - eager load in DQL query
-        $query = $this->_em->createQuery('SELECT p,t FROM Doctrine\Tests\ORM\Functional\Phrase p JOIN p.type t');
+        $query = $this->_em->createQuery('SELECT p,t FROM ' . Phrase::class . ' p JOIN p.type t');
         $res   = $query->getResult();
         self::assertCount(1, $res);
         self::assertInstanceOf(PhraseType::class, $res[0]->getType());
@@ -90,7 +90,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         // test2 - eager load in DQL query with double-join back and forth
-        $query = $this->_em->createQuery('SELECT p,t,pp FROM Doctrine\Tests\ORM\Functional\Phrase p JOIN p.type t JOIN t.phrases pp');
+        $query = $this->_em->createQuery('SELECT p,t,pp FROM ' . Phrase::class . ' p JOIN p.type t JOIN t.phrases pp');
         $res   = $query->getResult();
         self::assertCount(1, $res);
         self::assertInstanceOf(PhraseType::class, $res[0]->getType());
@@ -108,7 +108,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         // test4 - lazy-loading after DQL query
-        $query       = $this->_em->createQuery('SELECT p FROM Doctrine\Tests\ORM\Functional\Phrase p');
+        $query       = $this->_em->createQuery('SELECT p FROM ' . Phrase::class . ' p');
         $res         = $query->getResult();
         $definitions = $res[0]->getDefinitions();
 
@@ -138,7 +138,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         // test5 ManyToMany
-        $query = $this->_em->createQuery('SELECT l FROM Doctrine\Tests\ORM\Functional\Lemma l');
+        $query = $this->_em->createQuery('SELECT l FROM ' . Lemma::class . ' l');
         $res   = $query->getResult();
         $types = $res[0]->getTypes();
 

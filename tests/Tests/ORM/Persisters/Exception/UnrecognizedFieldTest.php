@@ -13,7 +13,7 @@ class UnrecognizedFieldTest extends TestCase
     public function testByFullyQualifiedName(): void
     {
         static::expectException(UnrecognizedField::class);
-        static::expectExceptionMessage('Unrecognized field: Doctrine\Tests\Models\Taxi\Car::$color');
+        static::expectExceptionMessage('Unrecognized field: ' . Car::class . '::$color');
 
         throw UnrecognizedField::byFullyQualifiedName(Car::class, 'color');
     }

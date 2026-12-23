@@ -78,12 +78,12 @@ class CascadeRemoveOrderEntityO
     #[GeneratedValue]
     private int $id;
 
-    #[OneToOne(targetEntity: 'Doctrine\Tests\ORM\Functional\CascadeRemoveOrderEntityG')]
+    #[OneToOne(targetEntity: CascadeRemoveOrderEntityG::class)]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private CascadeRemoveOrderEntityG|null $oneToOneG = null;
 
     /** @phpstan-var Collection<int, CascadeRemoveOrderEntityG> */
-    #[OneToMany(targetEntity: 'Doctrine\Tests\ORM\Functional\CascadeRemoveOrderEntityG', mappedBy: 'ownerO', cascade: ['persist', 'remove'])]
+    #[OneToMany(targetEntity: CascadeRemoveOrderEntityG::class, mappedBy: 'ownerO', cascade: ['persist', 'remove'])]
     private $oneToManyG;
 
     public function __construct()
@@ -127,7 +127,7 @@ class CascadeRemoveOrderEntityG
     private int $id;
 
     public function __construct(
-        #[ManyToOne(targetEntity: 'Doctrine\Tests\ORM\Functional\CascadeRemoveOrderEntityO', inversedBy: 'oneToMany')]
+        #[ManyToOne(targetEntity: CascadeRemoveOrderEntityO::class, inversedBy: 'oneToMany')]
         private CascadeRemoveOrderEntityO $ownerO,
         private int $position = 1,
     ) {

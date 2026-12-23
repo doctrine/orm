@@ -19,7 +19,7 @@ class CustomIdObjectTypeChild
         #[Id]
         #[Column(type: 'CustomIdObject', length: 255)]
         public CustomIdObject $id,
-        #[ManyToOne(targetEntity: 'Doctrine\Tests\Models\CustomType\CustomIdObjectTypeParent', inversedBy: 'children')]
+        #[ManyToOne(targetEntity: CustomIdObjectTypeParent::class, inversedBy: 'children')]
         public CustomIdObjectTypeParent $parent,
     ) {
     }

@@ -115,13 +115,13 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new ' . CmsUserDTO::class . '(
                     u.name,
                     e.email,
                     a.city
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -156,13 +156,13 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new ' . CmsUserDTO::class . '(
                     u.name,
                     e.email,
                     a.city
                 ) as cmsUser
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -198,7 +198,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
             SELECT
                 new CmsUserDTO(u.name, e.email, a.city)
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -350,14 +350,14 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new ' . CmsUserDTO::class . '(
                     u.name,
                     e.email,
                     a.city,
                     a.id + u.id
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -410,14 +410,14 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new ' . CmsUserDTO::class . '(
                     u.name,
                     e.email,
                     a.city,
                     COUNT(p)
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -470,14 +470,14 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new ' . CmsUserDTO::class . '(
                     u.name,
                     e.email,
                     a.city,
                     COUNT(p) + u.id
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -539,7 +539,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     a.city
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -590,7 +590,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     a.city
                 ) as cmsAddress
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -641,7 +641,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     a.city
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -693,7 +693,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 ),
                 u.status
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -749,7 +749,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 ) as cmsAddress,
                 u.status as cmsUserStatus
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -805,7 +805,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 ),
                 u.status
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -862,7 +862,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -923,7 +923,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status as cmsUserStatus,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -984,7 +984,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1034,7 +1034,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'\InvalidClass(u.name)\': Error: Class "\InvalidClass" is not defined.');
-        $dql = 'SELECT new \InvalidClass(u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql = 'SELECT new \InvalidClass(u.name) FROM ' . CmsUser::class . ' u';
         $this->_em->createQuery($dql)->getResult();
     }
 
@@ -1042,23 +1042,23 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'\stdClass(u.name)\': Error: Class "\stdClass" has not a valid constructor.');
-        $dql = 'SELECT new \stdClass(u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql = 'SELECT new \stdClass(u.name) FROM ' . CmsUser::class . ' u';
         $this->_em->createQuery($dql)->getResult();
     }
 
     public function testInvalidClassWithoutConstructorException(): void
     {
         $this->expectException(QueryException::class);
-        $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'Doctrine\Tests\ORM\Functional\ClassWithTooMuchArgs(u.name)\': Error: Number of arguments does not match with "Doctrine\Tests\ORM\Functional\ClassWithTooMuchArgs" constructor declaration.');
-        $dql = 'SELECT new Doctrine\Tests\ORM\Functional\ClassWithTooMuchArgs(u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'' . ClassWithTooMuchArgs::class . '(u.name)\': Error: Number of arguments does not match with "' . ClassWithTooMuchArgs::class . '" constructor declaration.');
+        $dql = 'SELECT new ' . ClassWithTooMuchArgs::class . '(u.name) FROM ' . CmsUser::class . ' u';
         $this->_em->createQuery($dql)->getResult();
     }
 
     public function testClassCantBeInstantiatedException(): void
     {
         $this->expectException(QueryException::class);
-        $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'Doctrine\Tests\ORM\Functional\ClassWithPrivateConstructor(u.name)\': Error: Class "Doctrine\Tests\ORM\Functional\ClassWithPrivateConstructor" can not be instantiated.');
-        $dql = 'SELECT new Doctrine\Tests\ORM\Functional\ClassWithPrivateConstructor(u.name) FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $this->expectExceptionMessage('[Semantical Error] line 0, col 11 near \'' . ClassWithPrivateConstructor::class . '(u.name)\': Error: Class "' . ClassWithPrivateConstructor::class . '" can not be instantiated.');
+        $dql = 'SELECT new ' . ClassWithPrivateConstructor::class . '(u.name) FROM ' . CmsUser::class . ' u';
         $this->_em->createQuery($dql)->getResult();
     }
 
@@ -1084,7 +1084,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1159,7 +1159,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1225,7 +1225,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     )
                 ) as user
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1282,7 +1282,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     e.email
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1343,7 +1343,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     e.email
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1393,7 +1393,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     )
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1447,7 +1447,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     ) as dumb
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1501,7 +1501,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     ) as dumb
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1555,7 +1555,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                     ) as dumb
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             LEFT JOIN
                 u.email e
             LEFT JOIN
@@ -1696,7 +1696,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1865,7 +1865,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1931,7 +1931,7 @@ class NewOperatorTest extends OrmFunctionalTestCase
                 u.status,
                 u.username as cmsUserUsername
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u
+                ' . CmsUser::class . ' u
             JOIN
                 u.email e
             JOIN
@@ -1989,12 +1989,12 @@ class NewOperatorTest extends OrmFunctionalTestCase
     {
         $dql = '
             SELECT
-                new named Doctrine\Tests\Models\CMS\CmsUserDTO(
+                new named ' . CmsUserDTO::class . '(
                     u.name,
                     u.username AS name
                 )
             FROM
-                Doctrine\Tests\Models\CMS\CmsUser u';
+                ' . CmsUser::class . ' u';
 
         $this->expectException(DuplicateFieldException::class);
         $this->expectExceptionMessage('Name "name" for "u.username AS name" already in use.');

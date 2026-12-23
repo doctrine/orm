@@ -77,7 +77,7 @@ class Lexer extends AbstractLexer
 
             // Recognize identifiers, aliased or qualified names
             case ctype_alpha($value[0]) || $value[0] === '_' || $value[0] === '\\':
-                $name = 'Doctrine\ORM\Query\TokenType::T_' . strtoupper($value);
+                $name = TokenType::class . '::T_' . strtoupper($value);
 
                 if (defined($name)) {
                     $type = constant($name);

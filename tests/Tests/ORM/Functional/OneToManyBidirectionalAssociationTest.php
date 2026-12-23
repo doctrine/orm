@@ -82,7 +82,7 @@ class OneToManyBidirectionalAssociationTest extends OrmFunctionalTestCase
     public function testEagerLoadsOneToManyAssociation(): void
     {
         $this->createFixture();
-        $query   = $this->_em->createQuery('select p, f from Doctrine\Tests\Models\ECommerce\ECommerceProduct p join p.features f');
+        $query   = $this->_em->createQuery('select p, f from ' . ECommerceProduct::class . ' p join p.features f');
         $result  = $query->getResult();
         $product = $result[0];
 
@@ -102,7 +102,7 @@ class OneToManyBidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query    = $this->_em->createQuery('select p from Doctrine\Tests\Models\ECommerce\ECommerceProduct p');
+        $query    = $this->_em->createQuery('select p from ' . ECommerceProduct::class . ' p');
         $result   = $query->getResult();
         $product  = $result[0];
         $features = $product->getFeatures();
@@ -121,7 +121,7 @@ class OneToManyBidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query    = $this->_em->createQuery('select f from Doctrine\Tests\Models\ECommerce\ECommerceFeature f');
+        $query    = $this->_em->createQuery('select f from ' . ECommerceFeature::class . ' f');
         $features = $query->getResult();
 
         $product = $features[0]->getProduct();
@@ -135,7 +135,7 @@ class OneToManyBidirectionalAssociationTest extends OrmFunctionalTestCase
     {
         $this->createFixture();
 
-        $query    = $this->_em->createQuery('select f,p from Doctrine\Tests\Models\ECommerce\ECommerceFeature f join f.product p');
+        $query    = $this->_em->createQuery('select f,p from ' . ECommerceFeature::class . ' f join f.product p');
         $features = $query->getResult();
 
         $product = $features[0]->getProduct();
@@ -153,7 +153,7 @@ class OneToManyBidirectionalAssociationTest extends OrmFunctionalTestCase
 
     public function testJoinFromOwningSide(): void
     {
-        $query    = $this->_em->createQuery('select f,p from Doctrine\Tests\Models\ECommerce\ECommerceFeature f join f.product p');
+        $query    = $this->_em->createQuery('select f,p from ' . ECommerceFeature::class . ' f join f.product p');
         $features = $query->getResult();
         self::assertCount(0, $features);
     }

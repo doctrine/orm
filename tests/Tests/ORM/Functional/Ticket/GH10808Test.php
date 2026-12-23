@@ -38,7 +38,7 @@ class GH10808Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $query = $this->_em->createQuery(
-            'SELECT appointment from Doctrine\Tests\ORM\Functional\Ticket\GH10808Appointment appointment
+            'SELECT appointment from ' . GH10808Appointment::class . ' appointment
                JOIN appointment.child appointment_child',
         );
 

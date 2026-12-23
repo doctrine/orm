@@ -36,8 +36,8 @@ class Ticket4646InstanceOfWithMultipleParametersTest extends OrmFunctionalTestCa
         $this->_em->persist(new InternTicket4646Multiple());
         $this->_em->flush();
 
-        $dql    = 'SELECT p FROM Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Multiple p
-                WHERE p INSTANCE OF (Doctrine\Tests\ORM\Functional\Ticket\EmployeeTicket4646Multiple, Doctrine\Tests\ORM\Functional\Ticket\InternTicket4646Multiple)';
+        $dql    = 'SELECT p FROM ' . PersonTicket4646Multiple::class . ' p
+                WHERE p INSTANCE OF (' . EmployeeTicket4646Multiple::class . ', ' . InternTicket4646Multiple::class . ')';
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
 
@@ -50,7 +50,7 @@ class Ticket4646InstanceOfWithMultipleParametersTest extends OrmFunctionalTestCa
 #[Entity]
 #[InheritanceType(value: 'JOINED')]
 #[DiscriminatorColumn(name: 'kind', type: 'string')]
-#[DiscriminatorMap(value: ['person' => 'Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Multiple', 'employee' => 'Doctrine\Tests\ORM\Functional\Ticket\EmployeeTicket4646Multiple', 'manager' => 'Doctrine\Tests\ORM\Functional\Ticket\ManagerTicket4646Multiple', 'intern' => 'Doctrine\Tests\ORM\Functional\Ticket\InternTicket4646Multiple'])]
+#[DiscriminatorMap(value: ['person' => self::class, 'employee' => EmployeeTicket4646Multiple::class, 'manager' => ManagerTicket4646Multiple::class, 'intern' => InternTicket4646Multiple::class])]
 class PersonTicket4646Multiple
 {
     #[Id]

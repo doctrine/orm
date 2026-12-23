@@ -72,7 +72,7 @@ class CompositePrimaryKeyTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dql = 'SELECT t FROM Doctrine\Tests\Models\Navigation\NavPhotos t WHERE t.poi = ?1';
+        $dql = 'SELECT t FROM ' . NavPhotos::class . ' t WHERE t.poi = ?1';
 
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('A single-valued association path expression to an entity with a composite primary key is not supported.');
@@ -118,7 +118,7 @@ class CompositePrimaryKeyTest extends OrmFunctionalTestCase
         $this->putGermanysBrandenburderTor();
         $this->putTripAroundEurope();
 
-        $dql   = 'SELECT t, p, c FROM Doctrine\Tests\Models\Navigation\NavTour t ' .
+        $dql   = 'SELECT t, p, c FROM ' . NavTour::class . ' t ' .
                'INNER JOIN t.pois p INNER JOIN p.country c';
         $tours = $this->_em->createQuery($dql)->getResult();
 
@@ -140,7 +140,7 @@ class CompositePrimaryKeyTest extends OrmFunctionalTestCase
         $this->putGermanysBrandenburderTor();
         $this->putTripAroundEurope();
 
-        $dql   = 'SELECT t FROM Doctrine\Tests\Models\Navigation\NavTour t, Doctrine\Tests\Models\Navigation\NavPointOfInterest p ' .
+        $dql   = 'SELECT t FROM ' . NavTour::class . ' t, ' . NavPointOfInterest::class . ' p ' .
                'WHERE p MEMBER OF t.pois';
         $tours = $this->_em->createQuery($dql)
                            ->getResult();
@@ -155,7 +155,7 @@ class CompositePrimaryKeyTest extends OrmFunctionalTestCase
     public function testSpecifyUnknownIdentifierPrimaryKeyFails(): void
     {
         $this->expectException(MissingIdentifierField::class);
-        $this->expectExceptionMessage('The identifier long is missing for a query of Doctrine\Tests\Models\Navigation\NavPointOfInterest');
+        $this->expectExceptionMessage('The identifier long is missing for a query of ' . NavPointOfInterest::class);
 
         $poi = $this->_em->find(NavPointOfInterest::class, ['key1' => 100]);
     }

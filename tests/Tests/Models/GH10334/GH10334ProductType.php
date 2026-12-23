@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping\OneToMany;
 class GH10334ProductType
 {
     #[Id]
-    #[Column(type: 'string', enumType: 'Doctrine\Tests\Models\GH10334\GH10334ProductTypeId', length: 255)]
+    #[Column(type: 'string', enumType: GH10334ProductTypeId::class, length: 255)]
     protected GH10334ProductTypeId $id;
 
     #[Column(type: 'float')]

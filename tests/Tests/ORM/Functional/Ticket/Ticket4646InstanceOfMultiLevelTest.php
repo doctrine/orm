@@ -34,8 +34,8 @@ class Ticket4646InstanceOfMultiLevelTest extends OrmFunctionalTestCase
         $this->_em->persist(new EngineerTicket4646MultiLevel());
         $this->_em->flush();
 
-        $dql    = 'SELECT p FROM Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646MultiLevel p
-                WHERE p INSTANCE OF Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646MultiLevel';
+        $dql    = 'SELECT p FROM ' . PersonTicket4646MultiLevel::class . ' p
+                WHERE p INSTANCE OF ' . PersonTicket4646MultiLevel::class;
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
 
@@ -48,7 +48,7 @@ class Ticket4646InstanceOfMultiLevelTest extends OrmFunctionalTestCase
 #[Entity]
 #[InheritanceType(value: 'JOINED')]
 #[DiscriminatorColumn(name: 'kind', type: 'string')]
-#[DiscriminatorMap(value: ['person' => 'Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646MultiLevel', 'employee' => 'Doctrine\Tests\ORM\Functional\Ticket\EmployeeTicket4646MultiLevel', 'engineer' => 'Doctrine\Tests\ORM\Functional\Ticket\EngineerTicket4646MultiLevel'])]
+#[DiscriminatorMap(value: ['person' => self::class, 'employee' => EmployeeTicket4646MultiLevel::class, 'engineer' => EngineerTicket4646MultiLevel::class])]
 class PersonTicket4646MultiLevel
 {
     #[Id]

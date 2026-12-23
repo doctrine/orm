@@ -70,7 +70,7 @@ class ClearCacheCollectionRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Clearing second-level cache for collection "Doctrine\Tests\Models\Cache\State#cities"',
+            'Clearing second-level cache for collection "' . State::class . '#cities"',
             $tester,
         );
     }
@@ -91,7 +91,7 @@ class ClearCacheCollectionRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Clearing second-level cache entry for collection "Doctrine\Tests\Models\Cache\State#cities" owner entity identified by "1"',
+            'Clearing second-level cache entry for collection "' . State::class . '#cities" owner entity identified by "1"',
             $tester,
         );
     }
@@ -112,7 +112,7 @@ class ClearCacheCollectionRegionCommandTest extends OrmFunctionalTestCase
         );
 
         self::assertUnwrappedDisplayContainsString(
-            'Flushing cache provider configured for "Doctrine\Tests\Models\Cache\State#cities"',
+            'Flushing cache provider configured for "' . State::class . '#cities"',
             $tester,
         );
     }

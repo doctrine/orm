@@ -51,7 +51,7 @@ class DDC199Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query  = $this->_em->createQuery('select e,r from Doctrine\Tests\ORM\Functional\Ticket\DDC199ParentClass e join e.relatedEntities r');
+        $query  = $this->_em->createQuery('select e,r from ' . DDC199ParentClass::class . ' e join e.relatedEntities r');
         $result = $query->getResult();
 
         self::assertCount(1, $result);

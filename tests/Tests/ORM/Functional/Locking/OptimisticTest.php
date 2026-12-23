@@ -69,7 +69,7 @@ class OptimisticTest extends OrmFunctionalTestCase
     #[Depends('testJoinedChildInsertSetsInitialVersionValue')]
     public function testJoinedChildFailureThrowsException(OptimisticJoinedChild $child): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Locking\OptimisticJoinedChild t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . OptimisticJoinedChild::class . ' t WHERE t.id = :id');
 
         $q->setParameter('id', $child->id);
 
@@ -108,7 +108,7 @@ class OptimisticTest extends OrmFunctionalTestCase
     #[Depends('testJoinedParentInsertSetsInitialVersionValue')]
     public function testJoinedParentFailureThrowsException(OptimisticJoinedParent $parent): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Locking\OptimisticJoinedParent t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . OptimisticJoinedParent::class . ' t WHERE t.id = :id');
 
         $q->setParameter('id', $parent->id);
 
@@ -166,7 +166,7 @@ class OptimisticTest extends OrmFunctionalTestCase
     #[Depends('testStandardInsertSetsInitialVersionValue')]
     public function testStandardFailureThrowsException(OptimisticStandard $entity): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Locking\OptimisticStandard t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . OptimisticStandard::class . ' t WHERE t.id = :id');
 
         $q->setParameter('id', $entity->id);
 
@@ -223,7 +223,7 @@ class OptimisticTest extends OrmFunctionalTestCase
     #[Depends('testOptimisticTimestampSetsDefaultValue')]
     public function testOptimisticTimestampFailureThrowsException(OptimisticTimestamp $entity): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Locking\OptimisticTimestamp t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . OptimisticTimestamp::class . ' t WHERE t.id = :id');
 
         $q->setParameter('id', $entity->id);
 
@@ -253,7 +253,7 @@ class OptimisticTest extends OrmFunctionalTestCase
     #[Depends('testOptimisticTimestampSetsDefaultValue')]
     public function testOptimisticTimestampLockFailureThrowsException(OptimisticTimestamp $entity): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Locking\OptimisticTimestamp t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . OptimisticTimestamp::class . ' t WHERE t.id = :id');
 
         $q->setParameter('id', $entity->id);
 

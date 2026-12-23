@@ -218,7 +218,7 @@ class AttributeDriver implements MappingDriver
             $cacheAttribute = $classAttributes[Mapping\Cache::class];
             $cacheMap       = [
                 'region' => $cacheAttribute->region,
-                'usage'  => constant('Doctrine\ORM\Mapping\ClassMetadata::CACHE_USAGE_' . $cacheAttribute->usage),
+                'usage'  => constant(ClassMetadata::class . '::CACHE_USAGE_' . $cacheAttribute->usage),
             ];
 
             $metadata->enableCache($cacheMap);
@@ -233,7 +233,7 @@ class AttributeDriver implements MappingDriver
             $inheritanceTypeAttribute = $classAttributes[Mapping\InheritanceType::class];
 
             $metadata->setInheritanceType(
-                constant('Doctrine\ORM\Mapping\ClassMetadata::INHERITANCE_TYPE_' . $inheritanceTypeAttribute->value),
+                constant(ClassMetadata::class . '::INHERITANCE_TYPE_' . $inheritanceTypeAttribute->value),
             );
 
             if ($metadata->inheritanceType !== ClassMetadata::INHERITANCE_TYPE_NONE) {
@@ -274,7 +274,7 @@ class AttributeDriver implements MappingDriver
             }
 
             $changeTrackingAttribute = $classAttributes[Mapping\ChangeTrackingPolicy::class];
-            $metadata->setChangeTrackingPolicy(constant('Doctrine\ORM\Mapping\ClassMetadata::CHANGETRACKING_' . $changeTrackingAttribute->value));
+            $metadata->setChangeTrackingPolicy(constant(ClassMetadata::class . '::CHANGETRACKING_' . $changeTrackingAttribute->value));
         }
 
         foreach ($reflectionClass->getProperties() as $property) {
@@ -291,7 +291,7 @@ class AttributeDriver implements MappingDriver
                 $mapping['cache'] = $metadata->getAssociationCacheDefaults(
                     $mapping['fieldName'],
                     [
-                        'usage'  => (int) constant('Doctrine\ORM\Mapping\ClassMetadata::CACHE_USAGE_' . $cacheAttribute->usage),
+                        'usage'  => (int) constant(ClassMetadata::class . '::CACHE_USAGE_' . $cacheAttribute->usage),
                         'region' => $cacheAttribute->region,
                     ],
                 );
@@ -327,7 +327,7 @@ class AttributeDriver implements MappingDriver
                 $generatedValueAttribute = $this->reader->getPropertyAttribute($property, Mapping\GeneratedValue::class);
 
                 if ($generatedValueAttribute !== null) {
-                    $metadata->setIdGeneratorType(constant('Doctrine\ORM\Mapping\ClassMetadata::GENERATOR_TYPE_' . $generatedValueAttribute->strategy));
+                    $metadata->setIdGeneratorType(constant(ClassMetadata::class . '::GENERATOR_TYPE_' . $generatedValueAttribute->strategy));
                 }
 
                 if ($this->reader->getPropertyAttribute($property, Mapping\Version::class)) {
@@ -620,11 +620,11 @@ class AttributeDriver implements MappingDriver
      */
     private function getFetchMode(string $className, string $fetchMode): int
     {
-        if (! defined('Doctrine\ORM\Mapping\ClassMetadata::FETCH_' . $fetchMode)) {
+        if (! defined(ClassMetadata::class . '::FETCH_' . $fetchMode)) {
             throw MappingException::invalidFetchMode($className, $fetchMode);
         }
 
-        return constant('Doctrine\ORM\Mapping\ClassMetadata::FETCH_' . $fetchMode);
+        return constant(ClassMetadata::class . '::FETCH_' . $fetchMode);
     }
 
     /**
@@ -634,11 +634,11 @@ class AttributeDriver implements MappingDriver
      */
     private function getGeneratedMode(string $generatedMode): int
     {
-        if (! defined('Doctrine\ORM\Mapping\ClassMetadata::GENERATED_' . $generatedMode)) {
+        if (! defined(ClassMetadata::class . '::GENERATED_' . $generatedMode)) {
             throw MappingException::invalidGeneratedMode($generatedMode);
         }
 
-        return constant('Doctrine\ORM\Mapping\ClassMetadata::GENERATED_' . $generatedMode);
+        return constant(ClassMetadata::class . '::GENERATED_' . $generatedMode);
     }
 
     /**

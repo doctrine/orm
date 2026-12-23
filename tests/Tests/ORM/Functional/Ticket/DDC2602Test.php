@@ -45,7 +45,7 @@ class DDC2602Test extends OrmFunctionalTestCase
         $eventManager = $this->_em->getEventManager();
         $eventManager->addEventListener([Events::postLoad], new DDC2602PostLoadListener());
 
-        $result = $this->_em->createQuery('SELECT u, b FROM Doctrine\Tests\ORM\Functional\Ticket\DDC2602User u JOIN u.biography b')
+        $result = $this->_em->createQuery('SELECT u, b FROM ' . DDC2602User::class . ' u JOIN u.biography b')
                              ->getResult();
 
         self::assertCount(2, $result);
@@ -135,7 +135,7 @@ class DDC2602PostLoadListener
         $entityManager = $event->getObjectManager();
         $query         = $entityManager->createQuery('
             SELECT f, fc
-              FROM Doctrine\Tests\ORM\Functional\Ticket\DDC2602BiographyField f INDEX BY f.id
+              FROM ' . DDC2602BiographyField::class . ' f INDEX BY f.id
               JOIN f.choiceList fc INDEX BY fc.id
         ');
 

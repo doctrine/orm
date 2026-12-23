@@ -94,7 +94,7 @@ abstract class GH5988CustomIdObjectTypeParent
 {
     /** @var CustomIdObject */
     #[Id]
-    #[Column(type: 'Doctrine\Tests\ORM\Functional\Ticket\GH5988CustomIdObjectHashType', length: 255)]
+    #[Column(type: GH5988CustomIdObjectHashType::class, length: 255)]
     public $id;
 }
 

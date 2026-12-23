@@ -152,7 +152,7 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The field Doctrine\Tests\ORM\Tools\DDC3274One#two is on the inverse side of a bi-directional ' .
+                'The field ' . DDC3274One::class . '#two is on the inverse side of a bi-directional ' .
                 'relationship, but the specified mappedBy association on the target-entity ' .
                 "Doctrine\Tests\ORM\Tools\DDC3274Two#one does not contain the required 'inversedBy: \"two\"' attribute.",
             ],
@@ -168,7 +168,7 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The field Doctrine\Tests\ORM\Tools\Issue9536Owner#one is on the owning side of a bi-directional ' .
+                'The field ' . Issue9536Owner::class . '#one is on the owning side of a bi-directional ' .
                 'relationship, but the specified inversedBy association on the target-entity ' .
                 "Doctrine\Tests\ORM\Tools\Issue9536Target#two does not contain the required 'mappedBy: \"one\"' " .
                 'attribute.',
@@ -185,8 +185,8 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The association Doctrine\Tests\ORM\Tools\DDC3322One#invalidAssoc is ordered by a foreign field ' .
-                'invalidField that is not a field on the target entity Doctrine\Tests\ORM\Tools\DDC3322ValidEntity1.',
+                'The association ' . DDC3322One::class . '#invalidAssoc is ordered by a foreign field ' .
+                'invalidField that is not a field on the target entity ' . DDC3322ValidEntity1::class . '.',
             ],
             $ce,
         );
@@ -200,8 +200,8 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The association Doctrine\Tests\ORM\Tools\DDC3322Two#invalidAssoc is ordered by a field oneToMany ' .
-                'on Doctrine\Tests\ORM\Tools\DDC3322ValidEntity1 that is a collection-valued association.',
+                'The association ' . DDC3322Two::class . '#invalidAssoc is ordered by a field oneToMany ' .
+                'on ' . DDC3322ValidEntity1::class . ' that is a collection-valued association.',
             ],
             $ce,
         );
@@ -215,8 +215,8 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The association Doctrine\Tests\ORM\Tools\DDC3322Three#invalidAssoc is ordered by a field oneToOneInverse ' .
-                'on Doctrine\Tests\ORM\Tools\DDC3322ValidEntity1 that is the inverse side of an association.',
+                'The association ' . DDC3322Three::class . '#invalidAssoc is ordered by a field oneToOneInverse ' .
+                'on ' . DDC3322ValidEntity1::class . ' that is the inverse side of an association.',
             ],
             $ce,
         );
@@ -254,7 +254,7 @@ class SchemaValidatorTest extends OrmTestCase
         $class = $this->em->getClassMetadata(BigIntegers::class);
 
         self::assertSame(
-            ['The field \'Doctrine\Tests\Models\BigIntegers\BigIntegers#three\' has the property type \'float\' that differs from the metadata field type \'int|string\' returned by the \'bigint\' DBAL type.'],
+            ['The field \'' . BigIntegers::class . '#three\' has the property type \'float\' that differs from the metadata field type \'int|string\' returned by the \'bigint\' DBAL type.'],
             $this->validator->validateClass($class),
         );
     }
@@ -266,9 +266,9 @@ class SchemaValidatorTest extends OrmTestCase
 
         self::assertEquals(
             [
-                'The association Doctrine\Tests\ORM\Tools\MultipleInversedByOwner2#target refers to the inverse side '
-                . 'Doctrine\Tests\ORM\Tools\MultipleInversedByInverse#owners which targets a different entity '
-                . '(Doctrine\Tests\ORM\Tools\MultipleInversedByOwner1).',
+                'The association ' . MultipleInversedByOwner2::class . '#target refers to the inverse side '
+                . MultipleInversedByInverse::class . '#owners which targets a different entity '
+                . '(' . MultipleInversedByOwner1::class . ').',
             ],
             $ce,
         );

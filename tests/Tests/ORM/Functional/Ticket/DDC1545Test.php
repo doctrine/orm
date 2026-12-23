@@ -71,7 +71,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -85,7 +85,7 @@ class DDC1545Test extends OrmFunctionalTestCase
 
         // join association
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -97,7 +97,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -118,7 +118,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -131,7 +131,7 @@ class DDC1545Test extends OrmFunctionalTestCase
 
         // join association
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -141,7 +141,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -163,7 +163,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -177,7 +177,7 @@ class DDC1545Test extends OrmFunctionalTestCase
 
         // join association
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 
@@ -189,7 +189,7 @@ class DDC1545Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         $article = $this->_em
-            ->createQuery('SELECT a, u FROM Doctrine\Tests\Models\Cms\CmsArticle a LEFT JOIN a.user u WHERE a.id = :id')
+            ->createQuery('SELECT a, u FROM ' . CmsArticle::class . ' a LEFT JOIN a.user u WHERE a.id = :id')
             ->setParameter('id', $this->articleId)
             ->getOneOrNullResult();
 

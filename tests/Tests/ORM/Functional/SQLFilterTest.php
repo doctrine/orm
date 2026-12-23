@@ -78,9 +78,9 @@ class SQLFilterTest extends OrmFunctionalTestCase
     {
         $config = new Configuration();
 
-        $config->addFilter('locale', '\Doctrine\Tests\ORM\Functional\MyLocaleFilter');
+        $config->addFilter('locale', MyLocaleFilter::class);
 
-        self::assertEquals('\Doctrine\Tests\ORM\Functional\MyLocaleFilter', $config->getFilterClassName('locale'));
+        self::assertEquals(MyLocaleFilter::class, $config->getFilterClassName('locale'));
         self::assertNull($config->getFilterClassName('foo'));
     }
 
@@ -200,8 +200,8 @@ class SQLFilterTest extends OrmFunctionalTestCase
     {
         // Add filters to the configuration of the EM
         $config = $em->getConfiguration();
-        $config->addFilter('locale', '\Doctrine\Tests\ORM\Functional\MyLocaleFilter');
-        $config->addFilter('soft_delete', '\Doctrine\Tests\ORM\Functional\MySoftDeleteFilter');
+        $config->addFilter('locale', MyLocaleFilter::class);
+        $config->addFilter('soft_delete', MySoftDeleteFilter::class);
     }
 
     private function getMockConnection(): Connection&MockObject
@@ -366,7 +366,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
     public function testQueryCacheDependsOnFilters(): void
     {
-        $query = $this->_em->createQuery('select ux from Doctrine\Tests\Models\CMS\CmsUser ux');
+        $query = $this->_em->createQuery('select ux from ' . CmsUser::class . ' ux');
 
         $cache = new ArrayAdapter();
         $query->setQueryCache($cache);
@@ -388,11 +388,11 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
     public function testQueryGenerationDependsOnFilters(): void
     {
-        $query         = $this->_em->createQuery('select a from Doctrine\Tests\Models\CMS\CmsAddress a');
+        $query         = $this->_em->createQuery('select a from ' . CmsAddress::class . ' a');
         $firstSQLQuery = $query->getSQL();
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('country', '\Doctrine\Tests\ORM\Functional\CMSCountryFilter');
+        $conf->addFilter('country', CMSCountryFilter::class);
         $this->_em->getFilters()->enable('country')
             ->setParameterList('country', ['en'], Types::STRING);
 
@@ -485,13 +485,13 @@ class SQLFilterTest extends OrmFunctionalTestCase
     {
         $this->loadFixtureData();
 
-        $query = $this->_em->createQuery('select ux, ua from Doctrine\Tests\Models\CMS\CmsUser ux JOIN ux.address ua');
+        $query = $this->_em->createQuery('select ux, ua from ' . CmsUser::class . ' ux JOIN ux.address ua');
 
         // We get two users before enabling the filter
         self::assertCount(2, $query->getResult());
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('country', '\Doctrine\Tests\ORM\Functional\CMSCountryFilter');
+        $conf->addFilter('country', CMSCountryFilter::class);
         $this->_em->getFilters()->enable('country')->setParameterList('country', ['Germany'], Types::STRING);
 
         // We get one user after enabling the filter
@@ -507,7 +507,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
         $this->loadFixtureData();
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('country', '\Doctrine\Tests\ORM\Functional\CMSCountryFilter');
+        $conf->addFilter('country', CMSCountryFilter::class);
         $this->_em->getFilters()->enable('country')->setParameterList('country', ['Germany'], Types::STRING);
 
         $user = $this->_em->find(CmsUser::class, $this->userId);
@@ -520,13 +520,13 @@ class SQLFilterTest extends OrmFunctionalTestCase
     public function testManyToManyFilter(): void
     {
         $this->loadFixtureData();
-        $query = $this->_em->createQuery('select ux, ug from Doctrine\Tests\Models\CMS\CmsUser ux JOIN ux.groups ug');
+        $query = $this->_em->createQuery('select ux, ug from ' . CmsUser::class . ' ux JOIN ux.groups ug');
 
         // We get two users before enabling the filter
         self::assertCount(2, $query->getResult());
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('group_prefix', '\Doctrine\Tests\ORM\Functional\CMSGroupPrefixFilter');
+        $conf->addFilter('group_prefix', CMSGroupPrefixFilter::class);
         $this->_em->getFilters()->enable('group_prefix')->setParameter('prefix', 'bar_%', Types::STRING);
 
         // We get one user after enabling the filter
@@ -536,13 +536,13 @@ class SQLFilterTest extends OrmFunctionalTestCase
     public function testWhereFilter(): void
     {
         $this->loadFixtureData();
-        $query = $this->_em->createQuery('select ug from Doctrine\Tests\Models\CMS\CmsGroup ug WHERE 1=1');
+        $query = $this->_em->createQuery('select ug from ' . CmsGroup::class . ' ug WHERE 1=1');
 
         // We get two users before enabling the filter
         self::assertCount(2, $query->getResult());
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('group_prefix', '\Doctrine\Tests\ORM\Functional\CMSGroupPrefixFilter');
+        $conf->addFilter('group_prefix', CMSGroupPrefixFilter::class);
         $this->_em->getFilters()->enable('group_prefix')->setParameter('prefix', 'bar_%', Types::STRING);
 
         // We get one user after enabling the filter
@@ -552,13 +552,13 @@ class SQLFilterTest extends OrmFunctionalTestCase
     public function testWhereOrFilter(): void
     {
         $this->loadFixtureData();
-        $query = $this->_em->createQuery('select ug from Doctrine\Tests\Models\CMS\CmsGroup ug WHERE 1=1 OR 1=1');
+        $query = $this->_em->createQuery('select ug from ' . CmsGroup::class . ' ug WHERE 1=1 OR 1=1');
 
         // We get two users before enabling the filter
         self::assertCount(2, $query->getResult());
 
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('group_prefix', '\Doctrine\Tests\ORM\Functional\CMSGroupPrefixFilter');
+        $conf->addFilter('group_prefix', CMSGroupPrefixFilter::class);
         $this->_em->getFilters()->enable('group_prefix')->setParameter('prefix', 'bar_%', Types::STRING);
 
         // We get one user after enabling the filter
@@ -576,7 +576,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     private function useCMSArticleTopicFilter(): void
     {
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('article_topic', '\Doctrine\Tests\ORM\Functional\CMSArticleTopicFilter');
+        $conf->addFilter('article_topic', CMSArticleTopicFilter::class);
         $this->_em->getFilters()->enable('article_topic')->setParameter('topic', 'Test1', Types::STRING);
     }
 
@@ -623,7 +623,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     private function useCMSGroupPrefixFilter(): void
     {
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('group_prefix', '\Doctrine\Tests\ORM\Functional\CMSGroupPrefixFilter');
+        $conf->addFilter('group_prefix', CMSGroupPrefixFilter::class);
         $this->_em->getFilters()->enable('group_prefix')->setParameter('prefix', 'foo%', Types::STRING);
     }
 
@@ -738,7 +738,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
         // Persister
         self::assertCount(2, $this->_em->getRepository(CompanyManager::class)->findAll());
         // SQLWalker
-        self::assertCount(2, $this->_em->createQuery('SELECT cm FROM Doctrine\Tests\Models\Company\CompanyManager cm')->getResult());
+        self::assertCount(2, $this->_em->createQuery('SELECT cm FROM ' . CompanyManager::class . ' cm')->getResult());
 
         // Enable the filter
         $this->usePersonNameFilter('Guilh%');
@@ -747,14 +747,14 @@ class SQLFilterTest extends OrmFunctionalTestCase
         self::assertCount(1, $managers);
         self::assertEquals('Guilherme', $managers[0]->getName());
 
-        self::assertCount(1, $this->_em->createQuery('SELECT cm FROM Doctrine\Tests\Models\Company\CompanyManager cm')->getResult());
+        self::assertCount(1, $this->_em->createQuery('SELECT cm FROM ' . CompanyManager::class . ' cm')->getResult());
     }
 
     public function testJoinSubclassPersisterFilterOnlyOnRootTableWhenFetchingRootEntity(): void
     {
         $this->loadCompanyJoinedSubclassFixtureData();
         self::assertCount(3, $this->_em->getRepository(CompanyPerson::class)->findAll());
-        self::assertCount(3, $this->_em->createQuery('SELECT cp FROM Doctrine\Tests\Models\Company\CompanyPerson cp')->getResult());
+        self::assertCount(3, $this->_em->createQuery('SELECT cp FROM ' . CompanyPerson::class . ' cp')->getResult());
 
         // Enable the filter
         $this->usePersonNameFilter('Guilh%');
@@ -763,7 +763,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
         self::assertCount(1, $persons);
         self::assertEquals('Guilherme', $persons[0]->getName());
 
-        self::assertCount(1, $this->_em->createQuery('SELECT cp FROM Doctrine\Tests\Models\Company\CompanyPerson cp')->getResult());
+        self::assertCount(1, $this->_em->createQuery('SELECT cp FROM ' . CompanyPerson::class . ' cp')->getResult());
     }
 
     private function loadCompanyJoinedSubclassFixtureData(): void
@@ -796,34 +796,34 @@ class SQLFilterTest extends OrmFunctionalTestCase
         // Persister
         self::assertCount(2, $this->_em->getRepository(CompanyFlexUltraContract::class)->findAll());
         // SQLWalker
-        self::assertCount(2, $this->_em->createQuery('SELECT cfc FROM Doctrine\Tests\Models\Company\CompanyFlexUltraContract cfc')->getResult());
+        self::assertCount(2, $this->_em->createQuery('SELECT cfc FROM ' . CompanyFlexUltraContract::class . ' cfc')->getResult());
 
         // Enable the filter
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('completed_contract', '\Doctrine\Tests\ORM\Functional\CompletedContractFilter');
+        $conf->addFilter('completed_contract', CompletedContractFilter::class);
         $this->_em->getFilters()
             ->enable('completed_contract')
             ->setParameter('completed', true, Types::BOOLEAN);
 
         self::assertCount(1, $this->_em->getRepository(CompanyFlexUltraContract::class)->findAll());
-        self::assertCount(1, $this->_em->createQuery('SELECT cfc FROM Doctrine\Tests\Models\Company\CompanyFlexUltraContract cfc')->getResult());
+        self::assertCount(1, $this->_em->createQuery('SELECT cfc FROM ' . CompanyFlexUltraContract::class . ' cfc')->getResult());
     }
 
     public function testSingleTableInheritanceFilterOnlyOnRootTableWhenFetchingRootEntity(): void
     {
         $this->loadCompanySingleTableInheritanceFixtureData();
         self::assertCount(4, $this->_em->getRepository(CompanyFlexContract::class)->findAll());
-        self::assertCount(4, $this->_em->createQuery('SELECT cfc FROM Doctrine\Tests\Models\Company\CompanyFlexContract cfc')->getResult());
+        self::assertCount(4, $this->_em->createQuery('SELECT cfc FROM ' . CompanyFlexContract::class . ' cfc')->getResult());
 
         // Enable the filter
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('completed_contract', '\Doctrine\Tests\ORM\Functional\CompletedContractFilter');
+        $conf->addFilter('completed_contract', CompletedContractFilter::class);
         $this->_em->getFilters()
             ->enable('completed_contract')
             ->setParameter('completed', true, Types::BOOLEAN);
 
         self::assertCount(2, $this->_em->getRepository(CompanyFlexContract::class)->findAll());
-        self::assertCount(2, $this->_em->createQuery('SELECT cfc FROM Doctrine\Tests\Models\Company\CompanyFlexContract cfc')->getResult());
+        self::assertCount(2, $this->_em->createQuery('SELECT cfc FROM ' . CompanyFlexContract::class . ' cfc')->getResult());
     }
 
     private function loadCompanySingleTableInheritanceFixtureData(): void
@@ -876,7 +876,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     private function useCompletedContractFilter(): void
     {
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('completed_contract', '\Doctrine\Tests\ORM\Functional\CompletedContractFilter');
+        $conf->addFilter('completed_contract', CompletedContractFilter::class);
         $this->_em->getFilters()
             ->enable('completed_contract')
             ->setParameter('completed', true, Types::BOOLEAN);
@@ -938,7 +938,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     {
         // Enable the filter
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('person_name', '\Doctrine\Tests\ORM\Functional\CompanyPersonNameFilter');
+        $conf->addFilter('person_name', CompanyPersonNameFilter::class);
         $this->_em->getFilters()
             ->enable('person_name')
             ->setParameter('name', $name, Types::STRING);
@@ -1136,7 +1136,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     public function testRetrieveSingleAsListThrowsException(): void
     {
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('country', '\Doctrine\Tests\ORM\Functional\CMSCountryFilter');
+        $conf->addFilter('country', CMSCountryFilter::class);
 
         $this->_em->getFilters()->enable('country');
 
@@ -1150,7 +1150,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
     public function testRetrieveListAsSingleThrowsException(): void
     {
         $conf = $this->_em->getConfiguration();
-        $conf->addFilter('country', '\Doctrine\Tests\ORM\Functional\CMSCountryFilter');
+        $conf->addFilter('country', CMSCountryFilter::class);
 
         $this->_em->getFilters()->enable('country');
 

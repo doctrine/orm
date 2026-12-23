@@ -160,7 +160,7 @@ class TypeTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $dateTimeDb = $this->_em->createQuery('SELECT d FROM Doctrine\Tests\Models\Generic\DateTimeModel d WHERE d.datetime = ?1')
+        $dateTimeDb = $this->_em->createQuery('SELECT d FROM ' . DateTimeModel::class . ' d WHERE d.datetime = ?1')
                                 ->setParameter(1, $date, Types::DATETIME_IMMUTABLE)
                                 ->getSingleResult();
 

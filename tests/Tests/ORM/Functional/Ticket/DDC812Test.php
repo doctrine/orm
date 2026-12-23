@@ -38,7 +38,7 @@ class DDC812Test extends OrmFunctionalTestCase
         $article2 = $this->_em->find($article::class, $article->id);
 
         $article2Again = $this->_em->createQuery(
-            'select a, c from Doctrine\Tests\Models\CMS\CmsArticle a join a.comments c where a.id = ?1',
+            'select a, c from ' . CmsArticle::class . ' a join a.comments c where a.id = ?1',
         )
             ->setParameter(1, $article->id)
             ->getSingleResult();

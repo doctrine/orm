@@ -33,7 +33,7 @@ final class GH7829Test extends OrmFunctionalTestCase
     {
         $this->getQueryLog()->reset()->enable();
 
-        $query = $this->_em->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a');
+        $query = $this->_em->createQuery('SELECT a FROM ' . CmsArticle::class . ' a');
 
         (new OffsetPaginator(true, false))->paginate($query, new Window(0, 1))->getTotalCount();
 
@@ -44,7 +44,7 @@ final class GH7829Test extends OrmFunctionalTestCase
     {
         $this->getQueryLog()->reset()->enable();
 
-        $query = $this->_em->createQuery('SELECT a FROM Doctrine\Tests\Models\CMS\CmsArticle a');
+        $query = $this->_em->createQuery('SELECT a FROM ' . CmsArticle::class . ' a');
 
         (new OffsetPaginator(false, false))->paginate($query, new Window(0, 1))->getTotalCount();
 

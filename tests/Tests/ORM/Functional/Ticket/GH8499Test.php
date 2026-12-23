@@ -65,7 +65,7 @@ class GH8499Test extends OrmFunctionalTestCase
     #[Group('GH-8499')]
     public function testOptimisticLockWithDateTimeForVersion(GH8499VersionableEntity $entity): void
     {
-        $q = $this->_em->createQuery('SELECT t FROM Doctrine\Tests\ORM\Functional\Ticket\GH8499VersionableEntity t WHERE t.id = :id');
+        $q = $this->_em->createQuery('SELECT t FROM ' . GH8499VersionableEntity::class . ' t WHERE t.id = :id');
         $q->setParameter('id', $entity->id);
         $test = $q->getSingleResult();
 

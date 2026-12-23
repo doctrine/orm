@@ -615,7 +615,7 @@ class EntityRepositoryTest extends OrmFunctionalTestCase
     public function testInvalidOrderByAssociation(): void
     {
         $this->expectException(InvalidFindByCall::class);
-        $this->expectExceptionMessage('You cannot search for the association field \'Doctrine\Tests\Models\CMS\CmsUser#address\', because it is the inverse side of an association.');
+        $this->expectExceptionMessage('You cannot search for the association field \'' . CmsUser::class . '#address\', because it is the inverse side of an association.');
         $this->_em->getRepository(CmsUser::class)
             ->findBy(['status' => 'test'], ['address' => 'ASC']);
     }
@@ -624,7 +624,7 @@ class EntityRepositoryTest extends OrmFunctionalTestCase
     public function testInvalidOrientation(): void
     {
         $this->expectException(InvalidOrientation::class);
-        $this->expectExceptionMessage('Invalid order by orientation specified for Doctrine\Tests\Models\CMS\CmsUser#username');
+        $this->expectExceptionMessage('Invalid order by orientation specified for ' . CmsUser::class . '#username');
 
         $repo = $this->_em->getRepository(CmsUser::class);
         $repo->findBy(['status' => 'test'], ['username' => 'INVALID']);

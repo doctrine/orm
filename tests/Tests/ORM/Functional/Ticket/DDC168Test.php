@@ -48,7 +48,7 @@ class DDC168Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $q = $this->_em->createQuery('SELECT e FROM Doctrine\Tests\Models\Company\CompanyEmployee e WHERE e.name = ?1');
+        $q = $this->_em->createQuery('SELECT e FROM ' . CompanyEmployee::class . ' e WHERE e.name = ?1');
         $q->setParameter(1, 'Foo');
         $theEmployee = $q->getSingleResult();
 

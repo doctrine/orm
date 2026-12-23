@@ -68,7 +68,7 @@ class LifecycleCallbackTest extends OrmFunctionalTestCase
         $this->_em->clear();
         LifecycleCallbackTestEntity::$postLoadCallbackInvoked = false; // Reset the tracking of the postLoad invocation
 
-        $query  = $this->_em->createQuery('select e from Doctrine\Tests\ORM\Functional\LifecycleCallbackTestEntity e');
+        $query  = $this->_em->createQuery('select e from ' . LifecycleCallbackTestEntity::class . ' e');
         $result = $query->getResult();
         self::assertTrue($result[0]::$postLoadCallbackInvoked);
 
@@ -278,7 +278,7 @@ DQL;
         LifecycleCallbackTestEntity::$postLoadCallbackInvoked = false; // Reset the tracking of the postLoad invocation
 
         $query  = $this->_em->createQuery(
-            'SELECT e FROM Doctrine\Tests\ORM\Functional\LifecycleCallbackTestEntity AS e',
+            'SELECT e FROM ' . LifecycleCallbackTestEntity::class . ' AS e',
         );
         $result = iterator_to_array($query->toIterable([], Query::HYDRATE_SIMPLEOBJECT));
 

@@ -31,8 +31,8 @@ class Ticket4646InstanceOfAbstractTest extends OrmFunctionalTestCase
         $this->_em->persist(new EmployeeTicket4646Abstract());
         $this->_em->flush();
 
-        $dql    = 'SELECT p FROM Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Abstract p
-                WHERE p INSTANCE OF Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646Abstract';
+        $dql    = 'SELECT p FROM ' . PersonTicket4646Abstract::class . ' p
+                WHERE p INSTANCE OF ' . PersonTicket4646Abstract::class;
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
 

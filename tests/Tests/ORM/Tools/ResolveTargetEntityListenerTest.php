@@ -98,7 +98,7 @@ class ResolveTargetEntityListenerTest extends OrmTestCase
             'SELECT%AFROM ResolveTargetEntity%A',
             $this
                 ->em
-                ->createQuery('SELECT f FROM Doctrine\Tests\ORM\Tools\ResolveTarget f')
+                ->createQuery('SELECT f FROM ' . ResolveTarget::class . ' f')
                 ->getSQL(),
         );
     }
@@ -122,17 +122,17 @@ class ResolveTargetEntity implements ResolveTarget
     private int $id;
 
     /** @phpstan-var Collection<int, Target> */
-    #[ManyToMany(targetEntity: 'Doctrine\Tests\ORM\Tools\Target')]
+    #[ManyToMany(targetEntity: Target::class)]
     private $manyToMany;
 
-    #[ManyToOne(targetEntity: 'Doctrine\Tests\ORM\Tools\ResolveTarget', inversedBy: 'oneToMany')]
+    #[ManyToOne(targetEntity: ResolveTarget::class, inversedBy: 'oneToMany')]
     private ResolveTarget $manyToOne;
 
     /** @phpstan-var Collection<int, ResolveTarget> */
-    #[OneToMany(targetEntity: 'Doctrine\Tests\ORM\Tools\ResolveTarget', mappedBy: 'manyToOne')]
+    #[OneToMany(targetEntity: ResolveTarget::class, mappedBy: 'manyToOne')]
     private $oneToMany;
 
-    #[OneToOne(targetEntity: 'Doctrine\Tests\ORM\Tools\Target')]
+    #[OneToOne(targetEntity: Target::class)]
     #[JoinColumn(name: 'target_entity_id', referencedColumnName: 'id')]
     private Target $oneToOne;
 

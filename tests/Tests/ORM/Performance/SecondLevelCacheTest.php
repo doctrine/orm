@@ -120,7 +120,7 @@ class SecondLevelCacheTest extends OrmFunctionalTestCase
 
         printf("\n[%s] persist %s countries", number_format(microtime(true) - $startPersist, 6), $size);
 
-        $dql       = 'SELECT c FROM Doctrine\Tests\Models\Cache\Country c WHERE c.name LIKE :name';
+        $dql       = 'SELECT c FROM ' . Country::class . ' c WHERE c.name LIKE :name';
         $startFind = microtime(true);
 
         for ($i = 0; $i < $times; $i++) {

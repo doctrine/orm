@@ -28,6 +28,7 @@ use Doctrine\Tests\Models\CustomType\CustomIdObjectTypeParent;
 use Doctrine\Tests\Models\Pagination\Company;
 use Doctrine\Tests\Models\Pagination\Department;
 use Doctrine\Tests\Models\Pagination\Logo;
+use Doctrine\Tests\Models\Pagination\User;
 use Doctrine\Tests\Models\Pagination\User1;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use InvalidArgumentException;
@@ -67,7 +68,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testCountSimpleWithoutJoin($useOutputWalkers): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, $useOutputWalkers))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -77,7 +78,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testCountWithFetchJoin($useOutputWalkers): void
     {
-        $dql   = 'SELECT u,g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g';
+        $dql   = 'SELECT u,g FROM ' . CmsUser::class . ' u JOIN u.groups g';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, $useOutputWalkers))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -87,7 +88,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
     public function testGetTotalCountWithoutPaginating(bool $useOutputWalkers, bool $fetchJoinCollection): void
     {
-        $dql   = 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g WHERE u.id > :min';
+        $dql   = 'SELECT u, g FROM ' . CmsUser::class . ' u JOIN u.groups g WHERE u.id > :min';
         $query = $this->_em->createQuery($dql)->setParameter('min', 0);
 
         $paginator = new OffsetPaginator($fetchJoinCollection, $useOutputWalkers);
@@ -107,7 +108,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testGetTotalCountReturnsZeroForAnEmptyResultSet(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id < 0';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id < 0';
         $query = $this->_em->createQuery($dql);
 
         self::assertSame(0, (new OffsetPaginator())->getTotalCount($query));
@@ -115,7 +116,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorReturnsFirstPage(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, new Window(0, 4));
@@ -133,7 +134,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorReturnsLastPage(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, new Window(8, 4));
@@ -148,7 +149,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorWithFromPageNumberAndSize(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, Window::fromPageNumberAndSize(2, 4));
@@ -161,7 +162,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorWithFetchJoin(): void
     {
-        $dql   = 'SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g ORDER BY u.id ASC';
+        $dql   = 'SELECT u, g FROM ' . CmsUser::class . ' u JOIN u.groups g ORDER BY u.id ASC';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, new Window(0, 4));
@@ -172,8 +173,8 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorIsReusableAcrossQueriesAndPages(): void
     {
-        $users  = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC');
-        $groups = $this->_em->createQuery('SELECT g FROM Doctrine\Tests\Models\CMS\CmsGroup g ORDER BY g.id ASC');
+        $users  = $this->_em->createQuery('SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC');
+        $groups = $this->_em->createQuery('SELECT g FROM ' . CmsGroup::class . ' g ORDER BY g.id ASC');
 
         $paginator = new OffsetPaginator();
 
@@ -193,7 +194,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testOffsetPaginatorRejectsANonWindowPosition(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.id ASC';
         $query = $this->_em->createQuery($dql);
 
         $this->expectException(InvalidArgumentException::class);
@@ -203,7 +204,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('fetchJoinCollection')]
     public function testOffsetPaginatorPreservesIndexByKeys(bool $fetchJoinCollection): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INDEX BY u.id ORDER BY u.id';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u INDEX BY u.id ORDER BY u.id';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator($fetchJoinCollection))->paginate($query, new Window(0, 3));
@@ -217,7 +218,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testCountComplexWithOutputWalker(): void
     {
-        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM Doctrine\Tests\Models\CMS\CmsGroup g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
+        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM ' . CmsGroup::class . ' g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, true))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -226,7 +227,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testCountComplexWithoutOutputWalker(): void
     {
-        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM Doctrine\Tests\Models\CMS\CmsGroup g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
+        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM ' . CmsGroup::class . ' g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(false, false))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -240,7 +241,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testCountWithComplexScalarOrderBy($useOutputWalkers): void
     {
-        $dql   = 'SELECT l FROM Doctrine\Tests\Models\Pagination\Logo l ORDER BY l.imageWidth * l.imageHeight DESC';
+        $dql   = 'SELECT l FROM ' . Logo::class . ' l ORDER BY l.imageWidth * l.imageHeight DESC';
         $query = $this->_em->createQuery($dql);
 
         // no collection is joined, and without output walkers the identifier
@@ -253,7 +254,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
     public function testIterateSimpleWithoutJoin($useOutputWalkers, $fetchJoinCollection): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u';
         $query = $this->_em->createQuery($dql);
 
         $paginator = new OffsetPaginator($fetchJoinCollection, $useOutputWalkers);
@@ -310,7 +311,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithoutJoinWithOrder($useOutputWalkers, $fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username';
         $this->iterateWithOrderAsc($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDesc($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -319,7 +320,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithoutJoinWithOrderAndLimit($useOutputWalkers, $fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username';
         $this->iterateWithOrderAscWithLimit($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDescWithLimit($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -328,7 +329,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithoutJoinWithOrderAndLimitAndOffset($useOutputWalkers, $fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.username';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u ORDER BY u.username';
         $this->iterateWithOrderAscWithLimitAndOffset($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDescWithLimitAndOffset($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -337,7 +338,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithOutputWalkerWithoutJoinWithComplexOrder($fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT l FROM Doctrine\Tests\Models\Pagination\Logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT l FROM ' . Logo::class . ' l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAsc(true, $fetchJoinCollection, $dql, 'image');
         $this->iterateWithOrderDesc(true, $fetchJoinCollection, $dql, 'image');
     }
@@ -346,7 +347,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithOutputWalkerWithoutJoinWithComplexOrderAndLimit($fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT l FROM Doctrine\Tests\Models\Pagination\Logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT l FROM ' . Logo::class . ' l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAscWithLimit(true, $fetchJoinCollection, $dql, 'image');
         $this->iterateWithOrderDescWithLimit(true, $fetchJoinCollection, $dql, 'image');
     }
@@ -355,7 +356,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testIterateSimpleWithOutputWalkerWithoutJoinWithComplexOrderAndLimitAndOffset($fetchJoinCollection): void
     {
         // Ascending
-        $dql = 'SELECT l FROM Doctrine\Tests\Models\Pagination\Logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT l FROM ' . Logo::class . ' l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAscWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'image');
         $this->iterateWithOrderDescWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'image');
     }
@@ -363,7 +364,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoin($useOutputWalkers): void
     {
-        $dql   = 'SELECT u,g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g';
+        $dql   = 'SELECT u,g FROM ' . CmsUser::class . ' u JOIN u.groups g';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, $useOutputWalkers))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -373,7 +374,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrder($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g ORDER BY u.username';
+        $dql = 'SELECT u,g FROM ' . CmsUser::class . ' u JOIN u.groups g ORDER BY u.username';
         $this->iterateWithOrderAsc($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDesc($useOutputWalkers, true, $dql, 'username');
     }
@@ -381,7 +382,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrderAndLimit($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g ORDER BY u.username';
+        $dql = 'SELECT u,g FROM ' . CmsUser::class . ' u JOIN u.groups g ORDER BY u.username';
         $this->iterateWithOrderAscWithLimit($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDescWithLimit($useOutputWalkers, true, $dql, 'username');
     }
@@ -389,7 +390,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrderAndLimitAndOffset($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g ORDER BY u.username';
+        $dql = 'SELECT u,g FROM ' . CmsUser::class . ' u JOIN u.groups g ORDER BY u.username';
         $this->iterateWithOrderAscWithLimitAndOffset($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDescWithLimitAndOffset($useOutputWalkers, true, $dql, 'username');
     }
@@ -397,7 +398,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
     public function testIterateWithRegularJoinWithOrderByColumnFromJoined($useOutputWalkers, $fetchJoinCollection): void
     {
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAsc($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDesc($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -405,7 +406,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
     public function testIterateWithRegularJoinWithOrderByColumnFromJoinedWithLimit($useOutputWalkers, $fetchJoinCollection): void
     {
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAscWithLimit($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDescWithLimit($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -413,7 +414,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
     public function testIterateWithRegularJoinWithOrderByColumnFromJoinedWithLimitAndOffset($useOutputWalkers, $fetchJoinCollection): void
     {
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u FROM ' . CmsUser::class . ' u JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAscWithLimitAndOffset($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
         $this->iterateWithOrderDescWithLimitAndOffset($useOutputWalkers, $fetchJoinCollection, $dql, 'username');
     }
@@ -423,7 +424,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         // long function name is loooooooooooong
 
-        $dql = 'SELECT c FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
+        $dql = 'SELECT c FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
         $this->iterateWithOrderAsc(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDesc(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -433,7 +434,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         // long function name is loooooooooooong
 
-        $dql = 'SELECT c FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
+        $dql = 'SELECT c FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
         $this->iterateWithOrderAscWithLimit(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDescWithLimit(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -443,7 +444,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         // long function name is loooooooooooong
 
-        $dql = 'SELECT c FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
+        $dql = 'SELECT c FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageHeight * l.imageWidth';
         $this->iterateWithOrderAscWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDescWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -451,7 +452,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrderByColumnFromJoined($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g,e FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u,g,e FROM ' . CmsUser::class . ' u JOIN u.groups g JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAsc($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDesc($useOutputWalkers, true, $dql, 'username');
     }
@@ -459,7 +460,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrderByColumnFromJoinedWithLimit($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g,e FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u,g,e FROM ' . CmsUser::class . ' u JOIN u.groups g JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAscWithLimit($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDescWithLimit($useOutputWalkers, true, $dql, 'username');
     }
@@ -467,7 +468,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinWithOrderByColumnFromJoinedWithLimitAndOffset($useOutputWalkers): void
     {
-        $dql = 'SELECT u,g,e FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g JOIN u.email e ORDER BY e.email';
+        $dql = 'SELECT u,g,e FROM ' . CmsUser::class . ' u JOIN u.groups g JOIN u.email e ORDER BY e.email';
         $this->iterateWithOrderAscWithLimitAndOffset($useOutputWalkers, true, $dql, 'username');
         $this->iterateWithOrderDescWithLimitAndOffset($useOutputWalkers, true, $dql, 'username');
     }
@@ -475,7 +476,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('fetchJoinCollection')]
     public function testIterateWithOutputWalkersWithFetchJoinWithComplexOrderByReferencingJoined($fetchJoinCollection): void
     {
-        $dql = 'SELECT c,l FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT c,l FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAsc(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDesc(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -483,7 +484,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('fetchJoinCollection')]
     public function testIterateWithOutputWalkersWithFetchJoinWithComplexOrderByReferencingJoinedWithLimit($fetchJoinCollection): void
     {
-        $dql = 'SELECT c,l FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT c,l FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAscWithLimit(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDescWithLimit(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -491,7 +492,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('fetchJoinCollection')]
     public function testIterateWithOutputWalkersWithFetchJoinWithComplexOrderByReferencingJoinedWithLimitAndOffset($fetchJoinCollection): void
     {
-        $dql = 'SELECT c,l FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
+        $dql = 'SELECT c,l FROM ' . Company::class . ' c JOIN c.logo l ORDER BY l.imageWidth * l.imageHeight';
         $this->iterateWithOrderAscWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDescWithLimitAndOffset(true, $fetchJoinCollection, $dql, 'name');
     }
@@ -499,14 +500,14 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('fetchJoinCollection')]
     public function testIterateWithOutputWalkersWithFetchJoinWithComplexOrderByReferencingJoinedWithLimitAndOffsetWithInheritanceType($fetchJoinCollection): void
     {
-        $dql = 'SELECT u FROM Doctrine\Tests\Models\Pagination\User u ORDER BY u.id';
+        $dql = 'SELECT u FROM ' . User::class . ' u ORDER BY u.id';
         $this->iterateWithOrderAscWithLimit(true, $fetchJoinCollection, $dql, 'name');
         $this->iterateWithOrderDescWithLimit(true, $fetchJoinCollection, $dql, 'name');
     }
 
     public function testIterateComplexWithOutputWalker(): void
     {
-        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM Doctrine\Tests\Models\CMS\CmsGroup g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
+        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM ' . CmsGroup::class . ' g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, true))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -515,7 +516,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testJoinedClassTableInheritance(): void
     {
-        $dql   = 'SELECT c FROM Doctrine\Tests\Models\Company\CompanyManager c ORDER BY c.startDate';
+        $dql   = 'SELECT c FROM ' . CompanyManager::class . ' c ORDER BY c.startDate';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -526,7 +527,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         // without output walkers, ordering by a column of a fetch joined to-many
         // association is rejected, see the WithLimitWithoutOutputWalker test below
-        $dql     = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql     = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $dqlAsc  = $dql . ' ASC, d.name';
         $dqlDesc = $dql . ' DESC, d.name';
         $this->iterateWithOrderAsc(true, true, $dqlAsc, 'name');
@@ -535,7 +536,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testIterateWithFetchJoinOneToManyWithOrderByColumnFromBothWithLimitWithOutputWalker(): void
     {
-        $dql     = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql     = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $dqlAsc  = $dql . ' ASC, d.name';
         $dqlDesc = $dql . ' DESC, d.name';
         $this->iterateWithOrderAscWithLimit(true, true, $dqlAsc, 'name');
@@ -547,7 +548,7 @@ class PaginationTest extends OrmFunctionalTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Cannot select distinct identifiers from query with LIMIT and ORDER BY on a column from a fetch joined to-many association. Use output walkers.');
 
-        $dql     = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql     = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $dqlAsc  = $dql . ' ASC, d.name';
         $dqlDesc = $dql . ' DESC, d.name';
         $this->iterateWithOrderAscWithLimit(false, true, $dqlAsc, 'name');
@@ -557,7 +558,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinOneToManyWithOrderByColumnFromRoot($useOutputWalkers): void
     {
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $this->iterateWithOrderAsc($useOutputWalkers, true, $dql, 'name');
         $this->iterateWithOrderDesc($useOutputWalkers, true, $dql, 'name');
     }
@@ -565,7 +566,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinOneToManyWithOrderByColumnFromRootWithLimit($useOutputWalkers): void
     {
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $this->iterateWithOrderAscWithLimit($useOutputWalkers, true, $dql, 'name');
         $this->iterateWithOrderDescWithLimit($useOutputWalkers, true, $dql, 'name');
     }
@@ -573,7 +574,7 @@ class PaginationTest extends OrmFunctionalTestCase
     #[DataProvider('useOutputWalkers')]
     public function testIterateWithFetchJoinOneToManyWithOrderByColumnFromRootWithLimitAndOffset($useOutputWalkers): void
     {
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY c.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY c.name';
         $this->iterateWithOrderAscWithLimitAndOffset($useOutputWalkers, true, $dql, 'name');
         $this->iterateWithOrderDescWithLimitAndOffset($useOutputWalkers, true, $dql, 'name');
     }
@@ -582,14 +583,14 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         // without output walkers, ordering by a column of a fetch joined to-many
         // association is rejected, see the WithLimitWithoutOutputWalker test below
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY d.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY d.name';
         $this->iterateWithOrderAsc(true, true, $dql, 'name');
         $this->iterateWithOrderDesc(true, true, $dql, 'name');
     }
 
     public function testIterateWithFetchJoinOneToManyWithOrderByColumnFromJoinedWithLimitWithOutputWalker(): void
     {
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY d.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY d.name';
         $this->iterateWithOrderAscWithLimit(true, true, $dql, 'name');
         $this->iterateWithOrderDescWithLimit(true, true, $dql, 'name');
     }
@@ -599,7 +600,7 @@ class PaginationTest extends OrmFunctionalTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Cannot select distinct identifiers from query with LIMIT and ORDER BY on a column from a fetch joined to-many association. Use output walkers.');
 
-        $dql = 'SELECT c, d FROM Doctrine\Tests\Models\Pagination\Company c JOIN c.departments d ORDER BY d.name';
+        $dql = 'SELECT c, d FROM ' . Company::class . ' c JOIN c.departments d ORDER BY d.name';
 
         $this->iterateWithOrderAscWithLimit(false, true, $dql, 'name');
         $this->iterateWithOrderDescWithLimit(false, true, $dql, 'name');
@@ -607,7 +608,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testCountWithCountSubqueryInWhereClauseWithOutputWalker(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE ((SELECT COUNT(s.id) FROM Doctrine\Tests\Models\CMS\CmsUser s) = 9) ORDER BY u.id desc';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u WHERE ((SELECT COUNT(s.id) FROM ' . CmsUser::class . ' s) = 9) ORDER BY u.id desc';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator(true, true))->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -616,7 +617,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testIterateWithCountSubqueryInWhereClause(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE ((SELECT COUNT(s.id) FROM Doctrine\Tests\Models\CMS\CmsUser s) = 9) ORDER BY u.id desc';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u WHERE ((SELECT COUNT(s.id) FROM ' . CmsUser::class . ' s) = 9) ORDER BY u.id desc';
         $query = $this->_em->createQuery($dql);
 
         $users = (new OffsetPaginator(true, true))
@@ -632,7 +633,7 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testDetectOutputWalker(): void
     {
         // This query works using the output walkers but causes an exception using the TreeWalker
-        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM Doctrine\Tests\Models\CMS\CmsGroup g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
+        $dql   = 'SELECT g, COUNT(u.id) AS userCount FROM ' . CmsGroup::class . ' g LEFT JOIN g.users u GROUP BY g HAVING COUNT(u.id) > 0';
         $query = $this->_em->createQuery($dql);
 
         // If the paginator detects the custom output walker it should fall back to using the
@@ -652,7 +653,7 @@ class PaginationTest extends OrmFunctionalTestCase
      */
     public function testPaginationWithColumnAttributeNameDifference(): void
     {
-        $dql   = 'SELECT c FROM Doctrine\Tests\Models\Pagination\Company c ORDER BY c.id';
+        $dql   = 'SELECT c FROM ' . Company::class . ' c ORDER BY c.id';
         $query = $this->_em->createQuery($dql);
 
         $page = (new OffsetPaginator())->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -662,7 +663,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testCloneQuery(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u';
         $query = $this->_em->createQuery($dql);
 
         (new OffsetPaginator())->paginate($query, new Window(0, self::WHOLE_RESULT_SET));
@@ -672,7 +673,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
     public function testQueryWalkerIsKept(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u';
         $query = $this->_em->createQuery($dql);
         $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CustomPaginationTestTreeWalker::class]);
 
@@ -687,7 +688,7 @@ class PaginationTest extends OrmFunctionalTestCase
         $this->_em->persist(new CustomIdObjectTypeParent(new CustomIdObject('foo')));
         $this->_em->flush();
 
-        $dql   = 'SELECT p FROM Doctrine\Tests\Models\CustomType\CustomIdObjectTypeParent p';
+        $dql   = 'SELECT p FROM ' . CustomIdObjectTypeParent::class . ' p';
         $query = $this->_em->createQuery($dql);
 
         $matchedItems = (new OffsetPaginator(true, false))
@@ -703,7 +704,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         $query = $this->_em->createQuery(
             'SELECT u, (CASE WHEN u.id < :vipMaxId THEN 1 ELSE 0 END) AS hidden promotedFirst
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            FROM ' . CmsUser::class . ' u
             WHERE u.id < :id or 1=1',
         );
         $query->setParameter('vipMaxId', 10);
@@ -730,7 +731,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         $query = $this->_em->createQuery(
             'SELECT a, u
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsArticle a
+            FROM ' . CmsArticle::class . ' a
             JOIN a.user u
             ORDER BY u.username ASC, a.id ASC',
         );
@@ -764,7 +765,7 @@ class PaginationTest extends OrmFunctionalTestCase
 
         $query = $this->_em->createQuery(
             'SELECT a
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsArticle a
+            FROM ' . CmsArticle::class . ' a
             JOIN a.user u
             ORDER BY u.username ASC, a.id ASC',
         );
@@ -782,8 +783,8 @@ class PaginationTest extends OrmFunctionalTestCase
     public function testCursorPaginatorOrderedByFieldOfJoinedEntityWithNonEntityResults(): void
     {
         $query = $this->_em->createQuery(
-            'SELECT NEW Doctrine\\Tests\\Models\\CMS\\CmsUserDTO(u.name, e.email)
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            'SELECT NEW ' . CmsUserDTO::class . '(u.name, e.email)
+            FROM ' . CmsUser::class . ' u
             JOIN u.email e
             ORDER BY e.email ASC, u.name ASC',
         );
@@ -802,7 +803,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         $query = $this->_em->createQuery(
             'SELECT u, a
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            FROM ' . CmsUser::class . ' u
             JOIN u.articles a
             ORDER BY a.topic ASC, u.id ASC',
         );
@@ -820,7 +821,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         $query = $this->_em->createQuery(
             'SELECT a
-            FROM Doctrine\Tests\Models\CMS\CmsArticle a
+            FROM ' . CmsArticle::class . ' a
             JOIN a.user u
             JOIN u.email e
             ORDER BY e.email ASC, a.id ASC',
@@ -846,7 +847,7 @@ class PaginationTest extends OrmFunctionalTestCase
     {
         $query = $this->_em->createQuery(
             'SELECT u, a, (CASE WHEN u.id < :vipMaxId THEN 1 ELSE 0 END) AS HIDDEN promotedFirst
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            FROM ' . CmsUser::class . ' u
             LEFT JOIN u.articles a
             ORDER BY u.id',
         );
@@ -887,7 +888,7 @@ SQL,
 
     public function testDifferentResultLengthsDoNotRequireExtraQueryCacheEntries(): void
     {
-        $dql   = 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id >= :id ORDER BY u.id';
+        $dql   = 'SELECT u FROM ' . CmsUser::class . ' u WHERE u.id >= :id ORDER BY u.id';
         $query = $this->_em->createQuery($dql);
 
         $paginator = new OffsetPaginator();

@@ -32,8 +32,8 @@ class Ticket4646InstanceOfTest extends OrmFunctionalTestCase
         $this->_em->persist(new EmployeeTicket4646());
         $this->_em->flush();
 
-        $dql    = 'SELECT p FROM Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646 p
-                WHERE p INSTANCE OF Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646';
+        $dql    = 'SELECT p FROM ' . PersonTicket4646::class . ' p
+                WHERE p INSTANCE OF ' . PersonTicket4646::class;
         $query  = $this->_em->createQuery($dql);
         $result = $query->getResult();
 
@@ -46,7 +46,7 @@ class Ticket4646InstanceOfTest extends OrmFunctionalTestCase
 #[Entity]
 #[InheritanceType(value: 'JOINED')]
 #[DiscriminatorColumn(name: 'kind', type: 'string')]
-#[DiscriminatorMap(value: ['person' => 'Doctrine\Tests\ORM\Functional\Ticket\PersonTicket4646', 'employee' => 'Doctrine\Tests\ORM\Functional\Ticket\EmployeeTicket4646'])]
+#[DiscriminatorMap(value: ['person' => self::class, 'employee' => EmployeeTicket4646::class])]
 class PersonTicket4646
 {
     #[Id]

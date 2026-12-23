@@ -15,6 +15,8 @@ use Doctrine\ORM\Internal\Hydration\AbstractHydrator;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\QueryException;
 use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\Tests\Models\CMS\CmsArticle;
+use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -73,10 +75,10 @@ class PaginatorTest extends OrmTestCase
             'SELECT u,
                 (
                     SELECT MAX(a.version)
-                    FROM Doctrine\\Tests\\Models\\CMS\\CmsArticle a
+                    FROM ' . CmsArticle::class . ' a
                     WHERE a.user = u AND 1 = :paramInSubSelect
                 ) AS HIDDEN max_version
-            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            FROM ' . CmsUser::class . ' u
             WHERE u.id = :paramInWhere',
         );
         $query->setParameters(['paramInWhere' => $paramInWhere, 'paramInSubSelect' => $paramInSubSelect]);
@@ -130,7 +132,7 @@ class PaginatorTest extends OrmTestCase
         $this->connection->method('executeQuery')->with(self::anything(), []);
 
         $query = new Query($this->em);
-        $query->setDQL('SELECT u FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u');
+        $query->setDQL('SELECT u FROM ' . CmsUser::class . ' u');
         $query->setParameters(['paramInWhere' => 1]);
         $query->setMaxResults(1);
 
