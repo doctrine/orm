@@ -12,9 +12,14 @@ use RuntimeException;
 
 use function array_column;
 use function array_filter;
+use function array_map;
+use function array_reverse;
 use function array_values;
+use function sort;
 use function str_starts_with;
 use function strtoupper;
+
+use const SORT_STRING;
 
 /**
  * Functional tests for the order of the UPDATE sql statements during a flush() procedure.
@@ -105,6 +110,74 @@ class GH11345Test extends OrmFunctionalTestCase
         self::assertContains($this->auction1Id, $updates[0]['params']);
         self::assertContains($this->auction2Id, $updates[1]['params']);
         self::assertContains($this->auction3Id, $updates[2]['params']);
+    }
+
+    public function testUpdateSqlStatementsGroupByClassThenLexicographicalIdHash(): void
+    {
+        $extraAuctions = [];
+        for ($i = 0; $i < 10; ++$i) {
+            $auction = new CompanyAuction();
+            $auction->setData('extra ' . $i);
+            $this->_em->persist($auction);
+            $extraAuctions[] = $auction;
+        }
+
+        $employee2 = new CompanyEmployee();
+        $employee2->setName('second employee');
+        $employee2->setDepartment('department');
+        $employee2->setSalary(60_000);
+        $this->_em->persist($employee2);
+
+        $this->_em->flush();
+
+        $auctionIds  = array_map(static fn (CompanyAuction $a): int => $a->getId(), $extraAuctions);
+        $employee2Id = $employee2->getId();
+
+        $this->_em->clear();
+
+        // Load in scrambled order across classes and IDs (including multi-digit IDs).
+        $emp2     = $this->_em->find(CompanyEmployee::class, $employee2Id)
+            ?? throw new RuntimeException('Could not find expected entity');
+        $emp1     = $this->_em->find(CompanyEmployee::class, $this->employeeId)
+            ?? throw new RuntimeException('Could not find expected entity');
+        $auctions = [];
+        foreach (array_reverse($auctionIds) as $id) {
+            $auctions[] = $this->_em->find(CompanyAuction::class, $id)
+                ?? throw new RuntimeException('Could not find expected entity');
+        }
+
+        $emp2->setSalary(65_000);
+        $emp1->setSalary(55_000);
+        foreach ($auctions as $auction) {
+            $auction->setData('updated');
+        }
+
+        $this->getQueryLog()->reset()->enable();
+
+        $this->_em->flush();
+
+        $updates = array_values(array_filter(
+            $this->getQueryLog()->queries,
+            static fn (array $q) => str_starts_with(strtoupper($q['sql']), 'UPDATE'),
+        ));
+
+        self::assertCount(12, $updates);
+
+        $expectedAuctionIds = array_map(static fn (int $id): string => (string) $id, $auctionIds);
+        sort($expectedAuctionIds, SORT_STRING);
+
+        foreach ($expectedAuctionIds as $index => $expectedId) {
+            self::assertStringContainsString('company_auctions', $updates[$index]['sql']);
+            self::assertContains((int) $expectedId, $updates[$index]['params']);
+        }
+
+        $expectedEmployeeIds = [(string) $this->employeeId, (string) $employee2Id];
+        sort($expectedEmployeeIds, SORT_STRING);
+
+        self::assertStringContainsString('company_employees', $updates[10]['sql']);
+        self::assertContains((int) $expectedEmployeeIds[0], $updates[10]['params']);
+        self::assertStringContainsString('company_employees', $updates[11]['sql']);
+        self::assertContains((int) $expectedEmployeeIds[1], $updates[11]['params']);
     }
 
     public function generateFixture(): void
