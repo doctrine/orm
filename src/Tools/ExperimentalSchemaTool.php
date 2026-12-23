@@ -101,9 +101,9 @@ final class ExperimentalSchemaTool
                 continue;
             }
 
-            $deployedTable = $deployedSchema->getTable($tableName);
-            $tables[]      = $table->edit()
-                ->setForeignKeyConstraints(...$deployedTable->getForeignKeys())
+            $tables[] = $deployedSchema->getTable($tableName)
+                ->edit()
+                ->setName($table->getObjectName())
                 ->create();
         }
 

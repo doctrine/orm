@@ -58,6 +58,31 @@ class GH12840Test extends OrmFunctionalTestCase
         self::assertFalse($deployedSchema->hasTable('gh12840_author'));
         self::assertFalse($deployedSchema->hasTable('gh12840_book'));
     }
+
+    #[IgnoreDeprecations]
+    public function testGetDropSchemaSqlDropsTableWithDeployedForeignKeyOnRemovedColumn(): void
+    {
+        if (! method_exists(Schema::class, 'edit')) {
+            self::markTestSkipped('Requires the schema editor API.');
+        }
+
+        $this->_em->getConfiguration()->setUseSchemaEditorApi(true);
+        $this->_schemaTool = new SchemaTool($this->_em);
+        $this->createSchemaForModels(GH12840Author::class, GH12840BookWithEditor::class);
+
+        $classes    = [
+            $this->_em->getClassMetadata(GH12840Author::class),
+            $this->_em->getClassMetadata(GH12840Book::class),
+        ];
+        $connection = $this->_em->getConnection();
+        foreach ($this->_schemaTool->getDropSchemaSQL($classes) as $statement) {
+            $connection->executeStatement($statement);
+        }
+
+        $deployedSchema = $this->createSchemaManager()->introspectSchema();
+        self::assertFalse($deployedSchema->hasTable('gh12840_author'));
+        self::assertFalse($deployedSchema->hasTable('gh12840_book'));
+    }
 }
 
 #[Entity]
@@ -84,4 +109,21 @@ class GH12840Book
     #[ManyToOne(targetEntity: GH12840Author::class)]
     #[JoinColumn(name: 'author_id', nullable: false)]
     public GH12840Author $author;
+}
+
+#[Entity]
+#[Table(name: 'gh12840_book')]
+class GH12840BookWithEditor
+{
+    #[Id]
+    #[Column]
+    public int $id = 0;
+
+    #[ManyToOne(targetEntity: GH12840Author::class)]
+    #[JoinColumn(name: 'author_id', nullable: false)]
+    public GH12840Author $author;
+
+    #[ManyToOne(targetEntity: GH12840Author::class)]
+    #[JoinColumn(name: 'editor_id')]
+    public GH12840Author|null $editor = null;
 }

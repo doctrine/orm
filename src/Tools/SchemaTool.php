@@ -1109,6 +1109,9 @@ class SchemaTool
     public function getDropSchemaSQL(array $classes): array
     {
         $schema = $this->getSchemaFromMetadata($classes);
+        if ($schema->getTables() === [] && $schema->getSequences() === []) {
+            return [];
+        }
 
         $deployedSchema = $this->schemaManager->introspectSchema();
 
