@@ -64,7 +64,7 @@ abstract class DatabaseDriverTestCase extends OrmFunctionalTestCase
      */
     protected function extractClassMetadata(array $classNames): array
     {
-        $classNames = array_map('strtolower', $classNames);
+        $classNames = array_map(strtolower(...), $classNames);
         $metadatas  = [];
 
         $sm     = $this->createSchemaManager();

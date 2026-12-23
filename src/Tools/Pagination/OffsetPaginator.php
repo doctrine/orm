@@ -12,6 +12,7 @@ use InvalidArgumentException;
 
 use function array_map;
 use function array_sum;
+use function current;
 use function get_debug_type;
 use function sprintf;
 
@@ -108,7 +109,7 @@ final class OffsetPaginator implements PaginatorInterface
     private function countResolvedQuery(Query $query): int
     {
         try {
-            return (int) array_sum(array_map('current', $this->getCountQuery($query)->getScalarResult()));
+            return (int) array_sum(array_map(current(...), $this->getCountQuery($query)->getScalarResult()));
         } catch (NoResultException) {
             return 0;
         }

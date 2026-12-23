@@ -3250,7 +3250,7 @@ class UnitOfWork implements PropertyChangedListener
      */
     public function size(): int
     {
-        return array_sum(array_map('count', $this->identityMap));
+        return array_sum(array_map(count(...), $this->identityMap));
     }
 
     /**

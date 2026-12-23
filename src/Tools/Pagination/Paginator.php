@@ -15,6 +15,7 @@ use Traversable;
 
 use function array_map;
 use function array_sum;
+use function current;
 
 /**
  * The paginator can handle various complex scenarios with DQL.
@@ -86,7 +87,7 @@ class Paginator implements Countable, IteratorAggregate
     {
         if ($this->count === null) {
             try {
-                $this->count = (int) array_sum(array_map('current', $this->getCountQuery($this->query)->getScalarResult()));
+                $this->count = (int) array_sum(array_map(current(...), $this->getCountQuery($this->query)->getScalarResult()));
             } catch (NoResultException) {
                 $this->count = 0;
             }

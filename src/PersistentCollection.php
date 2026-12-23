@@ -222,8 +222,8 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
         $collectionItems = $this->unwrap()->toArray();
 
         return array_values(array_diff_key(
-            array_combine(array_map('spl_object_id', $this->snapshot), $this->snapshot),
-            array_combine(array_map('spl_object_id', $collectionItems), $collectionItems),
+            array_combine(array_map(spl_object_id(...), $this->snapshot), $this->snapshot),
+            array_combine(array_map(spl_object_id(...), $collectionItems), $collectionItems),
         ));
     }
 
@@ -238,8 +238,8 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
         $collectionItems = $this->unwrap()->toArray();
 
         return array_values(array_diff_key(
-            array_combine(array_map('spl_object_id', $collectionItems), $collectionItems),
-            array_combine(array_map('spl_object_id', $this->snapshot), $this->snapshot),
+            array_combine(array_map(spl_object_id(...), $collectionItems), $collectionItems),
+            array_combine(array_map(spl_object_id(...), $this->snapshot), $this->snapshot),
         ));
     }
 
@@ -645,8 +645,8 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
     private function restoreNewObjectsInDirtyCollection(array $newObjects): void
     {
         $loadedObjects               = $this->unwrap()->toArray();
-        $newObjectsByOid             = array_combine(array_map('spl_object_id', $newObjects), $newObjects);
-        $loadedObjectsByOid          = array_combine(array_map('spl_object_id', $loadedObjects), $loadedObjects);
+        $newObjectsByOid             = array_combine(array_map(spl_object_id(...), $newObjects), $newObjects);
+        $loadedObjectsByOid          = array_combine(array_map(spl_object_id(...), $loadedObjects), $loadedObjects);
         $newObjectsThatWereNotLoaded = array_diff_key($newObjectsByOid, $loadedObjectsByOid);
 
         if ($newObjectsThatWereNotLoaded) {
