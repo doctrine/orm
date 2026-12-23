@@ -210,7 +210,7 @@ final class CursorPaginator implements PaginatorInterface
             $fieldName     = $orderByItem->expression->field;
             $orderMetadata = $orderByItem->metadata ?? $metadata;
             $value         = $metadata === null || $orderByItem->associationPath === []
-                ? $metadata?->getFieldValue($item, $fieldName) ?? $item->$fieldName
+                ? $metadata?->getFieldValue($item, $fieldName) ?? $item->{$fieldName}
                 : $this->getJoinedFieldValue($em, $item, $metadata, $orderByItem);
 
             if ($value !== null && $orderMetadata !== null && isset($orderMetadata->associationMappings[$fieldName])) {

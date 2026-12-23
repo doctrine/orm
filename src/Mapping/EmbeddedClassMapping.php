@@ -66,7 +66,7 @@ final class EmbeddedClassMapping implements ArrayAccess
             }
 
             if (property_exists($mapping, $key)) {
-                $mapping->$key = $value;
+                $mapping->{$key} = $value;
             }
         }
 
@@ -83,7 +83,7 @@ final class EmbeddedClassMapping implements ArrayAccess
         }
 
         foreach (['declaredField', 'originalField', 'inherited', 'declared'] as $property) {
-            if ($this->$property !== null) {
+            if ($this->{$property} !== null) {
                 $serialized[] = $property;
             }
         }

@@ -150,7 +150,7 @@ abstract class AssociationMapping implements ArrayAccess
             }
 
             if (property_exists($mapping, $key)) {
-                $mapping->$key = $value;
+                $mapping->{$key} = $value;
             } else {
                 throw new OutOfRangeException('Unknown property ' . $key . ' on class ' . static::class);
             }
@@ -255,7 +255,7 @@ abstract class AssociationMapping implements ArrayAccess
             static::class,
         );
 
-        return isset($this->$offset) || in_array($offset, ['isOwningSide', 'type'], true);
+        return isset($this->{$offset}) || in_array($offset, ['isOwningSide', 'type'], true);
     }
 
     final public function offsetGet(mixed $offset): mixed
@@ -274,7 +274,7 @@ abstract class AssociationMapping implements ArrayAccess
             'isCascadePersist' => $this->isCascadePersist(),
             'isCascadeRefresh' => $this->isCascadeRefresh(),
             'isCascadeDetach' => $this->isCascadeDetach(),
-            default => property_exists($this, $offset) ? $this->$offset : throw new OutOfRangeException(sprintf(
+            default => property_exists($this, $offset) ? $this->{$offset} : throw new OutOfRangeException(sprintf(
                 'Unknown property "%s" on class %s',
                 $offset,
                 static::class,
@@ -304,7 +304,7 @@ abstract class AssociationMapping implements ArrayAccess
             $value = JoinTableMapping::fromMappingArray($value);
         }
 
-        $this->$offset = $value;
+        $this->{$offset} = $value;
     }
 
     /** @param string $offset */
@@ -325,7 +325,7 @@ abstract class AssociationMapping implements ArrayAccess
             ));
         }
 
-        $this->$offset = null;
+        $this->{$offset} = null;
     }
 
     final public function isCascadeRemove(): bool
@@ -378,13 +378,13 @@ abstract class AssociationMapping implements ArrayAccess
                 'originalField',
             ] as $stringOrArrayProperty
         ) {
-            if ($this->$stringOrArrayProperty !== null) {
+            if ($this->{$stringOrArrayProperty} !== null) {
                 $serialized[] = $stringOrArrayProperty;
             }
         }
 
         foreach (['id', 'orphanRemoval', 'isOnDeleteCascade', 'unique'] as $boolProperty) {
-            if ($this->$boolProperty) {
+            if ($this->{$boolProperty}) {
                 $serialized[] = $boolProperty;
             }
         }

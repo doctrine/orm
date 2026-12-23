@@ -217,7 +217,7 @@ final class ManyToManyOwningSideMapping extends ToManyOwningSideMapping implemen
         $serialized[] = 'joinTableColumns';
 
         foreach (['relationToSourceKeyColumns', 'relationToTargetKeyColumns'] as $arrayKey) {
-            if ($this->$arrayKey !== null) {
+            if ($this->{$arrayKey} !== null) {
                 $serialized[] = $arrayKey;
             }
         }

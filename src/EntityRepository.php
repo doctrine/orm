@@ -241,6 +241,6 @@ class EntityRepository implements ObjectRepository, Selectable
             );
         }
 
-        return $this->$method([$fieldName => $arguments[0]], ...array_slice($arguments, 1));
+        return $this->{$method}([$fieldName => $arguments[0]], ...array_slice($arguments, 1));
     }
 }

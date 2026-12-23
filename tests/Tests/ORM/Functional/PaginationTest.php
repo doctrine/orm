@@ -303,7 +303,7 @@ class PaginationTest extends OrmFunctionalTestCase
         $page = (new OffsetPaginator($fetchJoinCollection, $useOutputWalkers))->paginate($query, $window);
 
         self::assertCount($expectedCount, $page);
-        self::assertEquals($checkField . $expectedFirst, $page->getItems()[0]->$checkField);
+        self::assertEquals($checkField . $expectedFirst, $page->getItems()[0]->{$checkField});
     }
 
     #[DataProvider('useOutputWalkersAndFetchJoinCollection')]
