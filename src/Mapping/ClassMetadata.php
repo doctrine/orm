@@ -994,13 +994,9 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
     /** @phpstan-param array{usage?: mixed, region?: mixed} $cache */
     public function enableCache(array $cache): void
     {
-        if (! isset($cache['usage'])) {
-            $cache['usage'] = self::CACHE_USAGE_READ_ONLY;
-        }
+        $cache['usage'] ??= self::CACHE_USAGE_READ_ONLY;
 
-        if (! isset($cache['region'])) {
-            $cache['region'] = strtolower(str_replace('\\', '_', $this->rootEntityName));
-        }
+        $cache['region'] ??= strtolower(str_replace('\\', '_', $this->rootEntityName));
 
         $this->cache = $cache;
     }
@@ -1019,13 +1015,9 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
      */
     public function getAssociationCacheDefaults(string $fieldName, array $cache): array
     {
-        if (! isset($cache['usage'])) {
-            $cache['usage'] = $this->cache['usage'] ?? self::CACHE_USAGE_READ_ONLY;
-        }
+        $cache['usage'] ??= $this->cache['usage'] ?? self::CACHE_USAGE_READ_ONLY;
 
-        if (! isset($cache['region'])) {
-            $cache['region'] = strtolower(str_replace('\\', '_', $this->rootEntityName)) . '__' . $fieldName;
-        }
+        $cache['region'] ??= strtolower(str_replace('\\', '_', $this->rootEntityName)) . '__' . $fieldName;
 
         return $cache;
     }
@@ -1229,15 +1221,11 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
             $mapping = $this->validateAndCompleteTypedFieldMapping($mapping);
         }
 
-        if (! isset($mapping['type'])) {
-            // Default to string
-            $mapping['type'] = 'string';
-        }
+        // Default to string
+        $mapping['type'] ??= 'string';
 
         // Complete fieldName and columnName mapping
-        if (! isset($mapping['columnName'])) {
-            $mapping['columnName'] = $this->namingStrategy->propertyToColumnName($mapping['fieldName'], $this->name);
-        }
+        $mapping['columnName'] ??= $this->namingStrategy->propertyToColumnName($mapping['fieldName'], $this->name);
 
         $mapping = FieldMapping::fromMappingArray($mapping);
 
@@ -1411,9 +1399,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
         }
 
         // Fetch mode. Default fetch mode to LAZY, if not set.
-        if (! isset($mapping['fetch'])) {
-            $mapping['fetch'] = self::FETCH_LAZY;
-        }
+        $mapping['fetch'] ??= self::FETCH_LAZY;
 
         // Cascades
         $cascades = isset($mapping['cascade']) ? array_map('strtolower', $mapping['cascade']) : [];
@@ -1835,13 +1821,9 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
             $overrideMapping['declared'] = $mapping->declared;
         }
 
-        if (! isset($overrideMapping['type'])) {
-            $overrideMapping['type'] = $mapping->type;
-        }
+        $overrideMapping['type'] ??= $mapping->type;
 
-        if (! isset($overrideMapping['fieldName'])) {
-            $overrideMapping['fieldName'] = $mapping->fieldName;
-        }
+        $overrideMapping['fieldName'] ??= $mapping->fieldName;
 
         if ($overrideMapping['type'] !== $mapping->type) {
             throw MappingException::invalidOverrideFieldType($this->name, $fieldName);

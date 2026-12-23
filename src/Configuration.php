@@ -466,9 +466,7 @@ class Configuration extends \Doctrine\DBAL\Configuration
     /** @return class-string */
     public function getClassMetadataFactoryName(): string
     {
-        if (! isset($this->attributes['classMetadataFactoryName'])) {
-            $this->attributes['classMetadataFactoryName'] = ClassMetadataFactory::class;
-        }
+        $this->attributes['classMetadataFactoryName'] ??= ClassMetadataFactory::class;
 
         return $this->attributes['classMetadataFactoryName'];
     }
@@ -533,9 +531,7 @@ class Configuration extends \Doctrine\DBAL\Configuration
      */
     public function getNamingStrategy(): NamingStrategy
     {
-        if (! isset($this->attributes['namingStrategy'])) {
-            $this->attributes['namingStrategy'] = new DefaultNamingStrategy();
-        }
+        $this->attributes['namingStrategy'] ??= new DefaultNamingStrategy();
 
         return $this->attributes['namingStrategy'];
     }
@@ -553,9 +549,7 @@ class Configuration extends \Doctrine\DBAL\Configuration
      */
     public function getQuoteStrategy(): QuoteStrategy
     {
-        if (! isset($this->attributes['quoteStrategy'])) {
-            $this->attributes['quoteStrategy'] = new DefaultQuoteStrategy();
-        }
+        $this->attributes['quoteStrategy'] ??= new DefaultQuoteStrategy();
 
         return $this->attributes['quoteStrategy'];
     }
@@ -573,9 +567,7 @@ class Configuration extends \Doctrine\DBAL\Configuration
      */
     public function getEntityListenerResolver(): EntityListenerResolver
     {
-        if (! isset($this->attributes['entityListenerResolver'])) {
-            $this->attributes['entityListenerResolver'] = new DefaultEntityListenerResolver();
-        }
+        $this->attributes['entityListenerResolver'] ??= new DefaultEntityListenerResolver();
 
         return $this->attributes['entityListenerResolver'];
     }

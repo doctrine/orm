@@ -115,9 +115,7 @@ class ClassMetadataBuilder
      */
     public function addIndex(array $columns, string $name): static
     {
-        if (! isset($this->cm->table['indexes'])) {
-            $this->cm->table['indexes'] = [];
-        }
+        $this->cm->table['indexes'] ??= [];
 
         $this->cm->table['indexes'][$name] = ['columns' => $columns];
 
@@ -133,9 +131,7 @@ class ClassMetadataBuilder
      */
     public function addUniqueConstraint(array $columns, string $name): static
     {
-        if (! isset($this->cm->table['uniqueConstraints'])) {
-            $this->cm->table['uniqueConstraints'] = [];
-        }
+        $this->cm->table['uniqueConstraints'] ??= [];
 
         $this->cm->table['uniqueConstraints'][$name] = ['columns' => $columns];
 

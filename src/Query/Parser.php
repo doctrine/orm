@@ -424,9 +424,7 @@ final class Parser
      */
     public function syntaxError(string $expected = '', Token|null $token = null): never
     {
-        if ($token === null) {
-            $token = $this->lexer->lookahead;
-        }
+        $token ??= $this->lexer->lookahead;
 
         $tokenPos = $token->position ?? '-1';
 
@@ -447,9 +445,7 @@ final class Parser
      */
     public function semanticalError(string $message = '', Token|null $token = null): never
     {
-        if ($token === null) {
-            $token = $this->lexer->lookahead ?? new Token('fake token', 42, 0);
-        }
+        $token ??= $this->lexer->lookahead ?? new Token('fake token', 42, 0);
 
         // Minimum exposed chars ahead of token
         $distance = 12;
@@ -736,10 +732,8 @@ final class Parser
 
             $class = $this->getMetadataForDqlAlias($pathExpression->identificationVariable);
 
-            $field = $pathExpression->field;
-            if ($field === null) {
-                $field = $pathExpression->field = $class->identifier[0];
-            }
+            $field   = $pathExpression->field;
+            $field ??= $pathExpression->field = $class->identifier[0];
 
             // Check if field or association exists
             if (! isset($class->associationMappings[$field]) && ! isset($class->fieldMappings[$field])) {

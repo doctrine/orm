@@ -42,9 +42,7 @@ class VersionableEntity
     /** @return ReadableCollection<array-key, VersionEntity> */
     public function getVersions() // phpcs:ignore
     {
-        if ($this->versions === null) {
-            $this->versions = new ArrayCollection();
-        }
+        $this->versions ??= new ArrayCollection();
 
         return $this->versions;
     }

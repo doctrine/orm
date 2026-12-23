@@ -425,9 +425,7 @@ class ClassMetadataFactory extends AbstractClassMetadataFactory
             $mapping->inherited = $parentClass->name;
         }
 
-        if (! isset($mapping->declared)) {
-            $mapping->declared = $parentClass->name;
-        }
+        $mapping->declared ??= $parentClass->name;
     }
 
     /**

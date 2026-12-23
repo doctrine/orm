@@ -327,9 +327,7 @@ EOT);
      */
     private function formatField(string $label, mixed $value): array
     {
-        if ($value === null) {
-            $value = '<comment>None</comment>';
-        }
+        $value ??= '<comment>None</comment>';
 
         return [sprintf('<info>%s</info>', $label), $this->formatValue($value)];
     }

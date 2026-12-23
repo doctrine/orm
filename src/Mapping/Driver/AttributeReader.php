@@ -116,9 +116,7 @@ final class AttributeReader
             assert($instance instanceof MappingAttribute);
 
             if ($this->isRepeatable($attributeName)) {
-                if (! isset($instances[$attributeName])) {
-                    $instances[$attributeName] = new RepeatableAttributeCollection();
-                }
+                $instances[$attributeName] ??= new RepeatableAttributeCollection();
 
                 $collection = $instances[$attributeName];
                 assert($collection instanceof RepeatableAttributeCollection);

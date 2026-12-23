@@ -191,9 +191,7 @@ class Query extends AbstractQuery
     protected function getResultSetMapping(): ResultSetMapping
     {
         // parse query or load from cache
-        if ($this->resultSetMapping === null) {
-            $this->resultSetMapping = $this->parse()->getResultSetMapping();
-        }
+        $this->resultSetMapping ??= $this->parse()->getResultSetMapping();
 
         return $this->resultSetMapping;
     }
@@ -262,9 +260,7 @@ class Query extends AbstractQuery
             $executor->removeQueryCacheProfile();
         }
 
-        if ($this->resultSetMapping === null) {
-            $this->resultSetMapping = $this->parserResult->getResultSetMapping();
-        }
+        $this->resultSetMapping ??= $this->parserResult->getResultSetMapping();
 
         // Prepare parameters
         $paramMappings = $this->parserResult->getParameterMappings();

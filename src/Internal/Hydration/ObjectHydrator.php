@@ -54,9 +54,7 @@ class ObjectHydrator extends AbstractHydrator
 
     protected function prepare(): void
     {
-        if (! isset($this->hints[UnitOfWork::HINT_DEFEREAGERLOAD])) {
-            $this->hints[UnitOfWork::HINT_DEFEREAGERLOAD] = true;
-        }
+        $this->hints[UnitOfWork::HINT_DEFEREAGERLOAD] ??= true;
 
         $resultSetMapping = $this->resultSetMapping();
 
@@ -549,11 +547,9 @@ class ObjectHydrator extends AbstractHydrator
 
         // Append scalar values to mixed result sets
         if (isset($rowData['scalars'])) {
-            if (! isset($resultKey)) {
-                $resultKey = isset($resultSetMapping->indexByMap['scalars'])
-                    ? $row[$resultSetMapping->indexByMap['scalars']]
-                    : $this->resultCounter - 1;
-            }
+            $resultKey ??= isset($resultSetMapping->indexByMap['scalars'])
+                ? $row[$resultSetMapping->indexByMap['scalars']]
+                : $this->resultCounter - 1;
 
             foreach ($rowData['scalars'] as $name => $value) {
                 $this->hydrationResult[$resultKey][$name] = $value;
@@ -562,9 +558,7 @@ class ObjectHydrator extends AbstractHydrator
 
         // Append new object to mixed result sets
         if (isset($rowData['newObjects'])) {
-            if (! isset($resultKey)) {
-                $resultKey = $this->resultCounter - 1;
-            }
+            $resultKey ??= $this->resultCounter - 1;
 
             $scalarCount = (isset($rowData['scalars']) ? count($rowData['scalars']) : 0);
 
