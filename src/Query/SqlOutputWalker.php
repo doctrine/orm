@@ -13,17 +13,11 @@ class SqlOutputWalker extends SqlWalker implements OutputWalker
 {
     public function getFinalizer(AST\DeleteStatement|AST\UpdateStatement|AST\SelectStatement $AST): SqlFinalizer
     {
-        switch (true) {
-            case $AST instanceof AST\SelectStatement:
-                return new SingleSelectSqlFinalizer($this->createSqlForFinalizer($AST));
-
-            case $AST instanceof AST\UpdateStatement:
-                return new PreparedExecutorFinalizer($this->createUpdateStatementExecutor($AST));
-
-            case $AST instanceof AST\DeleteStatement:
-                return new PreparedExecutorFinalizer($this->createDeleteStatementExecutor($AST));
-        }
-
-        throw new LogicException('Unexpected AST node type');
+        return match (true) {
+            $AST instanceof AST\SelectStatement => new SingleSelectSqlFinalizer($this->createSqlForFinalizer($AST)),
+            $AST instanceof AST\UpdateStatement => new PreparedExecutorFinalizer($this->createUpdateStatementExecutor($AST)),
+            $AST instanceof AST\DeleteStatement => new PreparedExecutorFinalizer($this->createDeleteStatementExecutor($AST)),
+            default => throw new LogicException('Unexpected AST node type'),
+        };
     }
 }
