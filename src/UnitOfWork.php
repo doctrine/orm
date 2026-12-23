@@ -74,6 +74,7 @@ use function array_map;
 use function array_sum;
 use function array_unique;
 use function array_values;
+use function asort;
 use function assert;
 use function count;
 use function current;
@@ -84,16 +85,16 @@ use function implode;
 use function in_array;
 use function is_array;
 use function is_object;
+use function ksort;
 use function phpversion;
 use function reset;
 use function spl_object_id;
 use function sprintf;
-use function strcmp;
 use function strtolower;
-use function usort;
 use function version_compare;
 
 use const PHP_VERSION_ID;
+use const SORT_STRING;
 
 /**
  * The UnitOfWork is responsible for tracking changes to objects during an
@@ -1289,30 +1290,29 @@ class UnitOfWork implements PropertyChangedListener
      */
     private function executeUpdates(): void
     {
-        $entities = $this->computeUpdateExecutionOrder();
+        foreach ($this->computeUpdateExecutionOrder() as $className => $entities) {
+            $class     = $this->em->getClassMetadata($className);
+            $persister = $this->getEntityPersister($class->name);
 
-        foreach ($entities as $oid => $entity) {
-            $oid = spl_object_id($entity);
+            foreach ($entities as $oid => $entity) {
+                $preUpdateInvoke  = $this->listenersInvoker->getSubscribedSystems($class, Events::preUpdate);
+                $postUpdateInvoke = $this->listenersInvoker->getSubscribedSystems($class, Events::postUpdate);
 
-            $class            = $this->em->getClassMetadata($entity::class);
-            $persister        = $this->getEntityPersister($class->name);
-            $preUpdateInvoke  = $this->listenersInvoker->getSubscribedSystems($class, Events::preUpdate);
-            $postUpdateInvoke = $this->listenersInvoker->getSubscribedSystems($class, Events::postUpdate);
+                if ($preUpdateInvoke !== ListenersInvoker::INVOKE_NONE) {
+                    $this->listenersInvoker->invoke($class, Events::preUpdate, $entity, new PreUpdateEventArgs($entity, $this->em, $this->getEntityChangeSet($entity)), $preUpdateInvoke);
 
-            if ($preUpdateInvoke !== ListenersInvoker::INVOKE_NONE) {
-                $this->listenersInvoker->invoke($class, Events::preUpdate, $entity, new PreUpdateEventArgs($entity, $this->em, $this->getEntityChangeSet($entity)), $preUpdateInvoke);
+                    $this->recomputeSingleEntityChangeSet($class, $entity);
+                }
 
-                $this->recomputeSingleEntityChangeSet($class, $entity);
-            }
+                if (! empty($this->entityChangeSets[$oid])) {
+                    $persister->update($entity);
+                }
 
-            if (! empty($this->entityChangeSets[$oid])) {
-                $persister->update($entity);
-            }
+                unset($this->entityUpdates[$oid]);
 
-            unset($this->entityUpdates[$oid]);
-
-            if ($postUpdateInvoke !== ListenersInvoker::INVOKE_NONE) {
-                $this->listenersInvoker->invoke($class, Events::postUpdate, $entity, new PostUpdateEventArgs($entity, $this->em), $postUpdateInvoke);
+                if ($postUpdateInvoke !== ListenersInvoker::INVOKE_NONE) {
+                    $this->listenersInvoker->invoke($class, Events::postUpdate, $entity, new PostUpdateEventArgs($entity, $this->em), $postUpdateInvoke);
+                }
             }
         }
     }
@@ -1428,29 +1428,48 @@ class UnitOfWork implements PropertyChangedListener
         return $sort->sort();
     }
 
-    /** @return list<object> */
+    /**
+     * Groups updates alphabetically by class name, then orders entities within
+     * each class alphabetically by their id hash so concurrent flushes acquire
+     * row locks in a consistent order.
+     *
+     * @return array<class-string, array<int, object>>
+     */
     private function computeUpdateExecutionOrder(): array
     {
-        $entities = $this->entityUpdates;
+        $entitiesByClass = [];
 
-        usort($entities, function (object $a, object $b): int {
-            // First, order alphabetically by the class name. If the class names are different, then return immediately.
-            $result = strcmp($a::class, $b::class);
-            if ($result !== 0) {
-                return $result;
+        foreach ($this->entityUpdates as $oid => $entity) {
+            $entitiesByClass[$entity::class][$oid] = $entity;
+        }
+
+        if (count($entitiesByClass) > 1) {
+            ksort($entitiesByClass, SORT_STRING);
+        }
+
+        foreach ($entitiesByClass as $className => $entities) {
+            if (count($entities) <= 1) {
+                continue;
             }
 
-            // Second, when the objects are of the same class, then order them alphabetically by the "id hash". This
-            // covers multiple different cases of entity's id (think multicolumn ids or uuids). Note that ordering
-            // numerical strings alphabetically may result in the following order: "1", "100", "2" but that's fine.
-            // The point here is to have a consistent ordering, not that the (potential) numbers are in numeric order.
-            return strcmp(
-                $this->getIdHashByEntity($a),
-                $this->getIdHashByEntity($b),
-            );
-        });
+            $hashes = [];
 
-        return $entities;
+            foreach ($entities as $oid => $entity) {
+                $hashes[$oid] = $this->getIdHashByEntity($entity);
+            }
+
+            asort($hashes, SORT_STRING);
+
+            $ordered = [];
+
+            foreach ($hashes as $oid => $hash) {
+                $ordered[$oid] = $entities[$oid];
+            }
+
+            $entitiesByClass[$className] = $ordered;
+        }
+
+        return $entitiesByClass;
     }
 
     /** @return list<object> */
