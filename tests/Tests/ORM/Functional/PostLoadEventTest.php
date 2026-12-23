@@ -285,7 +285,7 @@ class PostLoadListenerCheckAssociationsArePopulated
 
 class PostLoadListenerLoadEntityInEventHandler
 {
-    public function __construct(private bool $resolveClassName)
+    public function __construct(private readonly bool $resolveClassName)
     {
     }
 

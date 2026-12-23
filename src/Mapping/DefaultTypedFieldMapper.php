@@ -25,7 +25,7 @@ use function is_a;
 final class DefaultTypedFieldMapper implements TypedFieldMapper
 {
     /** @var array<class-string|ScalarName, class-string<Type>|string> $typedFieldMappings */
-    private array $typedFieldMappings;
+    private readonly array $typedFieldMappings;
 
     private const DEFAULT_TYPED_FIELD_MAPPINGS = [
         DateInterval::class => Types::DATEINTERVAL,

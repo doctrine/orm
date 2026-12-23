@@ -171,7 +171,7 @@ class GH7820Line
 
 final class GH7820LineText implements Stringable
 {
-    private function __construct(private string $text)
+    private function __construct(private readonly string $text)
     {
     }
 

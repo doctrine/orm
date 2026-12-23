@@ -29,7 +29,7 @@ class RawValuePropertyAccessor implements PropertyAccessor
         return new self($reflectionProperty, $key);
     }
 
-    private function __construct(private ReflectionProperty $reflectionProperty, private string $key)
+    private function __construct(private readonly ReflectionProperty $reflectionProperty, private readonly string $key)
     {
         if (PHP_VERSION_ID < 80400) {
             throw new LogicException('This class requires PHP 8.4 or higher.');

@@ -13,7 +13,7 @@ use Doctrine\ORM\Query;
  */
 final class PreparedExecutorFinalizer implements SqlFinalizer
 {
-    private AbstractSqlExecutor $executor;
+    private readonly AbstractSqlExecutor $executor;
 
     public function __construct(AbstractSqlExecutor $exeutor)
     {

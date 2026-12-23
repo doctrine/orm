@@ -144,7 +144,7 @@ class DDC2579Type extends StringType
 
 class DDC2579Id implements Stringable
 {
-    public function __construct(private string $val)
+    public function __construct(private readonly string $val)
     {
     }
 

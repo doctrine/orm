@@ -14,7 +14,7 @@ class BinaryId
 {
     public const LENGTH = 6;
 
-    private string $hexId;
+    private readonly string $hexId;
 
     private function __construct(string $data)
     {

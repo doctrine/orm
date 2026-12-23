@@ -87,7 +87,7 @@ class DDC1998Type extends StringType
 
 class DDC1998Id implements Stringable
 {
-    public function __construct(private string $val)
+    public function __construct(private readonly string $val)
     {
     }
 

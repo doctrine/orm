@@ -15,7 +15,7 @@ use const PHP_VERSION_ID;
 /** @internal */
 class ReadonlyAccessor implements PropertyAccessor
 {
-    public function __construct(private PropertyAccessor $parent, private ReflectionProperty $reflectionProperty)
+    public function __construct(private readonly PropertyAccessor $parent, private readonly ReflectionProperty $reflectionProperty)
     {
         if (! $this->reflectionProperty->isReadOnly()) {
             throw new InvalidArgumentException(sprintf(

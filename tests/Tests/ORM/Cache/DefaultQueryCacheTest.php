@@ -693,8 +693,8 @@ class DefaultQueryCacheTest extends OrmTestCase
 class CacheFactoryDefaultQueryCacheTest extends DefaultCacheFactory
 {
     public function __construct(
-        private DefaultQueryCache $queryCache,
-        private CacheRegionMock $region,
+        private readonly DefaultQueryCache $queryCache,
+        private readonly CacheRegionMock $region,
     ) {
     }
 

@@ -16,7 +16,7 @@ class NonProxyLoadingUnitOfWork extends UnitOfWork
     private array $entityPersisters = [];
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

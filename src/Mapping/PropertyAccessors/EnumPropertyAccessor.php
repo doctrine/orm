@@ -15,7 +15,7 @@ use function reset;
 class EnumPropertyAccessor implements PropertyAccessor
 {
     /** @param class-string<BackedEnum> $enumType */
-    public function __construct(private PropertyAccessor $parent, private string $enumType)
+    public function __construct(private readonly PropertyAccessor $parent, private readonly string $enumType)
     {
     }
 

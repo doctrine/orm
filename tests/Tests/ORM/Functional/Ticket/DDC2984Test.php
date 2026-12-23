@@ -96,7 +96,7 @@ class DDC2984User
  */
 class DDC2984DomainUserId implements Stringable
 {
-    public function __construct(private string $userIdString)
+    public function __construct(private readonly string $userIdString)
     {
     }
 
