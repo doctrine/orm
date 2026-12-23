@@ -91,6 +91,27 @@ final class ExperimentalSchemaTool
         $this->schemaManager = $em->getConnection()->createSchemaManager();
     }
 
+    public function withDeployedForeignKeys(Schema $schema, Schema $deployedSchema): Schema
+    {
+        $tables = [];
+        foreach ($schema->getTables() as $table) {
+            $tableName = $table->getObjectName()->toString();
+            if (! $deployedSchema->hasTable($tableName)) {
+                $tables[] = $table;
+                continue;
+            }
+
+            $tables[] = $deployedSchema->getTable($tableName)
+                ->edit()
+                ->setName($table->getObjectName())
+                ->create();
+        }
+
+        return $schema->edit()
+            ->setTables(...$tables)
+            ->create();
+    }
+
     /**
      * Detects instances of ClassMetadata that don't need to be processed in the SchemaTool context.
      *
