@@ -22,6 +22,7 @@ use function array_sum;
 use function array_values;
 use function assert;
 use function count;
+use function current;
 use function is_string;
 use function sprintf;
 
@@ -132,7 +133,7 @@ final class CursorPaginator implements PaginatorInterface
                 $items = [];
             } else {
                 $whereInQuery = $this->cloneQuery($query);
-                $ids          = array_map('current', $foundIdRows);
+                $ids          = array_map(current(...), $foundIdRows);
 
                 $this->appendTreeWalker($whereInQuery, WhereInWalker::class);
                 $whereInQuery->setHint(WhereInWalker::HINT_PAGINATOR_HAS_IDS, true);
@@ -161,7 +162,7 @@ final class CursorPaginator implements PaginatorInterface
             $items,
             $hasMore,
             $cursor,
-            fn (): int => (int) array_sum(array_map('current', $this->getCountQuery($query)->getScalarResult())),
+            fn (): int => (int) array_sum(array_map(current(...), $this->getCountQuery($query)->getScalarResult())),
             fn (mixed $item, bool $isNext): Cursor => new Cursor($this->getParametersForItem($query, $item, $orderByItems), $isNext),
         );
     }

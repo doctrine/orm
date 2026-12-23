@@ -15,6 +15,7 @@ use Doctrine\ORM\QueryBuilder;
 use function array_key_exists;
 use function array_map;
 use function assert;
+use function current;
 use function is_array;
 use function is_string;
 
@@ -159,7 +160,7 @@ trait PaginatorQuery
             }
 
             $whereInQuery = $this->cloneQuery($query);
-            $ids          = array_map('current', $foundIdRows);
+            $ids          = array_map(current(...), $foundIdRows);
 
             $this->appendTreeWalker($whereInQuery, WhereInWalker::class);
             $whereInQuery->setHint(WhereInWalker::HINT_PAGINATOR_HAS_IDS, true);

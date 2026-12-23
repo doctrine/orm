@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 use function array_map;
+use function iterator_to_array;
 
 /** @extends RegionTestCase<DefaultRegion> */
 #[Group('DDC-2183')]
@@ -84,7 +85,7 @@ class DefaultRegionTest extends RegionTestCase
         $this->region->put($key2, $value2);
 
         $actual = array_map(
-            'iterator_to_array',
+            iterator_to_array(...),
             $this->region->getMultiple(new CollectionCacheEntry(['one' => $key1, 'two' => $key2])),
         );
 
