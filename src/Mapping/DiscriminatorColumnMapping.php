@@ -60,7 +60,7 @@ final class DiscriminatorColumnMapping implements ArrayAccess
             if (property_exists($mapping, $key)) {
                 $mapping->$key = $value ?? $mapping->$key;
             } else {
-                throw new Exception('Unknown property ' . $key . ' on class ' . static::class);
+                throw new Exception('Unknown property ' . $key . ' on class ' . self::class);
             }
         }
 
