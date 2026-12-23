@@ -235,7 +235,7 @@ class ManyToManyPersister extends AbstractCollectionPersister
 
         $mapping = $this->em->getMetadataFactory()->getOwningSide($mapping);
 
-        foreach ($mapping->$sourceRelationMode as $key => $value) {
+        foreach ($mapping->{$sourceRelationMode} as $key => $value) {
             $whereClauses[] = sprintf('t.%s = ?', $key);
             $params[]       = $ownerMetadata->containsForeignIdentifier
                 ? $id[$ownerMetadata->getFieldForColumn($value)]

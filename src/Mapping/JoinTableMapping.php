@@ -52,7 +52,7 @@ final class JoinTableMapping implements ArrayAccess
 
         foreach (['quoted', 'schema', 'options'] as $key) {
             if (isset($mappingArray[$key])) {
-                $mapping->$key = $mappingArray[$key];
+                $mapping->{$key} = $mappingArray[$key];
             }
         }
 
@@ -90,7 +90,7 @@ final class JoinTableMapping implements ArrayAccess
             $value = $joinColumns;
         }
 
-        $this->$offset = $value;
+        $this->{$offset} = $value;
     }
 
     /** @return mixed[] */
@@ -116,13 +116,13 @@ final class JoinTableMapping implements ArrayAccess
         $serialized = [];
 
         foreach (['joinColumns', 'inverseJoinColumns', 'name', 'schema', 'options', 'foreignKeyName', 'inverseForeignKeyName'] as $stringOrArrayKey) {
-            if ($this->$stringOrArrayKey !== null) {
+            if ($this->{$stringOrArrayKey} !== null) {
                 $serialized[] = $stringOrArrayKey;
             }
         }
 
         foreach (['quoted'] as $boolKey) {
-            if ($this->$boolKey) {
+            if ($this->{$boolKey}) {
                 $serialized[] = $boolKey;
             }
         }

@@ -121,7 +121,7 @@ class SchemaToolTest extends OrmTestCase
             }
         };
 
-        $tool->$method([]);
+        $tool->{$method}([]);
 
         self::assertTrue($tool->overriddenMethodCalled);
         self::assertSame([$operation, $operation], $listener->operations);

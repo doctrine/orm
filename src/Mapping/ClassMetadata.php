@@ -2117,7 +2117,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
     public function invokeLifecycleCallbacks(string $lifecycleEvent, object $entity): void
     {
         foreach ($this->lifecycleCallbacks[$lifecycleEvent] as $callback) {
-            $entity->$callback();
+            $entity->{$callback}();
         }
     }
 
@@ -2647,7 +2647,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
 
     public function getMetadataValue(string $name): mixed
     {
-        return $this->$name ?? null;
+        return $this->{$name} ?? null;
     }
 
     /**

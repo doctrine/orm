@@ -51,7 +51,7 @@ final class JoinColumnMapping implements ArrayAccess
         $mapping = new self($mappingArray['name'], $mappingArray['referencedColumnName']);
         foreach ($mappingArray as $key => $value) {
             if (property_exists($mapping, $key) && $value !== null) {
-                $mapping->$key = $value;
+                $mapping->{$key} = $value;
             }
         }
 
@@ -74,13 +74,13 @@ final class JoinColumnMapping implements ArrayAccess
                 'referencedColumnName',
             ] as $stringOrArrayKey
         ) {
-            if ($this->$stringOrArrayKey !== null) {
+            if ($this->{$stringOrArrayKey} !== null) {
                 $serialized[] = $stringOrArrayKey;
             }
         }
 
         foreach (['deferrable', 'unique', 'quoted', 'nullable'] as $boolKey) {
-            if ($this->$boolKey !== null) {
+            if ($this->{$boolKey} !== null) {
                 $serialized[] = $boolKey;
             }
         }

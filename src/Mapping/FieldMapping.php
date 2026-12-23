@@ -132,7 +132,7 @@ final class FieldMapping implements ArrayAccess
             }
 
             if (property_exists($mapping, $key)) {
-                $mapping->$key = $value;
+                $mapping->{$key} = $value;
             }
         }
 
@@ -145,7 +145,7 @@ final class FieldMapping implements ArrayAccess
         $serialized = ['type', 'fieldName', 'columnName'];
 
         foreach (['nullable', 'notInsertable', 'notUpdatable', 'id', 'unique', 'version', 'quoted', 'index'] as $boolKey) {
-            if ($this->$boolKey) {
+            if ($this->{$boolKey}) {
                 $serialized[] = $boolKey;
             }
         }
@@ -168,7 +168,7 @@ final class FieldMapping implements ArrayAccess
                 'default',
             ] as $key
         ) {
-            if ($this->$key !== null) {
+            if ($this->{$key} !== null) {
                 $serialized[] = $key;
             }
         }

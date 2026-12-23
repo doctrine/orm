@@ -87,11 +87,11 @@ class GH9230Test extends OrmFunctionalTestCase
     #[DataProvider('succeedingValuesBeforeFix')]
     public function testIssue(string $property, $falsyValue, $truthyValue): void
     {
-        $counter1            = new GH9230Entity();
-        $counter1->$property = $falsyValue;
+        $counter1              = new GH9230Entity();
+        $counter1->{$property} = $falsyValue;
 
-        $counter2            = new GH9230Entity();
-        $counter2->$property = $truthyValue;
+        $counter2              = new GH9230Entity();
+        $counter2->{$property} = $truthyValue;
 
         $this->_em->persist($counter1);
         $this->_em->persist($counter2);
@@ -105,8 +105,8 @@ class GH9230Test extends OrmFunctionalTestCase
         // Assert entities were persisted
         self::assertInstanceOf(GH9230Entity::class, $persistedCounter1);
         self::assertInstanceOf(GH9230Entity::class, $persistedCounter2);
-        self::assertEquals($falsyValue, $persistedCounter1->$property);
-        self::assertEquals($truthyValue, $persistedCounter2->$property);
+        self::assertEquals($falsyValue, $persistedCounter1->{$property});
+        self::assertEquals($truthyValue, $persistedCounter2->{$property});
 
         $this->_em->clear();
 

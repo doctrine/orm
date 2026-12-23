@@ -137,7 +137,7 @@ class EntityManagerTest extends OrmTestCase
         $this->expectExceptionMessage('closed');
 
         $this->entityManager->close();
-        $this->entityManager->$methodName(new stdClass());
+        $this->entityManager->{$methodName}(new stdClass());
     }
 
     /** @return Generator<array{mixed}> */

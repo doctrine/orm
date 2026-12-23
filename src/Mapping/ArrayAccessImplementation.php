@@ -22,7 +22,7 @@ trait ArrayAccessImplementation
             static::class,
         );
 
-        return isset($this->$offset);
+        return isset($this->{$offset});
     }
 
     /** @param string $offset */
@@ -39,7 +39,7 @@ trait ArrayAccessImplementation
             throw new InvalidArgumentException('Undefined property: ' . $offset);
         }
 
-        return $this->$offset;
+        return $this->{$offset};
     }
 
     /** @param string $offset */
@@ -52,7 +52,7 @@ trait ArrayAccessImplementation
             static::class,
         );
 
-        $this->$offset = $value;
+        $this->{$offset} = $value;
     }
 
     /** @param string $offset */
@@ -65,6 +65,6 @@ trait ArrayAccessImplementation
             static::class,
         );
 
-        $this->$offset = null;
+        $this->{$offset} = null;
     }
 }

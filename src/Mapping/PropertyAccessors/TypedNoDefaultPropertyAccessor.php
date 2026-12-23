@@ -49,7 +49,7 @@ class TypedNoDefaultPropertyAccessor implements PropertyAccessor
             if ($this->unsetter === null) {
                 $propertyName   = $this->reflectionProperty->getName();
                 $this->unsetter = function () use ($propertyName): void {
-                    unset($this->$propertyName);
+                    unset($this->{$propertyName});
                 };
             }
 

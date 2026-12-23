@@ -58,7 +58,7 @@ final class DiscriminatorColumnMapping implements ArrayAccess
             }
 
             if (property_exists($mapping, $key)) {
-                $mapping->$key = $value ?? $mapping->$key;
+                $mapping->{$key} = $value ?? $mapping->{$key};
             } else {
                 throw new Exception('Unknown property ' . $key . ' on class ' . static::class);
             }
@@ -73,7 +73,7 @@ final class DiscriminatorColumnMapping implements ArrayAccess
         $serialized = ['type', 'fieldName', 'name'];
 
         foreach (['length', 'columnDefinition', 'enumType', 'options'] as $stringOrArrayKey) {
-            if ($this->$stringOrArrayKey !== null) {
+            if ($this->{$stringOrArrayKey} !== null) {
                 $serialized[] = $stringOrArrayKey;
             }
         }
