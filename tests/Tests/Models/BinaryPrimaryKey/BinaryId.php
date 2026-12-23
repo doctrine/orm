@@ -14,11 +14,9 @@ class BinaryId
 {
     public const LENGTH = 6;
 
-    private string $hexId;
-
-    private function __construct(string $data)
-    {
-        $this->hexId = $data;
+    private function __construct(
+        private string $hexId,
+    ) {
     }
 
     public static function new(): self
