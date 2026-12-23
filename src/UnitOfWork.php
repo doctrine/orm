@@ -43,9 +43,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessorFactory;
 use Doctrine\ORM\Mapping\PropertyAccessors\ReadonlyAccessor;
-use Doctrine\ORM\Mapping\ToManyAssociationMapping;
 use Doctrine\ORM\Mapping\ToManyInverseSideMapping;
-use Doctrine\ORM\Mapping\ToOneAssociationMapping;
 use Doctrine\ORM\Persisters\Collection\CollectionPersister;
 use Doctrine\ORM\Persisters\Collection\ManyToManyPersister;
 use Doctrine\ORM\Persisters\Collection\OneToManyPersister;
@@ -647,7 +645,7 @@ class UnitOfWork implements PropertyChangedListener
         foreach ($class->propertyAccessors as $name => $refProp) {
             $value = $refProp->getValue($entity);
 
-            if ($value !== null && isset($class->associationMappings[$name]) && $class->associationMappings[$name] instanceof ToManyAssociationMapping) {
+            if ($value !== null && isset($class->associationMappings[$name]) && $class->associationMappings[$name]->isToMany()) {
                 if ($value instanceof PersistentCollection) {
                     if ($value->getOwner() === $entity) {
                         $actualData[$name] = $value;
@@ -947,7 +945,7 @@ class UnitOfWork implements PropertyChangedListener
      */
     private function computeAssociationChanges(AssociationMapping $assoc, mixed $value): void
     {
-        if ($assoc instanceof ToOneAssociationMapping) {
+        if ($assoc->isToOne()) {
             if ($this->isUninitializedObject($value)) {
                 return;
             }
