@@ -280,12 +280,10 @@ class ArrayHydrator extends AbstractHydrator
 
         // Append scalar values to mixed result sets
         if (isset($rowData['scalars'])) {
-            if (! isset($resultKey)) {
-                // this only ever happens when no object is fetched (scalar result only)
-                $resultKey = isset($this->resultSetMapping()->indexByMap['scalars'])
-                    ? $row[$this->resultSetMapping()->indexByMap['scalars']]
-                    : $this->resultCounter - 1;
-            }
+            // this only ever happens when no object is fetched (scalar result only)
+            $resultKey ??= isset($this->resultSetMapping()->indexByMap['scalars'])
+                ? $row[$this->resultSetMapping()->indexByMap['scalars']]
+                : $this->resultCounter - 1;
 
             foreach ($rowData['scalars'] as $name => $value) {
                 $this->hydrationResult[$resultKey][$name] = $value;
@@ -294,9 +292,7 @@ class ArrayHydrator extends AbstractHydrator
 
         // Append new object to mixed result sets
         if (isset($rowData['newObjects'])) {
-            if (! isset($resultKey)) {
-                $resultKey = $this->resultCounter - 1;
-            }
+            $resultKey ??= $this->resultCounter - 1;
 
             $scalarCount = (isset($rowData['scalars']) ? count($rowData['scalars']) : 0);
 
@@ -457,12 +453,10 @@ class ArrayHydrator extends AbstractHydrator
 
         // Append scalar values to mixed result sets
         if (isset($rowData['scalars'])) {
-            if (! isset($resultKey)) {
-                // this only ever happens when no object is fetched (scalar result only)
-                $resultKey = isset($this->resultSetMapping()->indexByMap['scalars'])
-                    ? $row[$this->resultSetMapping()->indexByMap['scalars']]
-                    : $this->resultCounter - 1;
-            }
+            // this only ever happens when no object is fetched (scalar result only)
+            $resultKey ??= isset($this->resultSetMapping()->indexByMap['scalars'])
+                ? $row[$this->resultSetMapping()->indexByMap['scalars']]
+                : $this->resultCounter - 1;
 
             foreach ($rowData['scalars'] as $name => $value) {
                 $result[$resultKey][$name] = $value;
@@ -471,9 +465,7 @@ class ArrayHydrator extends AbstractHydrator
 
         // Append new object to mixed result sets
         if (isset($rowData['newObjects'])) {
-            if (! isset($resultKey)) {
-                $resultKey = $this->resultCounter - 1;
-            }
+            $resultKey ??= $this->resultCounter - 1;
 
             $scalarCount = (isset($rowData['scalars']) ? count($rowData['scalars']) : 0);
 

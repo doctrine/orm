@@ -992,9 +992,7 @@ abstract class AbstractHydrator
      */
     protected function getClassMetadata(string $className): ClassMetadata
     {
-        if (! isset($this->metadataCache[$className])) {
-            $this->metadataCache[$className] = $this->em->getClassMetadata($className);
-        }
+        $this->metadataCache[$className] ??= $this->em->getClassMetadata($className);
 
         return $this->metadataCache[$className];
     }

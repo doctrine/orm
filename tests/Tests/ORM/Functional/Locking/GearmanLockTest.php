@@ -136,9 +136,7 @@ class GearmanLockTest extends OrmFunctionalTestCase
 
     protected function assertLockWorked($forTime = 2, $notLongerThan = null): void
     {
-        if ($notLongerThan === null) {
-            $notLongerThan = $forTime + 1;
-        }
+        $notLongerThan ??= $forTime + 1;
 
         $this->gearman->runTasks();
 

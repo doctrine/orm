@@ -823,9 +823,7 @@ class BasicEntityPersister implements EntityPersister
                 // this case we directly reference the column-keyed data used
                 // to initialize the source entity before throwing an exception.
                 $resolvedSourceData = false;
-                if (! isset($sourceEntityData)) {
-                    $sourceEntityData = $this->em->getUnitOfWork()->getOriginalEntityData($sourceEntity);
-                }
+                $sourceEntityData ??= $this->em->getUnitOfWork()->getOriginalEntityData($sourceEntity);
 
                 if (isset($sourceEntityData[$sourceKeyColumn])) {
                     $dataValue = $sourceEntityData[$sourceKeyColumn];
@@ -1556,9 +1554,7 @@ class BasicEntityPersister implements EntityPersister
             $columnAlias = $this->currentPersisterContext->rsm->getColumnAliasByField($alias, $field);
         }
 
-        if ($columnAlias === null) {
-            $columnAlias = $this->getSQLColumnAlias($fieldMapping->columnName);
-        }
+        $columnAlias ??= $this->getSQLColumnAlias($fieldMapping->columnName);
 
         $this->currentPersisterContext->rsm->addFieldResult($alias, $columnAlias, $field);
         if (! empty($fieldMapping->enumType)) {

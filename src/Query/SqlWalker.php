@@ -282,10 +282,8 @@ class SqlWalker
     {
         $tableName .= $dqlAlias ? '@[' . $dqlAlias . ']' : '';
 
-        if (! isset($this->tableAliasMap[$tableName])) {
-            $this->tableAliasMap[$tableName] = (preg_match('/[a-z]/i', $tableName[0]) ? strtolower($tableName[0]) : 't')
-                . $this->tableAliasCounter++ . '_';
-        }
+        $this->tableAliasMap[$tableName] ??= (preg_match('/[a-z]/i', $tableName[0]) ? strtolower($tableName[0]) : 't')
+            . $this->tableAliasCounter++ . '_';
 
         return $this->tableAliasMap[$tableName];
     }
@@ -1467,14 +1465,12 @@ class SqlWalker
     {
         $class = $this->getMetadataForDqlAlias($dqlAlias);
 
-        if (! isset($this->selectedClasses[$dqlAlias])) {
-            $this->selectedClasses[$dqlAlias] = [
-                'class'       => $class,
-                'dqlAlias'    => $dqlAlias,
-                'resultAlias' => $resultAlias,
-                'partial'     => $partialFieldSet !== [],
-            ];
-        }
+        $this->selectedClasses[$dqlAlias] ??= [
+            'class'       => $class,
+            'dqlAlias'    => $dqlAlias,
+            'resultAlias' => $resultAlias,
+            'partial'     => $partialFieldSet !== [],
+        ];
 
         $sqlParts = [];
 

@@ -66,9 +66,7 @@ class TestUtil
         $connectionParameters = self::getTestConnectionParameters();
 
         if (in_array($connectionParameters['driver'], ['pdo_sqlite', 'sqlite3'], true) && class_exists(EnableForeignKeys::class)) {
-            if ($config === null) {
-                $config = new DbalConfiguration();
-            }
+            $config ??= new DbalConfiguration();
 
             $config->setMiddlewares([...$config->getMiddlewares(), new EnableForeignKeys()]);
         }

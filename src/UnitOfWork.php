@@ -993,9 +993,7 @@ class UnitOfWork implements PropertyChangedListener
                     $coid                            = spl_object_id($value);
                     $this->visitedCollections[$coid] = $value;
 
-                    if (! isset($this->pendingCollectionElementRemovals[$coid])) {
-                        $this->pendingCollectionElementRemovals[$coid] = [];
-                    }
+                    $this->pendingCollectionElementRemovals[$coid] ??= [];
 
                     $this->pendingCollectionElementRemovals[$coid][$key] = true;
                     break;
@@ -3108,12 +3106,10 @@ class UnitOfWork implements PropertyChangedListener
         $mapping = $collection->getMapping();
         $name    = $mapping->sourceEntity . '#' . $mapping->fieldName;
 
-        if (! isset($this->eagerLoadingCollections[$name])) {
-            $this->eagerLoadingCollections[$name] = [
-                'items'   => [],
-                'mapping' => $mapping,
-            ];
-        }
+        $this->eagerLoadingCollections[$name] ??= [
+            'items'   => [],
+            'mapping' => $mapping,
+        ];
 
         $owner = $collection->getOwner();
         assert($owner !== null);

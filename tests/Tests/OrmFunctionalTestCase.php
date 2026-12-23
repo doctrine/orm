@@ -905,13 +905,9 @@ abstract class OrmFunctionalTestCase extends OrmTestCase
         // NOTE: Functional tests use their own shared metadata cache, because
         // the actual database platform used during execution has effect on some
         // metadata mapping behaviors (like the choice of the ID generation).
-        if (self::$metadataCache === null) {
-            self::$metadataCache = new ArrayAdapter();
-        }
+        self::$metadataCache ??= new ArrayAdapter();
 
-        if (self::$queryCache === null) {
-            self::$queryCache = new ArrayAdapter();
-        }
+        self::$queryCache ??= new ArrayAdapter();
 
         //FIXME: two different configs! $conn and the created entity manager have
         // different configs.

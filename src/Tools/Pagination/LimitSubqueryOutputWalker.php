@@ -319,11 +319,9 @@ class LimitSubqueryOutputWalker extends SqlOutputWalker
         $selects = [];
         foreach ($orderByPathExpressions as $pathExpression) {
             assert($pathExpression->field !== null);
-            $idVar = $pathExpression->identificationVariable;
-            $field = $pathExpression->field;
-            if (! isset($selects[$idVar])) {
-                $selects[$idVar] = [];
-            }
+            $idVar             = $pathExpression->identificationVariable;
+            $field             = $pathExpression->field;
+            $selects[$idVar] ??= [];
 
             $selects[$idVar][$field] = true;
         }

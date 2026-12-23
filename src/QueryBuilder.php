@@ -1433,9 +1433,7 @@ class QueryBuilder implements Stringable
      */
     public function resetDQLParts(array|null $parts = null): static
     {
-        if ($parts === null) {
-            $parts = array_keys($this->dqlParts);
-        }
+        $parts ??= array_keys($this->dqlParts);
 
         foreach ($parts as $part) {
             $this->resetDQLPart($part);

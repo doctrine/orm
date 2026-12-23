@@ -62,9 +62,7 @@ EOT);
         $name  = $input->getArgument('region-name');
         $cache = $em->getCache();
 
-        if ($name === null) {
-            $name = Cache::DEFAULT_QUERY_REGION_NAME;
-        }
+        $name ??= Cache::DEFAULT_QUERY_REGION_NAME;
 
         if (! $cache instanceof Cache) {
             throw new InvalidArgumentException('No second-level cache is configured on the given EntityManager.');
