@@ -34,12 +34,9 @@ class DDC3123Test extends OrmFunctionalTestCase
         $uow->scheduleExtraUpdate($user, ['name' => 'changed name']);
 
         $this->_em->getEventManager()->addEventListener(Events::postFlush, new class ($uow) {
-            /** @var UnitOfWork */
-            private $uow;
-
-            public function __construct(UnitOfWork $uow)
-            {
-                $this->uow = $uow;
+            public function __construct(
+                private UnitOfWork $uow,
+            ) {
             }
 
             public function postFlush(): void

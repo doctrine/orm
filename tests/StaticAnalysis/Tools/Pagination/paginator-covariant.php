@@ -9,13 +9,10 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 /** @template-covariant T of object */
 abstract class PaginatorFactory
 {
-    /** @var class-string<T> */
-    private $class;
-
     /** @param class-string<T> $class */
-    final public function __construct(string $class)
-    {
-        $this->class = $class;
+    final public function __construct(
+        private string $class,
+    ) {
     }
 
     /** @return class-string<T> */

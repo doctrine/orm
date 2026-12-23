@@ -6,15 +6,9 @@ namespace Doctrine\Tests\Models\Project;
 
 class ProjectInvalidMapping
 {
-    /** @var string */
-    private $id;
-
-    /** @var string */
-    private $name;
-
-    public function __construct(string $id, string $name)
-    {
-        $this->id   = $id;
-        $this->name = $name;
+    public function __construct(
+        private string $id,
+        private string $name,
+    ) {
     }
 }

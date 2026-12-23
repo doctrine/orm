@@ -393,15 +393,10 @@ class ClassMetadataFactoryTest extends OrmTestCase
         $cmf->setEntityManager($em);
 
         $eventManager->addEventListener([Events::onClassMetadataNotFound], new class ($metadata, $em) {
-            /** @var ClassMetadata */
-            private $metadata;
-            /** @var EntityManagerInterface */
-            private $em;
-
-            public function __construct(ClassMetadata $metadata, EntityManagerInterface $em)
-            {
-                $this->metadata = $metadata;
-                $this->em       = $em;
+            public function __construct(
+                private ClassMetadata $metadata,
+                private EntityManagerInterface $em,
+            ) {
             }
 
             public function onClassMetadataNotFound(OnClassMetadataNotFoundEventArgs $args): void
