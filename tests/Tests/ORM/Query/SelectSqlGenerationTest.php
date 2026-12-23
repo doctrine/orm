@@ -64,7 +64,7 @@ use PHPUnit\Framework\Attributes\Group;
 use function class_exists;
 
 // DBAL 3 compatibility
-class_exists(SQLitePlatform::class);
+class_exists(\Doctrine\DBAL\Platforms\SqlitePlatform::class);
 
 class SelectSqlGenerationTest extends OrmTestCase
 {

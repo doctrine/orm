@@ -35,7 +35,7 @@ use function sprintf;
 use const FILTER_VALIDATE_BOOLEAN;
 
 // DBAL 3 compatibility
-class_exists(SQLitePlatform::class);
+class_exists(\Doctrine\DBAL\Platforms\SqlitePlatform::class);
 
 /**
  * Base testcase class for all ORM testcases.
