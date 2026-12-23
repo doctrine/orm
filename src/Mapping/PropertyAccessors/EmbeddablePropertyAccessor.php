@@ -19,10 +19,10 @@ class EmbeddablePropertyAccessor implements PropertyAccessor
     private ReflectionClass|null $embeddedReflectionClass = null;
 
     public function __construct(
-        private PropertyAccessor $parent,
-        private PropertyAccessor $child,
+        private readonly PropertyAccessor $parent,
+        private readonly PropertyAccessor $child,
         /** @var class-string */
-        private string $embeddedClass,
+        private readonly string $embeddedClass,
     ) {
     }
 

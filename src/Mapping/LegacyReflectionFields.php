@@ -29,7 +29,7 @@ class LegacyReflectionFields implements ArrayAccess, IteratorAggregate
     /** @var array<string, ReflectionProperty|null> */
     private array $reflFields = [];
 
-    public function __construct(private ClassMetadata $classMetadata, private ReflectionService $reflectionService)
+    public function __construct(private readonly ClassMetadata $classMetadata, private readonly ReflectionService $reflectionService)
     {
     }
 

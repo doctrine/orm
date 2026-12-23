@@ -20,7 +20,7 @@ class SingleSelectSqlFinalizer implements SqlFinalizer
 {
     use LockSqlHelper;
 
-    public function __construct(private string $sql)
+    public function __construct(private readonly string $sql)
     {
     }
 

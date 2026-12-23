@@ -30,7 +30,7 @@ class ObjectCastPropertyAccessor implements PropertyAccessor
         return new self($reflectionProperty, $key);
     }
 
-    private function __construct(private ReflectionProperty $reflectionProperty, private string $key)
+    private function __construct(private readonly ReflectionProperty $reflectionProperty, private readonly string $key)
     {
     }
 

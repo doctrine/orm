@@ -120,7 +120,7 @@ class LastInsertIdMocker
 
 final class LastInsertIdMockConnection extends AbstractConnectionMiddleware
 {
-    public function __construct(DriverConnection $wrappedConnection, private LastInsertIdMocker $idMocker)
+    public function __construct(DriverConnection $wrappedConnection, private readonly LastInsertIdMocker $idMocker)
     {
         parent::__construct($wrappedConnection);
     }
@@ -136,7 +136,7 @@ final class LastInsertIdMockConnection extends AbstractConnectionMiddleware
 
 final class LastInsertIdMockDriver extends AbstractDriverMiddleware
 {
-    public function __construct(Driver $wrappedDriver, private LastInsertIdMocker $idMocker)
+    public function __construct(Driver $wrappedDriver, private readonly LastInsertIdMocker $idMocker)
     {
         parent::__construct($wrappedDriver);
     }
@@ -152,7 +152,7 @@ final class LastInsertIdMockDriver extends AbstractDriverMiddleware
 
 final class LastInsertIdMockMiddleware implements Middleware
 {
-    public function __construct(private LastInsertIdMocker $idMocker)
+    public function __construct(private readonly LastInsertIdMocker $idMocker)
     {
     }
 

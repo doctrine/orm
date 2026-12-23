@@ -126,7 +126,7 @@ class GH6141People implements Stringable
         return in_array($valid, [self::BOSS, self::EMPLOYEE], true);
     }
 
-    private function __construct(private string $value)
+    private function __construct(private readonly string $value)
     {
     }
 

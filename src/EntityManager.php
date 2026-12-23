@@ -64,7 +64,7 @@ class EntityManager implements EntityManagerInterface
     /**
      * The metadata factory, used to retrieve the ORM metadata of entity classes.
      */
-    private ClassMetadataFactory $metadataFactory;
+    private readonly ClassMetadataFactory $metadataFactory;
 
     /**
      * The UnitOfWork used to coordinate object-level transactions.
@@ -74,7 +74,7 @@ class EntityManager implements EntityManagerInterface
     /**
      * The event manager that is the central point of the event system.
      */
-    private EventManager $eventManager;
+    private readonly EventManager $eventManager;
 
     /**
      * The proxy factory used to create dynamic proxies.
@@ -84,7 +84,7 @@ class EntityManager implements EntityManagerInterface
     /**
      * The repository factory used to create dynamic repositories.
      */
-    private RepositoryFactory $repositoryFactory;
+    private readonly RepositoryFactory $repositoryFactory;
 
     /**
      * The expression builder instance used to generate query expressions.
@@ -113,8 +113,8 @@ class EntityManager implements EntityManagerInterface
      * @param Connection $conn The database connection used by the EntityManager.
      */
     public function __construct(
-        private Connection $conn,
-        private Configuration $config,
+        private readonly Connection $conn,
+        private readonly Configuration $config,
         EventManager|null $eventManager = null,
     ) {
         if (! $config->getMetadataDriverImpl()) {
