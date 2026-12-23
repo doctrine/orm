@@ -43,7 +43,9 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessorFactory;
 use Doctrine\ORM\Mapping\PropertyAccessors\ReadonlyAccessor;
+use Doctrine\ORM\Mapping\ToManyAssociationMapping;
 use Doctrine\ORM\Mapping\ToManyInverseSideMapping;
+use Doctrine\ORM\Mapping\ToOneAssociationMapping;
 use Doctrine\ORM\Persisters\Collection\CollectionPersister;
 use Doctrine\ORM\Persisters\Collection\ManyToManyPersister;
 use Doctrine\ORM\Persisters\Collection\OneToManyPersister;
@@ -635,12 +637,17 @@ class UnitOfWork implements PropertyChangedListener
             $this->listenersInvoker->invoke($class, Events::preFlush, $entity, new PreFlushEventArgs($this->em), $invoke);
         }
 
-        $actualData = [];
+        $actualData            = [];
+        $isIdGeneratorIdentity = $class->isIdGeneratorIdentity();
+        $singleIdentityField   = $isIdGeneratorIdentity && ! $class->isIdentifierComposite
+            ? ($class->identifier[0] ?? null)
+            : null;
+        $versionField          = $class->versionField;
 
         foreach ($class->propertyAccessors as $name => $refProp) {
             $value = $refProp->getValue($entity);
 
-            if ($class->isCollectionValuedAssociation($name) && $value !== null) {
+            if ($value !== null && isset($class->associationMappings[$name]) && $class->associationMappings[$name] instanceof ToManyAssociationMapping) {
                 if ($value instanceof PersistentCollection) {
                     if ($value->getOwner() === $entity) {
                         $actualData[$name] = $value;
@@ -674,7 +681,11 @@ class UnitOfWork implements PropertyChangedListener
                 continue;
             }
 
-            if (( ! $class->isIdentifier($name) || ! $class->isIdGeneratorIdentity()) && ($name !== $class->versionField)) {
+            if (
+                $name !== $singleIdentityField
+                && $name !== $versionField
+                && (! $isIdGeneratorIdentity || $singleIdentityField !== null || ! $class->isIdentifier($name))
+            ) {
                 $actualData[$name] = $value;
             }
         }
@@ -707,7 +718,7 @@ class UnitOfWork implements PropertyChangedListener
             $partialFields = $this->partialObjectLoadedFields[$oid] ?? null;
             $changeSet     = [];
 
-            if (PHP_VERSION_ID >= 80400 && $partialFields !== null && ! $this->isUninitializedObject($entity)) {
+            if (PHP_VERSION_ID >= 80400 && $partialFields !== null && ! $class->reflClass->isUninitializedLazyObject($entity)) {
                 $this->reconcileStalePartialLoadTracking($oid, $class, $actualData, $originalData, $changeSet);
                 $partialFields = null;
             }
@@ -889,6 +900,8 @@ class UnitOfWork implements PropertyChangedListener
         $this->computeScheduleInsertsChangeSets();
 
         // Compute changes for other MANAGED entities. Change tracking policies take effect here.
+        $isNativeLazyObjectsEnabled = $this->em->getConfiguration()->isNativeLazyObjectsEnabled();
+
         foreach ($this->identityMap as $className => $entities) {
             $class = $this->em->getClassMetadata($className);
 
@@ -906,7 +919,11 @@ class UnitOfWork implements PropertyChangedListener
             foreach ($entitiesToProcess as $entity) {
                 // Ignore uninitialized proxy objects, unless some of their fields were
                 // loaded (partial objects): changes to those must be computed as well.
-                if ($this->isUninitializedObject($entity) && ! $this->hasPartiallyLoadedFields($entity)) {
+                $isUninitialized = $isNativeLazyObjectsEnabled
+                    ? $class->reflClass->isUninitializedLazyObject($entity)
+                    : ($entity instanceof InternalProxy && ! $entity->__isInitialized());
+
+                if ($isUninitialized && ! $this->hasPartiallyLoadedFields($entity)) {
                     continue;
                 }
 
@@ -930,23 +947,41 @@ class UnitOfWork implements PropertyChangedListener
      */
     private function computeAssociationChanges(AssociationMapping $assoc, mixed $value): void
     {
-        if ($this->isUninitializedObject($value)) {
-            return;
-        }
+        if ($assoc instanceof ToOneAssociationMapping) {
+            if ($this->isUninitializedObject($value)) {
+                return;
+            }
 
-        // If this collection is dirty, schedule it for updates
-        if ($value instanceof PersistentCollection && $value->isDirty()) {
-            $coid = spl_object_id($value);
+            $unwrappedValue = [$value];
+        } else {
+            if ($value instanceof PersistentCollection) {
+                // If this collection is dirty, schedule it for updates
+                if ($value->isDirty()) {
+                    $coid = spl_object_id($value);
 
-            $this->collectionUpdates[$coid]  = $value;
-            $this->visitedCollections[$coid] = $value;
+                    $this->collectionUpdates[$coid]  = $value;
+                    $this->visitedCollections[$coid] = $value;
+                }
+
+                $unwrappedValue = $value->unwrap();
+                if ($unwrappedValue->isEmpty()) {
+                    return;
+                }
+            } else {
+                if ($this->isUninitializedObject($value)) {
+                    return;
+                }
+
+                $unwrappedValue = $value->unwrap();
+                if ($unwrappedValue instanceof Collection && $unwrappedValue->isEmpty()) {
+                    return;
+                }
+            }
         }
 
         // Look through the entities, and in any of their associations,
         // for transient (new) entities, recursively. ("Persistence by reachability")
-        // Unwrap. Uninitialized collections will simply be empty.
-        $unwrappedValue = $assoc->isToOne() ? [$value] : $value->unwrap();
-        $targetClass    = $this->em->getClassMetadata($assoc->targetEntity);
+        $targetClass = $this->em->getClassMetadata($assoc->targetEntity);
 
         foreach ($unwrappedValue as $key => $entry) {
             if (! ($entry instanceof $targetClass->name)) {
@@ -3473,7 +3508,11 @@ class UnitOfWork implements PropertyChangedListener
     /** Tests if a value is an uninitialized entity. */
     public function isUninitializedObject(mixed $obj): bool
     {
-        if ($this->em->getConfiguration()->isNativeLazyObjectsEnabled() && ! ($obj instanceof Collection) && is_object($obj)) {
+        if (! is_object($obj) || $obj instanceof Collection) {
+            return false;
+        }
+
+        if ($this->em->getConfiguration()->isNativeLazyObjectsEnabled()) {
             if (! $this->isMappedClass($obj::class)) {
                 return false;
             }
