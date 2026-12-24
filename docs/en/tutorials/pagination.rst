@@ -120,7 +120,10 @@ every join of the query is a to-one association, the page is fetched with a
 single ``LIMIT``/``OFFSET`` statement and the count query omits ``DISTINCT``;
 when the query joins a to-many association, joins an entity by its class, or
 selects from several root entities, the three queries above are used. The
-detection ignores subqueries and is cached with the query.
+detection ignores subqueries and is cached with the query. The count query
+drops ``DISTINCT`` whether it runs through the tree walker or the output
+walker, because ``CountOutputWalker`` honours ``CountWalker::HINT_DISTINCT``
+set to ``false``.
 
 .. code-block:: php
 

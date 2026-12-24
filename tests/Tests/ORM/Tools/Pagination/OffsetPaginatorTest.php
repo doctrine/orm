@@ -132,6 +132,21 @@ class OffsetPaginatorTest extends OrmTestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
+    public function testDetectedToOneJoinsCountWithoutDistinctWhenTheCountOutputWalkerIsUsed(): void
+    {
+        $executedSql = $this->paginateAndCountWithDetection(
+            'SELECT u, a FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u JOIN u.address a WHERE u.status = :status',
+            [],
+            null,
+        );
+
+        self::assertCount(2, $executedSql, 'One statement for the page, one for the count.');
+        self::assertStringContainsString(' LIMIT 1', $executedSql[0]);
+        self::assertStringContainsStringIgnoringCase('SELECT COUNT(*) AS dctrn_count FROM (SELECT ', $executedSql[1]);
+        self::assertStringNotContainsStringIgnoringCase('DISTINCT', $executedSql[1]);
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
     public function testDistinctHintSetOnTheQueryWinsOverTheDetection(): void
     {
         $executedSql = $this->paginateAndCountWithDetection(
@@ -148,7 +163,7 @@ class OffsetPaginatorTest extends OrmTestCase
      *
      * @return list<string>
      */
-    private function paginateAndCountWithDetection(string $dql, array $hints = []): array
+    private function paginateAndCountWithDetection(string $dql, array $hints = [], bool|null $useOutputWalkers = false): array
     {
         $this->hydrator->method('hydrateAll')->willReturn([[10]]);
 
@@ -169,7 +184,7 @@ class OffsetPaginatorTest extends OrmTestCase
                 return $resultStub;
             });
 
-        (new OffsetPaginator(null, false))->paginate($query, new Window(0, 1))->getTotalCount();
+        (new OffsetPaginator(null, $useOutputWalkers))->paginate($query, new Window(0, 1))->getTotalCount();
 
         return $executedSql;
     }

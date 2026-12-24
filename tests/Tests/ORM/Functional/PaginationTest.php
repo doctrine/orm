@@ -191,6 +191,7 @@ class PaginationTest extends OrmFunctionalTestCase
         self::assertCount(4, $page);
         self::assertSame(9, $page->getTotalCount());
         $this->assertQueryCount(2, 'To-one joins are paginated with one LIMIT statement and counted without DISTINCT.');
+        self::assertStringNotContainsStringIgnoringCase('DISTINCT', $this->getQueryLog()->queries[1]['sql']);
     }
 
     public function testOffsetPaginatorIsReusableAcrossQueriesAndPages(): void

@@ -28,6 +28,10 @@ use function sprintf;
  * Given a DQL like `SELECT u FROM User u` it will generate an SQL query like:
  * SELECT COUNT(*) (SELECT DISTINCT <id> FROM (<original SQL>))
  *
+ * When the query carries {@see CountWalker::HINT_DISTINCT} set to false, or has a
+ * GROUP BY clause, the rows of the original SQL are counted as they are:
+ * SELECT COUNT(*) FROM (<original SQL>)
+ *
  * Works with composite keys but cannot deal with queries that have multiple
  * root entities (e.g. `SELECT f, b from Foo, Bar`)
  *
@@ -61,7 +65,7 @@ class CountOutputWalker extends SqlOutputWalker
 
         $sql = parent::createSqlForFinalizer($selectStatement);
 
-        if ($selectStatement->groupByClause) {
+        if ($selectStatement->groupByClause || $this->countsRowsAsTheyAre()) {
             return sprintf(
                 'SELECT COUNT(*) AS dctrn_count FROM (%s) dctrn_table',
                 $sql,
@@ -121,5 +125,16 @@ class CountOutputWalker extends SqlOutputWalker
             implode(', ', $sqlIdentifier),
             $sql,
         );
+    }
+
+    /**
+     * The paginator sets {@see CountWalker::HINT_DISTINCT} to false when it knows
+     * that one root entity never spans several rows of the original SQL.
+     */
+    private function countsRowsAsTheyAre(): bool
+    {
+        $query = $this->getQuery();
+
+        return $query->hasHint(CountWalker::HINT_DISTINCT) && $query->getHint(CountWalker::HINT_DISTINCT) === false;
     }
 }
