@@ -2105,7 +2105,7 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertCount(1, $result);
         self::assertSame(
             [0 => 42, 1 => 43, 2 => 44],
-            $result[0]->phonenumbers->map(static fn (CmsPhonenumber $phonenumber) => (int) $phonenumber->phonenumber)->toArray(),
+            $result[0]->phonenumbers->map(static fn (CmsPhonenumber $phonenumber): int => (int) $phonenumber->phonenumber)->toArray(),
         );
     }
 

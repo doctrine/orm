@@ -850,7 +850,7 @@ class SecondLevelCacheQueryCacheTest extends SecondLevelCacheFunctionalTestCase
         $this->secondLevelCacheLogger->clearStats();
         $this->_em->clear();
 
-        $getHash = static function (AbstractQuery $query) {
+        $getHash = static function (AbstractQuery $query): mixed {
             $method = new ReflectionMethod($query, 'getHash');
 
             return $method->invoke($query);

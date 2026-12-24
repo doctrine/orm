@@ -33,8 +33,8 @@ class CustomFunctionsTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         // Instead of defining the function with the class name, we use a callback
-        $this->_em->getConfiguration()->addCustomStringFunction('FOO', static fn ($funcName) => new NoOp($funcName));
-        $this->_em->getConfiguration()->addCustomNumericFunction('BAR', static fn ($funcName) => new NoOp($funcName));
+        $this->_em->getConfiguration()->addCustomStringFunction('FOO', static fn ($funcName): NoOp => new NoOp($funcName));
+        $this->_em->getConfiguration()->addCustomNumericFunction('BAR', static fn ($funcName): NoOp => new NoOp($funcName));
 
         $query = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u'
             . ' WHERE FOO(u.name) = \'Bob\''

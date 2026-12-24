@@ -97,7 +97,7 @@ final class JoinTableMapping implements ArrayAccess
     public function toArray(): array
     {
         $array                       = (array) $this;
-        $toArray                     = static function (JoinColumnMapping $column) {
+        $toArray                     = static function (JoinColumnMapping $column): array {
             $array = (array) $column;
 
             unset($array['nullable']);
