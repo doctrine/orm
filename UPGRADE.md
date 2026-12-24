@@ -29,6 +29,20 @@ and directly start using native lazy objects.
 
 # Upgrade to 3.9
 
+## Deprecated implicit forwarding of `enumType` to DBAL schema columns
+
+The schema tool still passes the enum class from an ORM `enumType` mapping to
+DBAL as the `enumType` column platform option by default for compatibility.
+This implicit forwarding is deprecated. ORM-level `enumType` mappings remain
+supported.
+
+Before opting out, check whether any custom DBAL types rely on this platform
+option. To disable implicit forwarding, configure the ORM as follows.
+
+```php
+$config->setPassEnumTypeToDBAL(false);
+```
+
 ## Deprecate array access on association mappings
 
 Array access on instances of `Doctrine\ORM\Mapping\AssociationMapping` and its
