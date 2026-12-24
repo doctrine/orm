@@ -110,15 +110,40 @@ By default the paginator does the following steps to compute the correct result:
 - Perform a Limit Subquery with ``DISTINCT`` to find all ids of the entity in from on the current page.
 - Perform a WHERE IN query to get all results for the current page.
 
-This behavior is only necessary if you actually fetch join a to-many
-collection. You can disable it by setting the ``fetchJoinCollection``
-constructor argument to ``false``; in that case only 2 instead of the 3
-queries described are executed.
+This behavior is only necessary if you actually join a to-many collection.
+You can disable it by setting the ``fetchJoinCollection`` constructor argument
+to ``false``; in that case only 2 instead of the 3 queries described are
+executed.
+
+Passing ``null`` instead lets the paginator detect it from each query: when
+every join of the query is a to-one association, the page is fetched with a
+single ``LIMIT``/``OFFSET`` statement and the count query omits ``DISTINCT``;
+when the query joins a to-many association, joins an entity by its class, or
+selects from several root entities, the three queries above are used. The
+detection ignores subqueries and is cached with the query. The count query
+drops ``DISTINCT`` whether it runs through the tree walker or the output
+walker, because ``CountOutputWalker`` honours ``CountWalker::HINT_DISTINCT``
+set to ``false``.
+
+.. code-block:: php
+
+    <?php
+    $paginator = new OffsetPaginator(fetchJoinCollection: null);
+
+    // one LIMIT/OFFSET statement, COUNT without DISTINCT
+    $paginator->paginate($entityManager->createQuery('SELECT p, c FROM BlogPost p JOIN p.category c'), $window);
+
+    // id subquery + WHERE IN, COUNT DISTINCT
+    $paginator->paginate($entityManager->createQuery('SELECT p, t FROM BlogPost p JOIN p.tags t'), $window);
 
 .. note::
 
     ``fetchJoinCollection`` set to ``true`` might affect results if you use
     aggregations in your query.
+
+    ``fetchJoinCollection`` set to ``false`` on a query that does join a
+    collection returns pages with fewer root entities than requested, because
+    the ``LIMIT`` applies to the SQL rows, not to the hydrated entities.
 
 Alternatively, the ``PaginatorInterface::HINT_ENABLE_DISTINCT`` query hint instructs
 Doctrine that the query will not produce "duplicate" rows (only to-one relations

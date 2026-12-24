@@ -170,6 +170,30 @@ class PaginationTest extends OrmFunctionalTestCase
         self::assertSame(9, $page->getTotalCount());
     }
 
+    public function testOffsetPaginatorDetectsWhetherTheQueryJoinsACollection(): void
+    {
+        $paginator = new OffsetPaginator(fetchJoinCollection: null);
+
+        $this->getQueryLog()->reset()->enable();
+        $page = $paginator->paginate(
+            $this->_em->createQuery('SELECT u, g FROM Doctrine\Tests\Models\CMS\CmsUser u JOIN u.groups g ORDER BY u.id ASC'),
+            new Window(0, 4),
+        );
+        self::assertCount(4, $page);
+        self::assertSame(9, $page->getTotalCount());
+        $this->assertQueryCount(3, 'A collection join is paginated with the id subquery and counted with DISTINCT.');
+
+        $this->getQueryLog()->reset()->enable();
+        $page = $paginator->paginate(
+            $this->_em->createQuery('SELECT u, a FROM Doctrine\Tests\Models\CMS\CmsUser u LEFT JOIN u.address a ORDER BY u.id ASC'),
+            new Window(0, 4),
+        );
+        self::assertCount(4, $page);
+        self::assertSame(9, $page->getTotalCount());
+        $this->assertQueryCount(2, 'To-one joins are paginated with one LIMIT statement and counted without DISTINCT.');
+        self::assertStringNotContainsStringIgnoringCase('DISTINCT', $this->getQueryLog()->queries[1]['sql']);
+    }
+
     public function testOffsetPaginatorIsReusableAcrossQueriesAndPages(): void
     {
         $users  = $this->_em->createQuery('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u ORDER BY u.id ASC');
