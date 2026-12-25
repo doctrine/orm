@@ -319,6 +319,34 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         self::assertEquals(0, $users[0]->phonenumbers->count());
     }
 
+    public function testRepeatedSelectAliasKeepsCollectionFetchJoined(): void
+    {
+        $user           = new CmsUser();
+        $user->name     = 'Guilherme';
+        $user->username = 'gblanco';
+        $user->status   = 'developer';
+
+        $phonenumber              = new CmsPhonenumber();
+        $phonenumber->phonenumber = '12345';
+        $user->addPhonenumber($phonenumber);
+
+        $this->_em->persist($user);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        // Selecting the joined alias twice must not move one occurrence
+        // ahead of its parent, which used to disable fetch joining and
+        // leave the collection to lazy load (GH-12585).
+        $users = $this->_em->createQuery(
+            'select u, p, p from Doctrine\Tests\Models\CMS\CmsUser u left join u.phonenumbers p',
+        )->getResult();
+
+        self::assertCount(1, $users);
+        self::assertInstanceOf(PersistentCollection::class, $users[0]->phonenumbers);
+        self::assertTrue($users[0]->phonenumbers->isInitialized());
+        self::assertCount(1, $users[0]->phonenumbers);
+    }
+
     public function testBasicRefresh(): void
     {
         $user           = new CmsUser();

@@ -167,7 +167,7 @@ final class Parser
      */
     private $customOutputWalker;
 
-    /** @phpstan-var array<string, AST\SelectExpression> */
+    /** @phpstan-var array<string, list<AST\SelectExpression>> */
     private array $identVariableExpressions = [];
 
     /**
@@ -405,12 +405,17 @@ final class Parser
                 continue;
             }
 
-            $expr = $this->identVariableExpressions[$dqlAlias];
-            $key  = array_search($expr, $AST->selectClause->selectExpressions, true);
+            // An identification variable may be selected more than once
+            // (e.g. "SELECT u, p, p ..."); every occurrence has to be moved,
+            // otherwise the unmoved one can end up ahead of its parent and
+            // hydration silently disables fetch joining for the association.
+            foreach ($this->identVariableExpressions[$dqlAlias] as $expr) {
+                $key = array_search($expr, $AST->selectClause->selectExpressions, true);
 
-            unset($AST->selectClause->selectExpressions[$key]);
+                unset($AST->selectClause->selectExpressions[$key]);
 
-            $AST->selectClause->selectExpressions[] = $expr;
+                $AST->selectClause->selectExpressions[] = $expr;
+            }
         }
     }
 
@@ -2305,7 +2310,7 @@ final class Parser
         $expr = new AST\SelectExpression($expression, $aliasResultVariable, $hiddenAliasResultVariable);
 
         if ($identVariable) {
-            $this->identVariableExpressions[$identVariable] = $expr;
+            $this->identVariableExpressions[$identVariable][] = $expr;
         }
 
         return $expr;
