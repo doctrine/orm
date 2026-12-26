@@ -1109,6 +1109,9 @@ class SchemaTool
     public function getDropSchemaSQL(array $classes): array
     {
         $schema = $this->getSchemaFromMetadata($classes);
+        if ($schema->getTables() === [] && $schema->getSequences() === []) {
+            return [];
+        }
 
         $deployedSchema = $this->schemaManager->introspectSchema();
 
@@ -1117,6 +1120,10 @@ class SchemaTool
                 /** @phpstan-ignore method.deprecated (todo) */
                 $schema->dropTable($this->getAssetName($table));
             }
+        }
+
+        if ($this->experimentalSchemaTool !== null && $schema->getTables() !== []) {
+            $schema = $this->experimentalSchemaTool->withDeployedForeignKeys($schema, $deployedSchema);
         }
 
         if ($this->platform->supportsSequences()) {
