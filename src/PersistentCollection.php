@@ -136,12 +136,23 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
     public function hydrateAdd(mixed $element): void
     {
         $this->unwrap()->add($element);
+        $this->hydrateBackReference($element);
+    }
 
-        // If _backRefFieldName is set and its a one-to-many association,
-        // we need to set the back reference.
+    /**
+     * INTERNAL:
+     * Sets a keyed element and completes the same associations as hydrateAdd().
+     */
+    public function hydrateSet(mixed $key, mixed $element): void
+    {
+        $this->unwrap()->set($key, $element);
+        $this->hydrateBackReference($element);
+    }
+
+    private function hydrateBackReference(mixed $element): void
+    {
         if ($this->backRefFieldName && $this->getMapping()->isOneToMany()) {
             assert($this->typeClass !== null);
-            // Set back reference to owner
             $this->typeClass->propertyAccessors[$this->backRefFieldName]->setValue(
                 $element,
                 $this->owner,
@@ -150,26 +161,6 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
             $this->getUnitOfWork()->setOriginalEntityProperty(
                 spl_object_id($element),
                 $this->backRefFieldName,
-                $this->owner,
-            );
-        }
-    }
-
-    /**
-     * INTERNAL:
-     * Sets a keyed element in the collection during hydration.
-     */
-    public function hydrateSet(mixed $key, mixed $element): void
-    {
-        $this->unwrap()->set($key, $element);
-
-        // If _backRefFieldName is set, then the association is bidirectional
-        // and we need to set the back reference.
-        if ($this->backRefFieldName && $this->getMapping()->isOneToMany()) {
-            assert($this->typeClass !== null);
-            // Set back reference to owner
-            $this->typeClass->propertyAccessors[$this->backRefFieldName]->setValue(
-                $element,
                 $this->owner,
             );
         }
