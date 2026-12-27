@@ -216,7 +216,7 @@ class SchemaValidator
                     $identifierColumns = $class->getIdentifierColumnNames();
                     foreach ($assoc->joinTable->joinColumns as $joinColumn) {
                         if (! in_array($joinColumn->referencedColumnName, $identifierColumns, true)) {
-                            $ce[] = "The referenced column name '" . $joinColumn->referencedColumnName . "' " .
+                            $ce[] = '[' . $fieldName . "] The referenced column name '" . $joinColumn->referencedColumnName . "' " .
                                 "has to be a primary key column on the target entity class '" . $class->name . "'.";
                             break;
                         }
@@ -225,7 +225,7 @@ class SchemaValidator
                     $identifierColumns = $targetMetadata->getIdentifierColumnNames();
                     foreach ($assoc->joinTable->inverseJoinColumns as $inverseJoinColumn) {
                         if (! in_array($inverseJoinColumn->referencedColumnName, $identifierColumns, true)) {
-                            $ce[] = "The referenced column name '" . $inverseJoinColumn->referencedColumnName . "' " .
+                            $ce[] = '[' . $fieldName . "] The referenced column name '" . $inverseJoinColumn->referencedColumnName . "' " .
                                 "has to be a primary key column on the target entity class '" . $targetMetadata->name . "'.";
                             break;
                         }
@@ -248,7 +248,7 @@ class SchemaValidator
                     $identifierColumns = $targetMetadata->getIdentifierColumnNames();
                     foreach ($assoc->joinColumns as $joinColumn) {
                         if (! in_array($joinColumn->referencedColumnName, $identifierColumns, true)) {
-                            $ce[] = "The referenced column name '" . $joinColumn->referencedColumnName . "' " .
+                            $ce[] = '[' . $fieldName . "] The referenced column name '" . $joinColumn->referencedColumnName . "' " .
                                     "has to be a primary key column on the target entity class '" . $targetMetadata->name . "'.";
                         }
                     }
