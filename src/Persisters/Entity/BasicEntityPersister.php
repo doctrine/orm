@@ -2072,7 +2072,7 @@ class BasicEntityPersister implements EntityPersister
         $entityManager = $this->em;
 
         return array_map(
-            static function ($fieldName) use ($class, $entityManager): string {
+            static function (string $fieldName) use ($class, $entityManager): string {
                 $types = PersisterHelper::getTypeOfField($fieldName, $class, $entityManager);
                 assert(isset($types[0]));
 

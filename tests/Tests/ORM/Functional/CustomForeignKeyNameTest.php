@@ -129,7 +129,7 @@ class CustomForeignKeyNameTest extends OrmFunctionalTestCase
     {
         $schemaTool = new SchemaTool($this->_em);
         $metadata   = array_map(
-            fn ($class) => $this->_em->getClassMetadata($class),
+            fn (string $class) => $this->_em->getClassMetadata($class),
             $entityClasses,
         );
 
