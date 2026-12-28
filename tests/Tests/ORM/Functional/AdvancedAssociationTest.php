@@ -22,8 +22,6 @@ use Doctrine\Tests\IterableTester;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
 use function assert;
-use function count;
-use function is_numeric;
 
 /**
  * Functional tests for the Single Table Inheritance mapping strategy.
@@ -71,7 +69,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
 
         // test1 - lazy-loading many-to-one after find()
         $phrase2 = $this->_em->find(Phrase::class, $phrase->getId());
-        self::assertTrue(is_numeric($phrase2->getType()->getId()));
+        self::assertIsNumeric($phrase2->getType()->getId());
 
         $this->_em->clear();
 
@@ -112,7 +110,7 @@ class AdvancedAssociationTest extends OrmFunctionalTestCase
         $res         = $query->getResult();
         $definitions = $res[0]->getDefinitions();
 
-        self::assertEquals(1, count($res));
+        self::assertCount(1, $res);
 
         self::assertInstanceOf(Definition::class, $definitions[0]);
         self::assertEquals(2, $definitions->count());

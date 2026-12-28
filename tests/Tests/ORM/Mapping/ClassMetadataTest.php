@@ -84,7 +84,7 @@ class ClassMetadataTest extends OrmTestCase
         $cm->initializeReflection(new RuntimeReflectionService());
 
         // Test initial state
-        self::assertTrue(count($cm->getPropertyAccessors()) === 0);
+        self::assertCount(0, $cm->getPropertyAccessors());
         self::assertInstanceOf(ReflectionClass::class, $cm->reflClass);
         self::assertEquals(CmsUser::class, $cm->name);
         self::assertEquals(CmsUser::class, $cm->rootEntityName);
@@ -103,14 +103,14 @@ class ClassMetadataTest extends OrmTestCase
         $cm->mapField(['fieldName' => 'status', 'notInsertable' => true, 'generated' => ClassMetadata::GENERATED_ALWAYS]);
 
         self::assertTrue($cm->requiresFetchAfterChange);
-        self::assertEquals(1, count($cm->associationMappings));
+        self::assertCount(1, $cm->associationMappings);
 
         $serialized = serialize($cm);
         $cm         = unserialize($serialized);
         $cm->wakeupReflection(new RuntimeReflectionService());
 
         // Check state
-        self::assertTrue(count($cm->getPropertyAccessors()) > 0);
+        self::assertGreaterThan(0, count($cm->getPropertyAccessors()));
         self::assertEquals('Doctrine\Tests\Models\CMS', $cm->namespace);
         self::assertInstanceOf(ReflectionClass::class, $cm->reflClass);
         self::assertEquals(CmsUser::class, $cm->name);
@@ -124,9 +124,9 @@ class ClassMetadataTest extends OrmTestCase
             'fieldName' => 'disc',
         ]), $cm->discriminatorColumn);
         self::assertTrue($cm->associationMappings['phonenumbers']->isOneToOne());
-        self::assertEquals(1, count($cm->associationMappings));
+        self::assertCount(1, $cm->associationMappings);
         $oneOneMapping = $cm->getAssociationMapping('phonenumbers');
-        self::assertTrue($oneOneMapping->fetch === ClassMetadata::FETCH_LAZY);
+        self::assertSame(ClassMetadata::FETCH_LAZY, $oneOneMapping->fetch);
         self::assertEquals('phonenumbers', $oneOneMapping->fieldName);
         self::assertEquals(CmsAddress::class, $oneOneMapping->targetEntity);
         self::assertTrue($cm->isReadOnly);

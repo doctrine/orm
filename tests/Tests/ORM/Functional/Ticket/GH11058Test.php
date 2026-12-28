@@ -30,7 +30,7 @@ class GH11058Test extends OrmFunctionalTestCase
         $this->_em->persist($parent);
         $this->_em->flush();
 
-        self::assertTrue($child1->id < $child2->id);
+        self::assertLessThan($child2->id, $child1->id);
     }
 
     public function testChildrenInsertedInOrderOfPersistCalls2WhenParentPersistedLast(): void
@@ -42,7 +42,7 @@ class GH11058Test extends OrmFunctionalTestCase
         $this->_em->persist($parent);
         $this->_em->flush();
 
-        self::assertTrue($child2->id < $child1->id);
+        self::assertLessThan($child1->id, $child2->id);
     }
 
     public function testChildrenInsertedInOrderOfPersistCalls1WhenParentPersistedFirst(): void
@@ -54,7 +54,7 @@ class GH11058Test extends OrmFunctionalTestCase
         $this->_em->persist($child2);
         $this->_em->flush();
 
-        self::assertTrue($child1->id < $child2->id);
+        self::assertLessThan($child2->id, $child1->id);
     }
 
     public function testChildrenInsertedInOrderOfPersistCalls2WhenParentPersistedFirst(): void
@@ -66,7 +66,7 @@ class GH11058Test extends OrmFunctionalTestCase
         $this->_em->persist($child1);
         $this->_em->flush();
 
-        self::assertTrue($child2->id < $child1->id);
+        self::assertLessThan($child1->id, $child2->id);
     }
 
     private function createParentWithTwoChildEntities(): array

@@ -48,7 +48,7 @@ class DDC211Test extends OrmFunctionalTestCase
             }
         }
 
-        self::assertEquals(4, $user->getGroups()->count());
+        self::assertCount(4, $user->getGroups());
     }
 }
 

@@ -32,7 +32,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
-use function count;
 use function in_array;
 use function method_exists;
 use function serialize;
@@ -499,7 +498,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         $this->_em->getFilters()->enable('country')->setParameterList('country', ['Germany', 'France'], Types::STRING);
 
-        self::assertEquals(2, count($query->getResult()));
+        self::assertCount(2, $query->getResult());
     }
 
     public function testOneToOneInverseSideWithFilter(): void

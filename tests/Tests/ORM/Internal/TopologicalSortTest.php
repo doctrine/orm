@@ -129,7 +129,7 @@ class TopologicalSortTest extends OrmTestCase
 
         $indexA = array_search('A', $result, true);
         $indexD = array_search('D', $result, true);
-        self::assertTrue($indexD > $indexA);
+        self::assertGreaterThan($indexA, $indexD);
     }
 
     public function testCommitOrderingFromGH8349Case2Test(): void

@@ -10,8 +10,6 @@ use Doctrine\Tests\Models\Company\CompanyEmployee;
 use Doctrine\Tests\Models\Company\CompanyManager;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
-use function count;
-
 /**
  * Functional Query tests.
  */
@@ -34,7 +32,7 @@ class AdvancedDqlQueryTest extends OrmFunctionalTestCase
 
         $result = $this->_em->createQuery($dql)->getScalarResult();
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
         self::assertEquals('IT', $result[0]['department']);
         self::assertEquals(150000, $result[0]['avgSalary']);
         self::assertEquals('IT2', $result[1]['department']);

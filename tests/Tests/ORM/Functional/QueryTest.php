@@ -759,7 +759,7 @@ class QueryTest extends OrmFunctionalTestCase
                 ->setParameter('topic', 'dr. dolittle');
 
         $result = $q->getResult();
-        self::assertEquals(1, count($result));
+        self::assertCount(1, $result);
         self::assertInstanceOf(CmsArticle::class, $result[0]);
         self::assertEquals('dr. dolittle', $result[0]->topic);
         self::assertTrue($this->isUninitializedObject($result[0]->user));
