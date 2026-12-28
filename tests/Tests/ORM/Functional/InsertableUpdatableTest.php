@@ -53,7 +53,7 @@ class InsertableUpdatableTest extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        self::assertEquals('foo', $updatable->nonUpdatableContent);
+        self::assertSame('foo', $updatable->nonUpdatableContent);
 
         $this->_em->clear();
 

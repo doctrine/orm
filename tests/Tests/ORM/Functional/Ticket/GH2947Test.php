@@ -33,19 +33,19 @@ class GH2947Test extends OrmFunctionalTestCase
         $this->getQueryLog()->reset()->enable();
 
         $query = $this->createQuery();
-        self::assertEquals('BMW', (string) $query->getSingleResult());
+        self::assertSame('BMW', (string) $query->getSingleResult());
         $this->assertQueryCount(1);
 
         $this->updateData();
-        self::assertEquals('BMW', (string) $query->getSingleResult());
+        self::assertSame('BMW', (string) $query->getSingleResult());
         $this->assertQueryCount(2);
 
         $query->expireResultCache(true);
-        self::assertEquals('Dacia', (string) $query->getSingleResult());
+        self::assertSame('Dacia', (string) $query->getSingleResult());
         $this->assertQueryCount(3);
 
         $query->expireResultCache(false);
-        self::assertEquals('Dacia', (string) $query->getSingleResult());
+        self::assertSame('Dacia', (string) $query->getSingleResult());
         $this->assertQueryCount(3);
     }
 

@@ -47,7 +47,7 @@ class DefaultEntityHydratorTest extends OrmTestCase
 
         self::assertEquals(1, $entity->getId());
         self::assertEquals('Foo', $entity->getName());
-        self::assertEquals(UnitOfWork::STATE_MANAGED, $this->em->getUnitOfWork()->getEntityState($entity));
+        self::assertSame(UnitOfWork::STATE_MANAGED, $this->em->getUnitOfWork()->getEntityState($entity));
     }
 
     public function testLoadProxy(): void
@@ -63,7 +63,7 @@ class DefaultEntityHydratorTest extends OrmTestCase
 
         self::assertEquals(1, $entity->getId());
         self::assertEquals('Foo', $entity->getName());
-        self::assertEquals(UnitOfWork::STATE_MANAGED, $this->em->getUnitOfWork()->getEntityState($proxy));
+        self::assertSame(UnitOfWork::STATE_MANAGED, $this->em->getUnitOfWork()->getEntityState($proxy));
     }
 
     public function testBuildCacheEntry(): void

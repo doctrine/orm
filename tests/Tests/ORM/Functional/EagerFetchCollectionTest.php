@@ -72,14 +72,14 @@ class EagerFetchCollectionTest extends OrmFunctionalTestCase
         $owners           = $query->getResult();
         $afterQueryCount  = count($this->getQueryLog()->queries);
 
-        $this->assertEquals($beforeQueryCount + 2, $afterQueryCount);
+        $this->assertSame($beforeQueryCount + 2, $afterQueryCount);
 
         $owners[0]->children->count();
         $owners[1]->children->count();
 
         $anotherQueryCount = count($this->getQueryLog()->queries);
 
-        $this->assertEquals($anotherQueryCount, $afterQueryCount);
+        $this->assertSame($anotherQueryCount, $afterQueryCount);
     }
 
     public function testSubselectFetchJoinWithNotAllowed(): void

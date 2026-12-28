@@ -46,8 +46,8 @@ class AnsiQuoteStrategyTest extends OrmTestCase
         $class->mapField(['fieldName' => 'name', 'columnName' => 'name']);
         $class->mapField(['fieldName' => 'id', 'columnName' => 'id', 'id' => true]);
 
-        self::assertEquals('id', $this->strategy->getColumnName('id', $class, $this->platform));
-        self::assertEquals('name', $this->strategy->getColumnName('name', $class, $this->platform));
+        self::assertSame('id', $this->strategy->getColumnName('id', $class, $this->platform));
+        self::assertSame('name', $this->strategy->getColumnName('name', $class, $this->platform));
     }
 
     public function testGetTableName(): void
@@ -55,7 +55,7 @@ class AnsiQuoteStrategyTest extends OrmTestCase
         $class = $this->createClassMetadata(CmsUser::class);
 
         $class->setPrimaryTable(['name' => 'cms_user']);
-        self::assertEquals('cms_user', $this->strategy->getTableName($class, $this->platform));
+        self::assertSame('cms_user', $this->strategy->getTableName($class, $this->platform));
     }
 
     public function testJoinTableName(): void
@@ -71,7 +71,7 @@ class AnsiQuoteStrategyTest extends OrmTestCase
             ],
         );
 
-        self::assertEquals('cmsaddress_cmsuser', $this->strategy->getJoinTableName($class->associationMappings['user'], $class, $this->platform));
+        self::assertSame('cmsaddress_cmsuser', $this->strategy->getJoinTableName($class->associationMappings['user'], $class, $this->platform));
     }
 
     public function testIdentifierColumnNames(): void
@@ -91,7 +91,7 @@ class AnsiQuoteStrategyTest extends OrmTestCase
 
     public function testColumnAlias(): void
     {
-        self::assertEquals('columnName_1', $this->strategy->getColumnAlias('columnName', 1, $this->platform));
+        self::assertSame('columnName_1', $this->strategy->getColumnAlias('columnName', 1, $this->platform));
     }
 
     public function testJoinColumnName(): void
@@ -110,7 +110,7 @@ class AnsiQuoteStrategyTest extends OrmTestCase
         );
 
         $joinColumn = $class->associationMappings['article']->joinColumns[0];
-        self::assertEquals('article', $this->strategy->getJoinColumnName($joinColumn, $class, $this->platform));
+        self::assertSame('article', $this->strategy->getJoinColumnName($joinColumn, $class, $this->platform));
     }
 
     public function testReferencedJoinColumnName(): void
@@ -129,7 +129,7 @@ class AnsiQuoteStrategyTest extends OrmTestCase
         );
 
         $joinColumn = $cm->associationMappings['article']->joinColumns[0];
-        self::assertEquals('id', $this->strategy->getReferencedJoinColumnName($joinColumn, $cm, $this->platform));
+        self::assertSame('id', $this->strategy->getReferencedJoinColumnName($joinColumn, $cm, $this->platform));
     }
 
     public function testGetSequenceName(): void
@@ -143,6 +143,6 @@ class AnsiQuoteStrategyTest extends OrmTestCase
 
         $class->setSequenceGeneratorDefinition($definition);
 
-        self::assertEquals('user_id_seq', $this->strategy->getSequenceName($definition, $class, $this->platform));
+        self::assertSame('user_id_seq', $this->strategy->getSequenceName($definition, $class, $this->platform));
     }
 }

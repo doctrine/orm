@@ -506,7 +506,7 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue($table->hasColumn('discriminator'));
         $column = $table->getColumn('discriminator');
 
-        self::assertEquals(255, $column->getLength());
+        self::assertSame(255, $column->getLength());
     }
 
     public function testSetDefaultStringLength(): void
@@ -524,7 +524,7 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue($table->hasColumn('name'));
         $column = $table->getColumn('name');
 
-        self::assertEquals(191, $column->getLength());
+        self::assertSame(191, $column->getLength());
     }
 
     public function testSetDefaultStringLengthDoesNotOverrideExplicitLength(): void
@@ -543,7 +543,7 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue($table->hasColumn('name'));
         $column = $table->getColumn('name');
 
-        self::assertEquals(32, $column->getLength());
+        self::assertSame(32, $column->getLength());
     }
 
     public function testSetDiscriminatorColumnWithCustomDefaultLength(): void
@@ -564,7 +564,7 @@ class SchemaToolTest extends OrmTestCase
         self::assertTrue($table->hasColumn('discriminator'));
         $column = $table->getColumn('discriminator');
 
-        self::assertEquals(191, $column->getLength());
+        self::assertSame(191, $column->getLength());
     }
 
     public function testSetDiscriminatorColumnWithEnumType(): void

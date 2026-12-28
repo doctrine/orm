@@ -40,7 +40,7 @@ class AutoloaderTest extends TestCase
         string $expectedProxyFile,
     ): void {
         $actualProxyFile = Autoloader::resolveFile($proxyDir, $proxyNamespace, $className);
-        self::assertEquals($expectedProxyFile, $actualProxyFile);
+        self::assertSame($expectedProxyFile, $actualProxyFile);
     }
 
     #[IgnoreDeprecations]

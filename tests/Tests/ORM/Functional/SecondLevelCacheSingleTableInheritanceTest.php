@@ -24,9 +24,9 @@ class SecondLevelCacheSingleTableInheritanceTest extends SecondLevelCacheFunctio
         $beachRegion      = $this->cache->getEntityCacheRegion(Beach::class);
         $barRegion        = $this->cache->getEntityCacheRegion(Bar::class);
 
-        self::assertEquals($attractionRegion->getName(), $restaurantRegion->getName());
-        self::assertEquals($attractionRegion->getName(), $beachRegion->getName());
-        self::assertEquals($attractionRegion->getName(), $barRegion->getName());
+        self::assertSame($attractionRegion->getName(), $restaurantRegion->getName());
+        self::assertSame($attractionRegion->getName(), $beachRegion->getName());
+        self::assertSame($attractionRegion->getName(), $barRegion->getName());
     }
 
     public function testPutOnPersistSingleTableInheritance(): void
@@ -110,12 +110,12 @@ class SecondLevelCacheSingleTableInheritanceTest extends SecondLevelCacheFunctio
         self::assertInstanceOf(Bar::class, $entity4);
 
         self::assertNotSame($entity1, $entity3);
-        self::assertEquals($entity1->getId(), $entity3->getId());
-        self::assertEquals($entity1->getName(), $entity3->getName());
+        self::assertSame($entity1->getId(), $entity3->getId());
+        self::assertSame($entity1->getName(), $entity3->getName());
 
         self::assertNotSame($entity2, $entity4);
-        self::assertEquals($entity2->getId(), $entity4->getId());
-        self::assertEquals($entity2->getName(), $entity4->getName());
+        self::assertSame($entity2->getId(), $entity4->getId());
+        self::assertSame($entity2->getName(), $entity4->getName());
     }
 
     public function testQueryCacheFindAll(): void

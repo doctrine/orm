@@ -127,8 +127,8 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
         $contract = $this->_em->find(CompanyFixContract::class, $fixContract->getId());
 
         self::assertInstanceOf(CompanyFixContract::class, $contract);
-        self::assertEquals(1000, $contract->getFixPrice());
-        self::assertEquals($this->salesPerson->getId(), $contract->getSalesPerson()->getId());
+        self::assertSame(1000, $contract->getFixPrice());
+        self::assertSame($this->salesPerson->getId(), $contract->getSalesPerson()->getId());
     }
 
     public function testPersistDeepChildOfBaseClass(): void
@@ -148,9 +148,9 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
         $contract = $this->_em->find(CompanyFlexUltraContract::class, $ultraContract->getId());
 
         self::assertInstanceOf(CompanyFlexUltraContract::class, $contract);
-        self::assertEquals(7000, $contract->getMaxPrice());
-        self::assertEquals(100, $contract->getHoursWorked());
-        self::assertEquals(50, $contract->getPricePerHour());
+        self::assertSame(7000, $contract->getMaxPrice());
+        self::assertSame(100, $contract->getHoursWorked());
+        self::assertSame(50, $contract->getPricePerHour());
     }
 
     public function testChildClassLifecycleUpdate(): void
@@ -203,7 +203,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
         $contract = $this->_em->find(CompanyContract::class, $this->fix->getId());
 
         self::assertInstanceOf(CompanyFixContract::class, $contract);
-        self::assertEquals(1000, $contract->getFixPrice());
+        self::assertSame(1000, $contract->getFixPrice());
     }
 
     public function testQueryForAbstractBaseClass(): void
@@ -255,7 +255,7 @@ class SingleTableInheritanceTest extends OrmFunctionalTestCase
         $contract = $this->_em->createQuery($dql)->setParameter(1, 1000)->getSingleResult();
 
         self::assertInstanceOf(CompanyFixContract::class, $contract);
-        self::assertEquals(1000, $contract->getFixPrice());
+        self::assertSame(1000, $contract->getFixPrice());
     }
 
     #[Group('non-cacheable')]

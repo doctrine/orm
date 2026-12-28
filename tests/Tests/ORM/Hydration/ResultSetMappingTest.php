@@ -52,15 +52,15 @@ class ResultSetMappingTest extends OrmTestCase
         $class = $this->_rsm->getDeclaringClass('id');
         self::assertEquals($class, CmsUser::class);
 
-        self::assertEquals('u', $this->_rsm->getEntityAlias('id'));
-        self::assertEquals('u', $this->_rsm->getEntityAlias('status'));
-        self::assertEquals('u', $this->_rsm->getEntityAlias('username'));
-        self::assertEquals('u', $this->_rsm->getEntityAlias('name'));
+        self::assertSame('u', $this->_rsm->getEntityAlias('id'));
+        self::assertSame('u', $this->_rsm->getEntityAlias('status'));
+        self::assertSame('u', $this->_rsm->getEntityAlias('username'));
+        self::assertSame('u', $this->_rsm->getEntityAlias('name'));
 
-        self::assertEquals('id', $this->_rsm->getFieldName('id'));
-        self::assertEquals('status', $this->_rsm->getFieldName('status'));
-        self::assertEquals('username', $this->_rsm->getFieldName('username'));
-        self::assertEquals('name', $this->_rsm->getFieldName('name'));
+        self::assertSame('id', $this->_rsm->getFieldName('id'));
+        self::assertSame('status', $this->_rsm->getFieldName('status'));
+        self::assertSame('username', $this->_rsm->getFieldName('username'));
+        self::assertSame('name', $this->_rsm->getFieldName('name'));
     }
 
     /**

@@ -47,7 +47,7 @@ class StandardEntityPersisterTest extends OrmFunctionalTestCase
         $newCart   = new ECommerceCart();
         $this->_em->getUnitOfWork()->registerManaged($newCart, ['id' => $cardId], []);
         $persister->load(['customer_id' => $customer->getId()], $newCart, $class->associationMappings['customer']);
-        self::assertEquals('Credit card', $newCart->getPayment());
+        self::assertSame('Credit card', $newCart->getPayment());
     }
 
     /**

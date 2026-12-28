@@ -39,6 +39,6 @@ class SqlExpressionVisitorTest extends TestCase
             ),
         );
 
-        self::assertEquals('NOT (dummy expression)', $expr);
+        self::assertSame('NOT (dummy expression)', $expr);
     }
 }

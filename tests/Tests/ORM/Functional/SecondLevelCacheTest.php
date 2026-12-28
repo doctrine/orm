@@ -73,11 +73,11 @@ class SecondLevelCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertInstanceOf(Country::class, $c3);
         self::assertInstanceOf(Country::class, $c4);
 
-        self::assertEquals($c1->getId(), $c3->getId());
-        self::assertEquals($c1->getName(), $c3->getName());
+        self::assertSame($c1->getId(), $c3->getId());
+        self::assertSame($c1->getName(), $c3->getName());
 
-        self::assertEquals($c2->getId(), $c4->getId());
-        self::assertEquals($c2->getName(), $c4->getName());
+        self::assertSame($c2->getId(), $c4->getId());
+        self::assertSame($c2->getName(), $c4->getName());
     }
 
     public function testRemoveEntities(): void
@@ -192,11 +192,11 @@ class SecondLevelCacheTest extends SecondLevelCacheFunctionalTestCase
         self::assertInstanceOf(State::class, $c3);
         self::assertInstanceOf(State::class, $c4);
 
-        self::assertEquals($s1->getId(), $c3->getId());
-        self::assertEquals('NEW NAME 1', $c3->getName());
+        self::assertSame($s1->getId(), $c3->getId());
+        self::assertSame('NEW NAME 1', $c3->getName());
 
-        self::assertEquals($s2->getId(), $c4->getId());
-        self::assertEquals('NEW NAME 2', $c4->getName());
+        self::assertSame($s2->getId(), $c4->getId());
+        self::assertSame('NEW NAME 2', $c4->getName());
 
         self::assertEquals(2, $this->secondLevelCacheLogger->getHitCount());
         self::assertEquals(2, $this->secondLevelCacheLogger->getRegionHitCount($this->getEntityRegion(State::class)));
@@ -225,7 +225,7 @@ class SecondLevelCacheTest extends SecondLevelCacheFunctionalTestCase
             self::fail('Should throw exception');
         } catch (RuntimeException $exc) {
             self::assertNotNull($country->getId());
-            self::assertEquals('post flush failure', $exc->getMessage());
+            self::assertSame('post flush failure', $exc->getMessage());
             self::assertTrue($this->cache->containsEntity(Country::class, $country->getId()));
         }
     }
@@ -265,7 +265,7 @@ class SecondLevelCacheTest extends SecondLevelCacheFunctionalTestCase
             $this->_em->flush();
             self::fail('Should throw exception');
         } catch (Exception $exc) {
-            self::assertEquals('post update failure', $exc->getMessage());
+            self::assertSame('post update failure', $exc->getMessage());
         }
 
         $this->_em->clear();
@@ -308,7 +308,7 @@ class SecondLevelCacheTest extends SecondLevelCacheFunctionalTestCase
             $this->_em->flush();
             self::fail('Should throw exception');
         } catch (Exception $exc) {
-            self::assertEquals('post remove failure', $exc->getMessage());
+            self::assertSame('post remove failure', $exc->getMessage());
         }
 
         $this->_em->clear();

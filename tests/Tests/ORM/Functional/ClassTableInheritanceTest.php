@@ -91,7 +91,7 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
 
         $guilherme = $this->_em->getRepository($employee::class)->findOneBy(['name' => 'Guilherme Blanco']);
         self::assertInstanceOf(CompanyEmployee::class, $guilherme);
-        self::assertEquals('Guilherme Blanco', $guilherme->getName());
+        self::assertSame('Guilherme Blanco', $guilherme->getName());
 
         $this->_em->clear();
 
@@ -129,9 +129,9 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
         $manager = $this->_em->find(CompanyManager::class, $manager->getId());
 
         self::assertInstanceOf(CompanyManager::class, $manager);
-        self::assertEquals('Roman B.', $manager->getName());
-        self::assertEquals(119000, $manager->getSalary());
-        self::assertEquals('CEO', $manager->getTitle());
+        self::assertSame('Roman B.', $manager->getName());
+        self::assertSame(119000, $manager->getSalary());
+        self::assertSame('CEO', $manager->getTitle());
         self::assertIsNumeric($manager->getId());
     }
 
@@ -150,9 +150,9 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
         $person = $this->_em->find(CompanyPerson::class, $manager->getId());
 
         self::assertInstanceOf(CompanyManager::class, $person);
-        self::assertEquals('Roman S. Borschel', $person->getName());
-        self::assertEquals(100000, $person->getSalary());
-        self::assertEquals('CTO', $person->getTitle());
+        self::assertSame('Roman S. Borschel', $person->getName());
+        self::assertSame(100000, $person->getSalary());
+        self::assertSame('CTO', $person->getTitle());
         self::assertIsNumeric($person->getId());
     }
 
@@ -181,7 +181,7 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
         $result = $query->getResult();
         self::assertCount(1, $result);
         self::assertInstanceOf(CompanyPerson::class, $result[0]);
-        self::assertEquals('Mary Smith', $result[0]->getName());
+        self::assertSame('Mary Smith', $result[0]->getName());
         self::assertInstanceOf(CompanyEmployee::class, $result[0]->getSpouse());
         self::assertEquals('John Smith', $result[0]->getSpouse()->getName());
         self::assertSame($result[0], $result[0]->getSpouse()->getSpouse());

@@ -33,12 +33,12 @@ class StatisticsCacheLoggerTest extends TestCase
         $this->logger->entityCachePut($name, $key);
         $this->logger->entityCacheMiss($name, $key);
 
-        self::assertEquals(1, $this->logger->getHitCount());
-        self::assertEquals(1, $this->logger->getPutCount());
-        self::assertEquals(1, $this->logger->getMissCount());
-        self::assertEquals(1, $this->logger->getRegionHitCount($name));
-        self::assertEquals(1, $this->logger->getRegionPutCount($name));
-        self::assertEquals(1, $this->logger->getRegionMissCount($name));
+        self::assertSame(1, $this->logger->getHitCount());
+        self::assertSame(1, $this->logger->getPutCount());
+        self::assertSame(1, $this->logger->getMissCount());
+        self::assertSame(1, $this->logger->getRegionHitCount($name));
+        self::assertSame(1, $this->logger->getRegionPutCount($name));
+        self::assertSame(1, $this->logger->getRegionMissCount($name));
     }
 
     public function testCollectionCache(): void
@@ -50,12 +50,12 @@ class StatisticsCacheLoggerTest extends TestCase
         $this->logger->collectionCachePut($name, $key);
         $this->logger->collectionCacheMiss($name, $key);
 
-        self::assertEquals(1, $this->logger->getHitCount());
-        self::assertEquals(1, $this->logger->getPutCount());
-        self::assertEquals(1, $this->logger->getMissCount());
-        self::assertEquals(1, $this->logger->getRegionHitCount($name));
-        self::assertEquals(1, $this->logger->getRegionPutCount($name));
-        self::assertEquals(1, $this->logger->getRegionMissCount($name));
+        self::assertSame(1, $this->logger->getHitCount());
+        self::assertSame(1, $this->logger->getPutCount());
+        self::assertSame(1, $this->logger->getMissCount());
+        self::assertSame(1, $this->logger->getRegionHitCount($name));
+        self::assertSame(1, $this->logger->getRegionPutCount($name));
+        self::assertSame(1, $this->logger->getRegionMissCount($name));
     }
 
     public function testQueryCache(): void
@@ -67,12 +67,12 @@ class StatisticsCacheLoggerTest extends TestCase
         $this->logger->queryCachePut($name, $key);
         $this->logger->queryCacheMiss($name, $key);
 
-        self::assertEquals(1, $this->logger->getHitCount());
-        self::assertEquals(1, $this->logger->getPutCount());
-        self::assertEquals(1, $this->logger->getMissCount());
-        self::assertEquals(1, $this->logger->getRegionHitCount($name));
-        self::assertEquals(1, $this->logger->getRegionPutCount($name));
-        self::assertEquals(1, $this->logger->getRegionMissCount($name));
+        self::assertSame(1, $this->logger->getHitCount());
+        self::assertSame(1, $this->logger->getPutCount());
+        self::assertSame(1, $this->logger->getMissCount());
+        self::assertSame(1, $this->logger->getRegionHitCount($name));
+        self::assertSame(1, $this->logger->getRegionPutCount($name));
+        self::assertSame(1, $this->logger->getRegionMissCount($name));
     }
 
     public function testMultipleCaches(): void
@@ -97,21 +97,21 @@ class StatisticsCacheLoggerTest extends TestCase
         $this->logger->collectionCachePut($coolRegion, $coolKey);
         $this->logger->collectionCacheMiss($coolRegion, $coolKey);
 
-        self::assertEquals(3, $this->logger->getHitCount());
-        self::assertEquals(3, $this->logger->getPutCount());
-        self::assertEquals(3, $this->logger->getMissCount());
+        self::assertSame(3, $this->logger->getHitCount());
+        self::assertSame(3, $this->logger->getPutCount());
+        self::assertSame(3, $this->logger->getMissCount());
 
-        self::assertEquals(1, $this->logger->getRegionHitCount($queryRegion));
-        self::assertEquals(1, $this->logger->getRegionPutCount($queryRegion));
-        self::assertEquals(1, $this->logger->getRegionMissCount($queryRegion));
+        self::assertSame(1, $this->logger->getRegionHitCount($queryRegion));
+        self::assertSame(1, $this->logger->getRegionPutCount($queryRegion));
+        self::assertSame(1, $this->logger->getRegionMissCount($queryRegion));
 
-        self::assertEquals(1, $this->logger->getRegionHitCount($coolRegion));
-        self::assertEquals(1, $this->logger->getRegionPutCount($coolRegion));
-        self::assertEquals(1, $this->logger->getRegionMissCount($coolRegion));
+        self::assertSame(1, $this->logger->getRegionHitCount($coolRegion));
+        self::assertSame(1, $this->logger->getRegionPutCount($coolRegion));
+        self::assertSame(1, $this->logger->getRegionMissCount($coolRegion));
 
-        self::assertEquals(1, $this->logger->getRegionHitCount($entityRegion));
-        self::assertEquals(1, $this->logger->getRegionPutCount($entityRegion));
-        self::assertEquals(1, $this->logger->getRegionMissCount($entityRegion));
+        self::assertSame(1, $this->logger->getRegionHitCount($entityRegion));
+        self::assertSame(1, $this->logger->getRegionPutCount($entityRegion));
+        self::assertSame(1, $this->logger->getRegionMissCount($entityRegion));
 
         $miss = $this->logger->getRegionsMiss();
         $hit  = $this->logger->getRegionsHit();

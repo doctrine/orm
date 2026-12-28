@@ -114,7 +114,7 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         $this->_em->clear();
 
         self::assertInstanceOf(ECommerceCart::class, $cust->getCart());
-        self::assertEquals('Roman', $cust->getName());
+        self::assertSame('Roman', $cust->getName());
         self::assertSame($cust, $cart->getCustomer());
 
         $query = $this->_em->createQuery('select ca from Doctrine\Tests\Models\ECommerce\ECommerceCart ca where ca.id =?1');

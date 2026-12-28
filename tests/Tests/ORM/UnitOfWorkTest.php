@@ -204,7 +204,7 @@ class UnitOfWorkTest extends OrmTestCase
 
         $e     = new VersionedAssignedIdentifierEntity();
         $e->id = 42;
-        self::assertEquals(UnitOfWork::STATE_NEW, $this->_unitOfWork->getEntityState($e));
+        self::assertSame(UnitOfWork::STATE_NEW, $this->_unitOfWork->getEntityState($e));
         self::assertFalse($persister->isExistsCalled());
     }
 
@@ -216,18 +216,18 @@ class UnitOfWorkTest extends OrmTestCase
         $ph              = new CmsPhonenumber();
         $ph->phonenumber = '12345';
 
-        self::assertEquals(UnitOfWork::STATE_NEW, $this->_unitOfWork->getEntityState($ph));
+        self::assertSame(UnitOfWork::STATE_NEW, $this->_unitOfWork->getEntityState($ph));
         self::assertTrue($persister->isExistsCalled());
 
         $persister->reset();
 
         // if the entity is already managed the exists() check should be skipped
         $this->_unitOfWork->registerManaged($ph, ['phonenumber' => '12345'], []);
-        self::assertEquals(UnitOfWork::STATE_MANAGED, $this->_unitOfWork->getEntityState($ph));
+        self::assertSame(UnitOfWork::STATE_MANAGED, $this->_unitOfWork->getEntityState($ph));
         self::assertFalse($persister->isExistsCalled());
         $ph2              = new CmsPhonenumber();
         $ph2->phonenumber = '12345';
-        self::assertEquals(UnitOfWork::STATE_DETACHED, $this->_unitOfWork->getEntityState($ph2));
+        self::assertSame(UnitOfWork::STATE_DETACHED, $this->_unitOfWork->getEntityState($ph2));
         self::assertFalse($persister->isExistsCalled());
     }
 

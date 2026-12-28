@@ -59,6 +59,6 @@ class DDC4003Test extends SecondLevelCacheFunctionalTestCase
         $cached = $repository->findOneBy(['id' => $id]);
         assert($cached instanceof Bar);
 
-        self::assertEquals($newName, $cached->getName());
+        self::assertSame($newName, $cached->getName());
     }
 }

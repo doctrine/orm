@@ -20,7 +20,7 @@ class ReadOnlyAccessorTest extends OrmTestCase
 
         $accessor->setValue($object, 1);
 
-        $this->assertEquals($object->property, 1);
+        $this->assertSame($object->property, 1);
         $this->assertEquals(1, $accessor->getValue($object));
     }
 

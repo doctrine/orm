@@ -413,7 +413,7 @@ class SecondLevelCacheOneToManyTest extends SecondLevelCacheFunctionalTestCase
         $entity = $this->_em->find(Token::class, $token->token);
 
         self::assertInstanceOf(Token::class, $entity);
-        self::assertEquals('token-hash', $entity->token);
+        self::assertSame('token-hash', $entity->token);
         $this->assertQueryCount(0);
 
         self::assertCount(2, $entity->logins);

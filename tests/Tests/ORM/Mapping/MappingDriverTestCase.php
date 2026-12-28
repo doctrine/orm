@@ -116,8 +116,8 @@ abstract class MappingDriverTestCase extends OrmTestCase
     {
         $class = $this->createClassMetadata(User::class);
 
-        self::assertEquals('cms_users', $class->getTableName());
-        self::assertEquals(ClassMetadata::INHERITANCE_TYPE_NONE, $class->inheritanceType);
+        self::assertSame('cms_users', $class->getTableName());
+        self::assertSame(ClassMetadata::INHERITANCE_TYPE_NONE, $class->inheritanceType);
 
         return $class;
     }
@@ -220,7 +220,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     {
         $class = $this->createClassMetadata(Animal::class);
 
-        self::assertEquals(
+        self::assertSame(
             ClassMetadata::GENERATOR_TYPE_CUSTOM,
             $class->generatorType,
             'Generator Type',
@@ -260,7 +260,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     public function testVersionedField(ClassMetadata $class): void
     {
         self::assertTrue($class->isVersioned);
-        self::assertEquals('version', $class->versionField);
+        self::assertSame('version', $class->versionField);
 
         self::assertFalse(isset($class->fieldMappings['version']->version));
     }
@@ -291,14 +291,14 @@ abstract class MappingDriverTestCase extends OrmTestCase
     {
         $class = $this->createClassMetadata(UserTyped::class);
 
-        self::assertEquals('integer', $class->getTypeOfField('id'));
-        self::assertEquals('string', $class->getTypeOfField('username'));
-        self::assertEquals('dateinterval', $class->getTypeOfField('dateInterval'));
-        self::assertEquals('datetime', $class->getTypeOfField('dateTime'));
-        self::assertEquals('datetime_immutable', $class->getTypeOfField('dateTimeImmutable'));
-        self::assertEquals('json', $class->getTypeOfField('array'));
-        self::assertEquals('boolean', $class->getTypeOfField('boolean'));
-        self::assertEquals('float', $class->getTypeOfField('float'));
+        self::assertSame('integer', $class->getTypeOfField('id'));
+        self::assertSame('string', $class->getTypeOfField('username'));
+        self::assertSame('dateinterval', $class->getTypeOfField('dateInterval'));
+        self::assertSame('datetime', $class->getTypeOfField('dateTime'));
+        self::assertSame('datetime_immutable', $class->getTypeOfField('dateTimeImmutable'));
+        self::assertSame('json', $class->getTypeOfField('array'));
+        self::assertSame('boolean', $class->getTypeOfField('boolean'));
+        self::assertSame('float', $class->getTypeOfField('float'));
 
         self::assertEquals(CmsEmail::class, $class->getAssociationMapping('email')->targetEntity);
         self::assertEquals(CmsEmail::class, $class->getAssociationMapping('mainEmail')->targetEntity);
@@ -345,7 +345,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     {
         self::assertEquals(['id'], $class->identifier);
         self::assertEquals('integer', $class->fieldMappings['id']->type);
-        self::assertEquals(ClassMetadata::GENERATOR_TYPE_AUTO, $class->generatorType, 'ID-Generator is not ClassMetadata::GENERATOR_TYPE_AUTO');
+        self::assertSame(ClassMetadata::GENERATOR_TYPE_AUTO, $class->generatorType, 'ID-Generator is not ClassMetadata::GENERATOR_TYPE_AUTO');
 
         return $class;
     }
@@ -587,8 +587,8 @@ abstract class MappingDriverTestCase extends OrmTestCase
         self::assertArrayHasKey('id', $class->fieldMappings);
         self::assertArrayHasKey('value', $class->fieldMappings);
 
-        self::assertEquals('int unsigned not null', strtolower($class->fieldMappings['id']->columnDefinition));
-        self::assertEquals('varchar(255) not null', strtolower($class->fieldMappings['value']->columnDefinition));
+        self::assertSame('int unsigned not null', strtolower($class->fieldMappings['id']->columnDefinition));
+        self::assertSame('varchar(255) not null', strtolower($class->fieldMappings['value']->columnDefinition));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('DDC-559')]
@@ -615,7 +615,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
         $class = $this->createClassMetadata(DDC807Entity::class);
 
         self::assertEquals("ENUM('ONE','TWO')", $class->discriminatorColumn->columnDefinition);
-        self::assertEquals('dtype', $class->discriminatorColumn->name);
+        self::assertSame('dtype', $class->discriminatorColumn->name);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('GH10288')]
@@ -624,7 +624,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
         $class = $this->createClassMetadata(GH10288EnumTypePerson::class);
 
         self::assertEquals(GH10288People::class, $class->discriminatorColumn->enumType);
-        self::assertEquals('discr', $class->discriminatorColumn->name);
+        self::assertSame('discr', $class->discriminatorColumn->name);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('DDC-889')]
@@ -961,9 +961,9 @@ abstract class MappingDriverTestCase extends OrmTestCase
         }
 
         $class = $this->createClassMetadata(SingleTableEntityNoDiscriminatorColumnMapping::class);
-        self::assertEquals('string', $class->discriminatorColumn->type);
+        self::assertSame('string', $class->discriminatorColumn->type);
         $class = $this->createClassMetadata(SingleTableEntityIncompleteDiscriminatorColumnMapping::class);
-        self::assertEquals('string', $class->discriminatorColumn->type);
+        self::assertSame('string', $class->discriminatorColumn->type);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('DDC-514')]
@@ -975,9 +975,9 @@ abstract class MappingDriverTestCase extends OrmTestCase
         }
 
         $class = $this->createClassMetadata(SingleTableEntityNoDiscriminatorColumnMapping::class);
-        self::assertEquals('dtype', $class->discriminatorColumn->name);
+        self::assertSame('dtype', $class->discriminatorColumn->name);
         $class = $this->createClassMetadata(SingleTableEntityIncompleteDiscriminatorColumnMapping::class);
-        self::assertEquals('dtype', $class->discriminatorColumn->name);
+        self::assertSame('dtype', $class->discriminatorColumn->name);
     }
 
     public function testReservedWordInTableColumn(): void

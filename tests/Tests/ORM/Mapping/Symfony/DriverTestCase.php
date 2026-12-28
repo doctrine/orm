@@ -32,7 +32,7 @@ abstract class DriverTestCase extends TestCase
         );
 
         touch($filename = $this->dir . '/Foo' . $this->getFileExtension());
-        self::assertEquals($filename, $driver->getLocator()->findMappingFile('MyNamespace\MySubnamespace\Entity\Foo'));
+        self::assertSame($filename, $driver->getLocator()->findMappingFile('MyNamespace\MySubnamespace\Entity\Foo'));
     }
 
     public function testFindMappingFileInSubnamespace(): void
@@ -44,7 +44,7 @@ abstract class DriverTestCase extends TestCase
         );
 
         touch($filename = $this->dir . '/Foo.Bar' . $this->getFileExtension());
-        self::assertEquals($filename, $driver->getLocator()->findMappingFile('MyNamespace\MySubnamespace\Entity\Foo\Bar'));
+        self::assertSame($filename, $driver->getLocator()->findMappingFile('MyNamespace\MySubnamespace\Entity\Foo\Bar'));
     }
 
     public function testFindMappingFileNamespacedFoundFileNotFound(): void

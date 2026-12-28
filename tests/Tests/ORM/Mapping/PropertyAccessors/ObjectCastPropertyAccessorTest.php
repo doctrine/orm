@@ -28,7 +28,7 @@ class ObjectCastPropertyAccessorTest extends OrmTestCase
 
         $accessor->setValue($object, 'value');
 
-        $this->assertEquals($object->getProperty2(), 'value');
+        $this->assertSame($object->getProperty2(), 'value');
         $this->assertEquals('value', $accessor->getValue($object));
     }
 
@@ -42,7 +42,7 @@ class ObjectCastPropertyAccessorTest extends OrmTestCase
         $this->assertEquals($object->property, 'value');
         $this->assertEquals('value', $accessor->getValue($object));
         $this->assertFalse($object->isInitialized);
-        $this->assertEquals(2, $object->counter);
+        $this->assertSame(2, $object->counter);
     }
 }
 

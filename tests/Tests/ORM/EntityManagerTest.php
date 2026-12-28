@@ -99,12 +99,12 @@ class EntityManagerTest extends OrmTestCase
              ->select('u')->from(CmsUser::class, 'u');
         $q2 = clone $q;
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q->getQuery()->getDql());
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q2->getQuery()->getDql());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q->getQuery()->getDql());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q2->getQuery()->getDql());
 
         $q3 = clone $q;
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q3->getQuery()->getDql());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $q3->getQuery()->getDql());
     }
 
     public function testCreateQueryDqlIsOptional(): void
@@ -116,7 +116,7 @@ class EntityManagerTest extends OrmTestCase
     {
         $q = $this->entityManager->createQuery('SELECT 1');
         self::assertInstanceOf(Query::class, $q);
-        self::assertEquals('SELECT 1', $q->getDql());
+        self::assertSame('SELECT 1', $q->getDql());
     }
 
     /** @phpstan-return list<array{string}> */

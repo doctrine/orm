@@ -56,9 +56,9 @@ class CompositePrimaryKeyTest extends OrmFunctionalTestCase
         $poi = $this->_em->find(NavPointOfInterest::class, ['lat' => 100, 'long' => 200]);
 
         self::assertInstanceOf(NavPointOfInterest::class, $poi);
-        self::assertEquals(100, $poi->getLat());
-        self::assertEquals(200, $poi->getLong());
-        self::assertEquals('Brandenburger Tor', $poi->getName());
+        self::assertSame(100, $poi->getLat());
+        self::assertSame(200, $poi->getLong());
+        self::assertSame('Brandenburger Tor', $poi->getName());
     }
 
     #[Group('DDC-1651')]

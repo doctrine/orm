@@ -24,7 +24,7 @@ class DefaultRegionTest extends RegionTestCase
 
     public function testGetters(): void
     {
-        self::assertEquals('default.region.test', $this->region->getName());
+        self::assertSame('default.region.test', $this->region->getName());
     }
 
     public function testSharedRegion(): void

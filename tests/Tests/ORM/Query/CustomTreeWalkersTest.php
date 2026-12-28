@@ -67,7 +67,7 @@ class CustomTreeWalkersTest extends OrmTestCase
         array $treeWalkers = [],
         string|null $outputWalker = null,
     ): void {
-        self::assertEquals($sqlToBeConfirmed, $this->generateSql($dqlToBeTested, $treeWalkers, $outputWalker));
+        self::assertSame($sqlToBeConfirmed, $this->generateSql($dqlToBeTested, $treeWalkers, $outputWalker));
     }
 
     public function testSupportsQueriesWithoutWhere(): void

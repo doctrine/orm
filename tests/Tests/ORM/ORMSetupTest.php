@@ -39,7 +39,7 @@ class ORMSetupTest extends TestCase
 
         self::assertInstanceOf(Configuration::class, $config);
         self::assertEquals(sys_get_temp_dir(), $config->getProxyDir());
-        self::assertEquals('DoctrineProxies', $config->getProxyNamespace());
+        self::assertSame('DoctrineProxies', $config->getProxyNamespace());
         self::assertInstanceOf(AttributeDriver::class, $config->getMetadataDriverImpl());
     }
 
@@ -109,7 +109,7 @@ class ORMSetupTest extends TestCase
     public function testConfigureProxyDir(): void
     {
         $config = ORMSetup::createAttributeMetadataConfiguration([], true, '/foo');
-        self::assertEquals('/foo', $config->getProxyDir());
+        self::assertSame('/foo', $config->getProxyDir());
     }
 
     #[Group('DDC-1350')]

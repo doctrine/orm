@@ -196,7 +196,7 @@ class XmlMappingDriverTest extends MappingDriverTestCase
         $metadata = $this->createClassMetadata($class);
 
         $this->assertInstanceOf(ClassMetadata::class, $metadata);
-        $this->assertEquals($metadata->getTableName(), $tableName);
+        $this->assertSame($metadata->getTableName(), $tableName);
         $this->assertEquals($metadata->getFieldNames(), $fieldNames);
         $this->assertEquals($metadata->getAssociationNames(), $associationNames);
     }

@@ -57,7 +57,7 @@ class GH9109Test extends OrmFunctionalTestCase
 
         // assert Product was persisted
         self::assertInstanceOf(GH9109Product::class, $persistedProduct);
-        self::assertEquals($productTitle, $persistedProduct->getTitle());
+        self::assertSame($productTitle, $persistedProduct->getTitle());
 
         // assert Product has a Buyer
         $count = $persistedProduct->getBuyers()->count();
@@ -66,26 +66,26 @@ class GH9109Test extends OrmFunctionalTestCase
         // assert NOT QUOTED will WORK with findOneBy
         $user = $userRepository->findOneBy(['lastName' => $userLastName]);
         self::assertInstanceOf(GH9109User::class, $user);
-        self::assertEquals($userLastName, $user->getLastName());
+        self::assertSame($userLastName, $user->getLastName());
 
         // assert NOT QUOTED will WORK with Criteria
         $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
         $criteria->where($criteria->expr()->eq('lastName', $userLastName));
         $user = $persistedProduct->getBuyers()->matching($criteria)->first();
         self::assertInstanceOf(GH9109User::class, $user);
-        self::assertEquals($userLastName, $user->getLastName());
+        self::assertSame($userLastName, $user->getLastName());
 
         // assert QUOTED will WORK with findOneBy
         $user = $userRepository->findOneBy(['firstName' => $userFirstName]);
         self::assertInstanceOf(GH9109User::class, $user);
-        self::assertEquals($userFirstName, $user->getFirstName());
+        self::assertSame($userFirstName, $user->getFirstName());
 
         // assert QUOTED will WORK with Criteria
         $criteria = defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create();
         $criteria->where($criteria->expr()->eq('firstName', $userFirstName));
         $user = $persistedProduct->getBuyers()->matching($criteria)->first();
         self::assertInstanceOf(GH9109User::class, $user);
-        self::assertEquals($userFirstName, $user->getFirstName());
+        self::assertSame($userFirstName, $user->getFirstName());
     }
 }
 

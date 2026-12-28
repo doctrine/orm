@@ -88,11 +88,11 @@ class SecondLevelCacheManyToOneTest extends SecondLevelCacheFunctionalTestCase
         self::assertInstanceOf(Country::class, $c3->getCountry());
         self::assertInstanceOf(Country::class, $c4->getCountry());
 
-        self::assertEquals($c1->getId(), $c3->getId());
-        self::assertEquals($c1->getName(), $c3->getName());
+        self::assertSame($c1->getId(), $c3->getId());
+        self::assertSame($c1->getName(), $c3->getName());
 
-        self::assertEquals($c2->getId(), $c4->getId());
-        self::assertEquals($c2->getName(), $c4->getName());
+        self::assertSame($c2->getId(), $c4->getId());
+        self::assertSame($c2->getName(), $c4->getName());
 
         self::assertEquals($this->states[0]->getCountry()->getId(), $c3->getCountry()->getId());
         self::assertEquals($this->states[0]->getCountry()->getName(), $c3->getCountry()->getName());
@@ -202,10 +202,10 @@ class SecondLevelCacheManyToOneTest extends SecondLevelCacheFunctionalTestCase
         $entity = $this->_em->find(Token::class, $token->token);
 
         self::assertInstanceOf(Token::class, $entity);
-        self::assertEquals('token-hash', $entity->token);
+        self::assertSame('token-hash', $entity->token);
 
         self::assertInstanceOf(Action::class, $entity->getAction());
-        self::assertEquals('exec', $entity->getAction()->name);
+        self::assertSame('exec', $entity->getAction()->name);
 
         $this->assertQueryCount(0);
     }
@@ -243,7 +243,7 @@ class SecondLevelCacheManyToOneTest extends SecondLevelCacheFunctionalTestCase
         $entity = $this->_em->find(Token::class, $token->token);
 
         self::assertInstanceOf(Token::class, $entity);
-        self::assertEquals('token-hash', $entity->token);
+        self::assertSame('token-hash', $entity->token);
 
         $this->assertQueryCount(0);
 
@@ -256,9 +256,9 @@ class SecondLevelCacheManyToOneTest extends SecondLevelCacheFunctionalTestCase
         $expectedQueryCount = $entity->getAction() instanceof CommonProxy ? 1 : 0;
         $this->assertQueryCount($expectedQueryCount);
 
-        self::assertEquals('login', $entity->getComplexAction()->getAction1()->name);
+        self::assertSame('login', $entity->getComplexAction()->getAction1()->name);
         $this->assertQueryCount($expectedQueryCount);
-        self::assertEquals('rememberme', $entity->getComplexAction()->getAction2()->name);
+        self::assertSame('rememberme', $entity->getComplexAction()->getAction2()->name);
         $this->assertQueryCount($expectedQueryCount);
     }
 }

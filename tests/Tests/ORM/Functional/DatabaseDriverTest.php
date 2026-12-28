@@ -120,13 +120,13 @@ class DatabaseDriverTest extends DatabaseDriverTestCase
 
         self::assertArrayHasKey('id', $metadata->fieldMappings);
         self::assertEquals('id', $metadata->fieldMappings['id']->fieldName);
-        self::assertEquals('id', strtolower($metadata->fieldMappings['id']->columnName));
-        self::assertEquals('integer', (string) $metadata->fieldMappings['id']->type);
+        self::assertSame('id', strtolower($metadata->fieldMappings['id']->columnName));
+        self::assertSame('integer', (string) $metadata->fieldMappings['id']->type);
 
         self::assertArrayHasKey('bar', $metadata->fieldMappings);
         self::assertEquals('bar', $metadata->fieldMappings['bar']->fieldName);
-        self::assertEquals('bar', strtolower($metadata->fieldMappings['bar']->columnName));
-        self::assertEquals('string', (string) $metadata->fieldMappings['bar']->type);
+        self::assertSame('bar', strtolower($metadata->fieldMappings['bar']->columnName));
+        self::assertSame('string', (string) $metadata->fieldMappings['bar']->type);
         self::assertEquals(200, $metadata->fieldMappings['bar']->length);
         self::assertTrue($metadata->fieldMappings['bar']->nullable);
     }
@@ -319,8 +319,8 @@ class DatabaseDriverTest extends DatabaseDriverTestCase
 
         self::assertArrayHasKey('id', $metadata->fieldMappings);
         self::assertEquals('id', $metadata->fieldMappings['id']->fieldName);
-        self::assertEquals('id', strtolower($metadata->fieldMappings['id']->columnName));
-        self::assertEquals('integer', (string) $metadata->fieldMappings['id']->type);
+        self::assertSame('id', strtolower($metadata->fieldMappings['id']->columnName));
+        self::assertSame('integer', (string) $metadata->fieldMappings['id']->type);
 
         if (self::supportsUnsignedInteger($this->_em->getConnection()->getDatabasePlatform())) {
             self::assertArrayHasKey('columnUnsigned', $metadata->fieldMappings);

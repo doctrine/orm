@@ -100,12 +100,12 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         $clone = clone $entity;
         assert($clone instanceof ECommerceProduct);
 
-        self::assertEquals($id, $entity->getId());
-        self::assertEquals('Doctrine Cookbook', $entity->getName());
+        self::assertSame($id, $entity->getId());
+        self::assertSame('Doctrine Cookbook', $entity->getName());
 
         self::assertFalse($this->_em->contains($clone), 'Cloning a reference proxy should return an unmanaged/detached entity.');
-        self::assertEquals($id, $clone->getId(), 'Cloning a reference proxy should return same id.');
-        self::assertEquals('Doctrine Cookbook', $clone->getName(), 'Cloning a reference proxy should return same product name.');
+        self::assertSame($id, $clone->getId(), 'Cloning a reference proxy should return same id.');
+        self::assertSame('Doctrine Cookbook', $clone->getName(), 'Cloning a reference proxy should return same product name.');
 
         // domain logic, Product::__clone sets isCloned public property
         self::assertTrue($clone->isCloned);
@@ -123,11 +123,11 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         assert($clone instanceof ECommerceProduct2);
 
         self::assertEquals($id, $entity->getId());
-        self::assertEquals('Doctrine Cookbook', $entity->getName());
+        self::assertSame('Doctrine Cookbook', $entity->getName());
 
         self::assertFalse($this->_em->contains($clone));
         self::assertNull($clone->getId());
-        self::assertEquals('Clone of Doctrine Cookbook', $clone->getName());
+        self::assertSame('Clone of Doctrine Cookbook', $clone->getName());
     }
 
     #[Group('DDC-733')]
@@ -186,7 +186,7 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         assert($entity instanceof ECommerceProduct);
 
         self::assertTrue($this->isUninitializedObject($entity), 'Pre-Condition: Object is unitialized proxy.');
-        self::assertEquals($id, $entity->getId());
+        self::assertSame($id, $entity->getId());
         self::assertTrue($this->isUninitializedObject($entity), "Getting the identifier doesn't initialize the proxy.");
     }
 
@@ -199,7 +199,7 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         assert($entity instanceof CompanyAuction);
 
         self::assertTrue($this->isUninitializedObject($entity), 'Pre-Condition: Object is unitialized proxy.');
-        self::assertEquals($id, $entity->getId());
+        self::assertSame($id, $entity->getId());
         self::assertTrue($this->isUninitializedObject($entity), "Getting the identifier doesn't initialize the proxy when extending.");
     }
 
@@ -234,7 +234,7 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         assert($entity instanceof ECommerceProduct);
 
         self::assertTrue($this->isUninitializedObject($entity), 'Pre-Condition: Object is unitialized proxy.');
-        self::assertEquals('Doctrine Cookbook', $entity->getName());
+        self::assertSame('Doctrine Cookbook', $entity->getName());
         self::assertFalse($this->isUninitializedObject($entity), 'Getting something other than the identifier initializes the proxy.');
     }
 

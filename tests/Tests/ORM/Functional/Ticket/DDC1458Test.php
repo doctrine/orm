@@ -33,7 +33,7 @@ class DDC1458Test extends OrmFunctionalTestCase
         $this->_em->clear();
 
         // So here the value is 3
-        self::assertEquals(3, $testEntity->getValue());
+        self::assertSame(3, $testEntity->getValue());
 
         $test = $this->_em->getRepository(TestEntity::class)->find(1);
 

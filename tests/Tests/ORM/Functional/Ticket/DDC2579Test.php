@@ -56,7 +56,7 @@ class DDC2579Test extends OrmFunctionalTestCase
         $entity   = $repository->findOneBy($criteria);
 
         self::assertInstanceOf(DDC2579Entity::class, $entity);
-        self::assertEquals($value, $entity->value);
+        self::assertSame($value, $entity->value);
 
         $this->_em->remove($entity);
         $this->_em->flush();

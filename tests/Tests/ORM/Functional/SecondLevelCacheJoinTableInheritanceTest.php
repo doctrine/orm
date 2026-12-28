@@ -22,8 +22,8 @@ class SecondLevelCacheJoinTableInheritanceTest extends SecondLevelCacheFunctiona
         $contactRegion  = $this->cache->getEntityCacheRegion(AttractionContactInfo::class);
         $locationRegion = $this->cache->getEntityCacheRegion(AttractionLocationInfo::class);
 
-        self::assertEquals($infoRegion->getName(), $contactRegion->getName());
-        self::assertEquals($infoRegion->getName(), $locationRegion->getName());
+        self::assertSame($infoRegion->getName(), $contactRegion->getName());
+        self::assertSame($infoRegion->getName(), $locationRegion->getName());
     }
 
     public function testPutOnPersistJoinTableInheritance(): void
@@ -115,12 +115,12 @@ class SecondLevelCacheJoinTableInheritanceTest extends SecondLevelCacheFunctiona
         self::assertInstanceOf(AttractionContactInfo::class, $entity4);
 
         self::assertNotSame($entity1, $entity3);
-        self::assertEquals($entity1->getId(), $entity3->getId());
-        self::assertEquals($entity1->getFone(), $entity3->getFone());
+        self::assertSame($entity1->getId(), $entity3->getId());
+        self::assertSame($entity1->getFone(), $entity3->getFone());
 
         self::assertNotSame($entity2, $entity4);
-        self::assertEquals($entity2->getId(), $entity4->getId());
-        self::assertEquals($entity2->getFone(), $entity4->getFone());
+        self::assertSame($entity2->getId(), $entity4->getId());
+        self::assertSame($entity2->getFone(), $entity4->getFone());
     }
 
     public function testQueryCacheFindAllJoinTableEntities(): void

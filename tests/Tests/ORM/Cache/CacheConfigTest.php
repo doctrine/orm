@@ -33,11 +33,11 @@ class CacheConfigTest extends TestCase
 
         $config->setDefaultLifetime(111);
 
-        self::assertEquals($config->getDefaultLifetime(), $config->getLifetime('foo_region'));
+        self::assertSame($config->getDefaultLifetime(), $config->getLifetime('foo_region'));
 
         $config->setLifetime('foo_region', 222);
 
-        self::assertEquals(222, $config->getLifetime('foo_region'));
+        self::assertSame(222, $config->getLifetime('foo_region'));
     }
 
     public function testSetGetCacheLogger(): void

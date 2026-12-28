@@ -34,7 +34,7 @@ class DDC960Test extends OrmFunctionalTestCase
 
         $this->_em->flush();
 
-        self::assertEquals(2, $child->getVersion());
+        self::assertSame(2, $child->getVersion());
     }
 }
 

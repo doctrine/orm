@@ -43,7 +43,7 @@ final class GH7079Test extends OrmFunctionalTestCase
         $cm = $this->createClassMetadata(GH7079CmsUser::class);
         $cm->setPrimaryTable($table);
 
-        self::assertEquals($this->getTableFullName($table), $this->strategy->getTableName($cm, $this->platform));
+        self::assertSame($this->getTableFullName($table), $this->strategy->getTableName($cm, $this->platform));
     }
 
     public function testJoinTableName(): void
@@ -63,7 +63,7 @@ final class GH7079Test extends OrmFunctionalTestCase
             ],
         );
 
-        self::assertEquals(
+        self::assertSame(
             $this->getTableFullName($table),
             $this->strategy->getJoinTableName($cm->associationMappings['user'], $cm, $this->platform),
         );

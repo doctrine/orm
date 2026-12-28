@@ -61,8 +61,8 @@ class DDC2862Test extends OrmFunctionalTestCase
         $this->assertQueryCount(0);
         self::assertInstanceOf(DDC2862Driver::class, $driver3);
         self::assertInstanceOf(DDC2862User::class, $driver3->getUserProfile());
-        self::assertEquals('Franta', $driver3->getName());
-        self::assertEquals('Foo', $driver3->getUserProfile()->getName());
+        self::assertSame('Franta', $driver3->getName());
+        self::assertSame('Foo', $driver3->getUserProfile()->getName());
     }
 
     public function testIssueReopened(): void
@@ -99,7 +99,7 @@ class DDC2862Test extends OrmFunctionalTestCase
         self::assertInstanceOf(DDC2862Driver::class, $driver3);
         self::assertInstanceOf(DDC2862User::class, $driver3->getUserProfile());
         $this->assertQueryCount(0);
-        self::assertEquals('Foo', $driver3->getUserProfile()->getName());
+        self::assertSame('Foo', $driver3->getUserProfile()->getName());
         $this->assertQueryCount(1);
 
         $this->getQueryLog()->reset()->enable();
@@ -108,7 +108,7 @@ class DDC2862Test extends OrmFunctionalTestCase
         self::assertInstanceOf(DDC2862Driver::class, $driver4);
         self::assertInstanceOf(DDC2862User::class, $driver4->getUserProfile());
         $this->assertQueryCount(0);
-        self::assertEquals('Foo', $driver4->getUserProfile()->getName());
+        self::assertSame('Foo', $driver4->getUserProfile()->getName());
         $this->assertQueryCount(0);
     }
 }

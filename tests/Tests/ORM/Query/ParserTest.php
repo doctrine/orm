@@ -30,7 +30,7 @@ class ParserTest extends OrmTestCase
     {
         $parser = $this->createParser('\\' . CmsUser::class);
 
-        self::assertEquals('\\' . CmsUser::class, $parser->AbstractSchemaName());
+        self::assertSame('\\' . CmsUser::class, $parser->AbstractSchemaName());
     }
 
     #[Group('DDC-3715')]

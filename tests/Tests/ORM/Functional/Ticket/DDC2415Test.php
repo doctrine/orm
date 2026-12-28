@@ -45,8 +45,8 @@ class DDC2415Test extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        self::assertEquals(md5($e1->getName()), $e1->getId());
-        self::assertEquals(md5($e2->getName()), $e2->getId());
+        self::assertSame(md5($e1->getName()), $e1->getId());
+        self::assertSame(md5($e2->getName()), $e2->getId());
     }
 }
 
