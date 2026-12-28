@@ -21,7 +21,6 @@ use PHPUnit\Framework\Attributes\Group;
 
 use function array_change_key_case;
 use function class_exists;
-use function count;
 use function strtolower;
 
 use const CASE_LOWER;
@@ -199,11 +198,11 @@ class DatabaseDriverTest extends DatabaseDriverTestCase
         self::assertArrayHasKey('CmsGroups', $metadatas, 'CmsGroups entity was not detected.');
         self::assertArrayHasKey('CmsTags', $metadatas, 'CmsTags entity was not detected.');
 
-        self::assertEquals(3, count($metadatas['CmsUsers']->associationMappings));
+        self::assertCount(3, $metadatas['CmsUsers']->associationMappings);
         self::assertArrayHasKey('group', $metadatas['CmsUsers']->associationMappings);
-        self::assertEquals(1, count($metadatas['CmsGroups']->associationMappings));
+        self::assertCount(1, $metadatas['CmsGroups']->associationMappings);
         self::assertArrayHasKey('user', $metadatas['CmsGroups']->associationMappings);
-        self::assertEquals(1, count($metadatas['CmsTags']->associationMappings));
+        self::assertCount(1, $metadatas['CmsTags']->associationMappings);
         self::assertArrayHasKey('user', $metadatas['CmsGroups']->associationMappings);
     }
 
@@ -262,7 +261,7 @@ class DatabaseDriverTest extends DatabaseDriverTestCase
 
         $metadatas = $this->convertToClassMetadata([$tableA, $tableB], [$tableMany]);
 
-        self::assertEquals(0, count($metadatas['DbdriverBaz']->associationMappings), 'no association mappings should be detected.');
+        self::assertCount(0, $metadatas['DbdriverBaz']->associationMappings, 'no association mappings should be detected.');
     }
 
     public function testLoadMetadataFromDatabaseDetail(): void

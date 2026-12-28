@@ -9,8 +9,6 @@ use Doctrine\Tests\Models\Company\CompanyEmployee;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
-use function count;
-
 /**
  * Functional tests for ordering with arithmetic expression.
  */
@@ -45,7 +43,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Benjamin E.', $result[0]->getName());
         $this->assertEquals('Guilherme B.', $result[1]->getName());
     }
@@ -59,7 +57,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Benjamin E.', $result[0]->getName());
         $this->assertEquals('Guilherme B.', $result[1]->getName());
     }
@@ -73,7 +71,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Benjamin E.', $result[0]->getName());
         $this->assertEquals('Guilherme B.', $result[1]->getName());
     }
@@ -87,7 +85,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Benjamin E.', $result[0]->getName());
         $this->assertEquals('Guilherme B.', $result[1]->getName());
     }
@@ -103,7 +101,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -119,7 +117,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -135,7 +133,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -151,7 +149,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -167,7 +165,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -183,7 +181,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -199,7 +197,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }
@@ -213,7 +211,7 @@ class GH8011Test extends OrmFunctionalTestCase
         /** @var CompanyEmployee[] $result */
         $result = $this->_em->createQuery($dql)->getResult();
 
-        $this->assertEquals(2, count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals('Guilherme B.', $result[0]->getName());
         $this->assertEquals('Benjamin E.', $result[1]->getName());
     }

@@ -98,7 +98,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertInstanceOf(CmsUser::class, $result[0]);
         self::assertInstanceOf(CmsUser::class, $result[1]);
@@ -224,7 +224,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertArrayHasKey('user', $result[0]);
         self::assertInstanceOf(CmsUser::class, $result[0]['user']);
@@ -273,7 +273,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(4, count($result));
+        self::assertCount(4, $result);
 
         self::assertInstanceOf(CmsUser::class, $result[0]);
         self::assertInstanceOf(CmsArticle::class, $result[1]);
@@ -327,7 +327,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(4, count($result));
+        self::assertCount(4, $result);
 
         self::assertArrayHasKey('user', $result[0]);
         self::assertArrayNotHasKey(0, $result[0]);
@@ -388,7 +388,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(4, count($result));
+        self::assertCount(4, $result);
 
         self::assertArrayHasKey(0, $result[0]);
         self::assertArrayNotHasKey('article', $result[0]);
@@ -449,7 +449,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(4, count($result));
+        self::assertCount(4, $result);
 
         self::assertArrayHasKey('user', $result[0]);
         self::assertArrayNotHasKey('article', $result[0]);
@@ -510,7 +510,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result);
         self::assertIsArray($result[0]);
@@ -573,7 +573,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result);
         self::assertIsArray($result[0]);
@@ -588,11 +588,11 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertInstanceOf(CmsPhonenumber::class, $result[0][$userEntityKey]->phonenumbers[1]);
 
         // first user => 2 phonenumbers
-        self::assertEquals(2, count($result[0][$userEntityKey]->phonenumbers));
+        self::assertCount(2, $result[0][$userEntityKey]->phonenumbers);
         self::assertEquals('ROMANB', $result[0]['nameUpper']);
 
         // second user => 1 phonenumber
-        self::assertEquals(1, count($result[1][$userEntityKey]->phonenumbers));
+        self::assertCount(1, $result[1][$userEntityKey]->phonenumbers);
         self::assertEquals('JWAGE', $result[1]['nameUpper']);
 
         self::assertEquals(42, $result[0][$userEntityKey]->phonenumbers[0]->phonenumber);
@@ -652,7 +652,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result);
         self::assertIsArray($result[1]);
@@ -667,10 +667,10 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertInstanceOf(PersistentCollection::class, $result[1][$userEntityKey]->phonenumbers);
 
         // first user => 2 phonenumbers. notice the custom indexing by user id
-        self::assertEquals(2, count($result[1][$userEntityKey]->phonenumbers));
+        self::assertCount(2, $result[1][$userEntityKey]->phonenumbers);
 
         // second user => 1 phonenumber. notice the custom indexing by user id
-        self::assertEquals(1, count($result[2][$userEntityKey]->phonenumbers));
+        self::assertCount(1, $result[2][$userEntityKey]->phonenumbers);
 
         // test the custom indexing of the phonenumbers
         self::assertTrue(isset($result[1][$userEntityKey]->phonenumbers['42']));
@@ -765,7 +765,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result);
         self::assertIsArray($result[0]);
@@ -894,7 +894,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result);
         self::assertIsArray($result[0]);
@@ -925,12 +925,12 @@ class ObjectHydratorTest extends HydrationTestCase
 
         // empty comment collections
         self::assertInstanceOf(PersistentCollection::class, $result[0][$userEntityKey]->articles[1]->comments);
-        self::assertEquals(0, count($result[0][$userEntityKey]->articles[1]->comments));
+        self::assertCount(0, $result[0][$userEntityKey]->articles[1]->comments);
 
         self::assertInstanceOf(PersistentCollection::class, $result[1][$userEntityKey]->articles[0]->comments);
-        self::assertEquals(0, count($result[1][$userEntityKey]->articles[0]->comments));
+        self::assertCount(0, $result[1][$userEntityKey]->articles[0]->comments);
         self::assertInstanceOf(PersistentCollection::class, $result[1][$userEntityKey]->articles[1]->comments);
-        self::assertEquals(0, count($result[1][$userEntityKey]->articles[1]->comments));
+        self::assertCount(0, $result[1][$userEntityKey]->articles[1]->comments);
     }
 
     /**
@@ -1007,7 +1007,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertInstanceOf(ForumCategory::class, $result[0]);
         self::assertInstanceOf(ForumCategory::class, $result[1]);
@@ -1018,10 +1018,10 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertEquals(2, $result[1]->getId());
 
         self::assertTrue(property_exists($result[0], 'boards'));
-        self::assertEquals(3, count($result[0]->boards));
+        self::assertCount(3, $result[0]->boards);
 
         self::assertTrue(property_exists($result[1], 'boards'));
-        self::assertEquals(1, count($result[1]->boards));
+        self::assertCount(1, $result[1]->boards);
     }
 
     /**
@@ -1049,7 +1049,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(1, count($result));
+        self::assertCount(1, $result);
         self::assertInstanceOf(CmsUser::class, $result[0]);
     }
 
@@ -1081,7 +1081,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result[0]);
         self::assertIsArray($result[1]);
@@ -1139,7 +1139,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(1, count($result));
+        self::assertCount(1, $result);
 
         self::assertInstanceOf(ECommerceProduct::class, $result[0]);
     }
@@ -1192,7 +1192,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(1, count($result));
+        self::assertCount(1, $result);
 
         self::assertIsArray($result[0]);
         self::assertInstanceOf(ECommerceProduct::class, $result[0]['product']);
@@ -1252,7 +1252,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertInstanceOf(CmsUser::class, $result[0]);
         self::assertInstanceOf(CmsUser::class, $result[1]);
@@ -1315,7 +1315,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result[0]);
         self::assertInstanceOf(CmsUser::class, $result[0]['user']);
@@ -1585,15 +1585,15 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertContainsOnly(CmsUser::class, $result);
 
-        self::assertEquals(2, count($result[0]->groups));
-        self::assertEquals(2, count($result[0]->phonenumbers));
+        self::assertCount(2, $result[0]->groups);
+        self::assertCount(2, $result[0]->phonenumbers);
 
-        self::assertEquals(4, count($result[1]->groups));
-        self::assertEquals(2, count($result[1]->phonenumbers));
+        self::assertCount(4, $result[1]->groups);
+        self::assertCount(2, $result[1]->phonenumbers);
     }
 
     /**
@@ -1707,18 +1707,18 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertIsArray($result[0]);
         self::assertInstanceOf(CmsUser::class, $result[0]['user']);
         self::assertIsArray($result[1]);
         self::assertInstanceOf(CmsUser::class, $result[1]['user']);
 
-        self::assertEquals(2, count($result[0]['user']->groups));
-        self::assertEquals(2, count($result[0]['user']->phonenumbers));
+        self::assertCount(2, $result[0]['user']->groups);
+        self::assertCount(2, $result[0]['user']->phonenumbers);
 
-        self::assertEquals(4, count($result[1]['user']->groups));
-        self::assertEquals(2, count($result[1]['user']->phonenumbers));
+        self::assertCount(4, $result[1]['user']->groups);
+        self::assertCount(2, $result[1]['user']->phonenumbers);
     }
 
     /**
@@ -1764,7 +1764,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(4, count($result), 'Should hydrate four results.');
+        self::assertCount(4, $result, 'Should hydrate four results.');
 
         self::assertEquals('ROMANB', $result[0]['nameUpper']);
         self::assertEquals('ROMANB', $result[1]['nameUpper']);
@@ -1833,7 +1833,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertEquals(1, $result[0][$userEntityKey]->phonenumbers->count());
         self::assertEquals(1, $result[1][$userEntityKey]->phonenumbers->count());
@@ -1886,7 +1886,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertInstanceOf(CmsAddress::class, $result[0][$userEntityKey]->address);
         self::assertNull($result[1][$userEntityKey]->address);
@@ -1927,7 +1927,7 @@ class ObjectHydratorTest extends HydrationTestCase
         $hydrator = new ObjectHydrator($this->entityManager);
         $result   = $hydrator->hydrateAll($stmt, $rsm);
 
-        self::assertEquals(2, count($result));
+        self::assertCount(2, $result);
 
         self::assertArrayHasKey(1, $result);
         self::assertEquals(1, $result[1][$userEntityKey]->id);

@@ -49,7 +49,7 @@ class GH5762Test extends OrmFunctionalTestCase
             $cars[] = $ride->car->brand;
         }
 
-        self::assertEquals(count($cars), count(array_unique($cars)));
+        self::assertCount(count($cars), array_unique($cars));
 
         self::assertContains('BMW', $cars);
         self::assertContains('Crysler', $cars);

@@ -103,7 +103,7 @@ class ClassMetadataTest extends OrmTestCase
         $cm->mapField(['fieldName' => 'status', 'notInsertable' => true, 'generated' => ClassMetadata::GENERATED_ALWAYS]);
 
         self::assertTrue($cm->requiresFetchAfterChange);
-        self::assertEquals(1, count($cm->associationMappings));
+        self::assertCount(1, $cm->associationMappings);
 
         $serialized = serialize($cm);
         $cm         = unserialize($serialized);
@@ -124,7 +124,7 @@ class ClassMetadataTest extends OrmTestCase
             'fieldName' => 'disc',
         ]), $cm->discriminatorColumn);
         self::assertTrue($cm->associationMappings['phonenumbers']->isOneToOne());
-        self::assertEquals(1, count($cm->associationMappings));
+        self::assertCount(1, $cm->associationMappings);
         $oneOneMapping = $cm->getAssociationMapping('phonenumbers');
         self::assertTrue($oneOneMapping->fetch === ClassMetadata::FETCH_LAZY);
         self::assertEquals('phonenumbers', $oneOneMapping->fieldName);

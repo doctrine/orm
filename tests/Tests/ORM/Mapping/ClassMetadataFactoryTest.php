@@ -49,7 +49,6 @@ use ReflectionClass;
 
 use function array_search;
 use function assert;
-use function count;
 use function method_exists;
 use function sprintf;
 
@@ -81,7 +80,7 @@ class ClassMetadataFactoryTest extends OrmTestCase
         self::assertEquals([], $cm1->parentClasses);
         self::assertEquals(ClassMetadata::INHERITANCE_TYPE_NONE, $cm1->inheritanceType);
         self::assertTrue($cm1->hasField('name'));
-        self::assertEquals(2, count($cm1->associationMappings));
+        self::assertCount(2, $cm1->associationMappings);
         self::assertEquals(ClassMetadata::GENERATOR_TYPE_AUTO, $cm1->generatorType);
         self::assertEquals('group', $cm1->table['name']);
 

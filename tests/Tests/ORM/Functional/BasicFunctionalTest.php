@@ -451,7 +451,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        self::assertEquals(3, $user->getPhonenumbers()->count());
+        self::assertCount(3, $user->getPhonenumbers());
 
         $query = $this->_em->createQuery("select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username='gblanco'");
 
@@ -491,7 +491,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        self::assertEquals(3, $user->getPhonenumbers()->count());
+        self::assertCount(3, $user->getPhonenumbers());
 
         $query = $this->_em->createQuery("select u from Doctrine\Tests\Models\CMS\CmsUser u where u.username='gblanco'");
 

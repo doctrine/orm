@@ -74,7 +74,6 @@ use SortDirection;
 use stdClass;
 
 use function assert;
-use function count;
 use function str_contains;
 use function strtolower;
 
@@ -246,7 +245,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     #[Depends('testEntityTableNameAndInheritance')]
     public function testFieldMappings(ClassMetadata $class): ClassMetadata
     {
-        self::assertEquals(5, count($class->fieldMappings));
+        self::assertCount(5, $class->fieldMappings);
         self::assertTrue(isset($class->fieldMappings['id']));
         self::assertTrue(isset($class->fieldMappings['name']));
         self::assertTrue(isset($class->fieldMappings['email']));
@@ -367,7 +366,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     #[Depends('testIdentifier')]
     public function testAssociations(ClassMetadata $class): ClassMetadata
     {
-        self::assertEquals(3, count($class->associationMappings));
+        self::assertCount(3, $class->associationMappings);
 
         return $class;
     }

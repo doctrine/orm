@@ -19,8 +19,6 @@ use Doctrine\ORM\Mapping\OneToOne;
 use Doctrine\ORM\Mapping\Table;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
-use function count;
-
 /**
  * Functional tests for the Class Table Inheritance mapping strategy.
  */
@@ -78,7 +76,7 @@ class ClassTableInheritanceSecondTest extends OrmFunctionalTestCase
 
         $mmrel2 = $this->_em->find($mmrel::class, $mmrel->getId());
         self::assertFalse($mmrel2->getCTIChildren()->isInitialized());
-        self::assertEquals(1, count($mmrel2->getCTIChildren()));
+        self::assertCount(1, $mmrel2->getCTIChildren());
         self::assertTrue($mmrel2->getCTIChildren()->isInitialized());
         self::assertInstanceOf(CTIChild::class, $mmrel2->getCTIChildren()->get(0));
     }
