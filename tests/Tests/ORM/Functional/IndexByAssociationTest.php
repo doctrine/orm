@@ -52,8 +52,8 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
         assert($market instanceof Market);
 
         self::assertCount(2, $market->stocks);
-        self::assertTrue(isset($market->stocks['AAPL']), 'AAPL symbol has to be key in indexed association.');
-        self::assertTrue(isset($market->stocks['GOOG']), 'GOOG symbol has to be key in indexed association.');
+        self::assertArrayHasKey('AAPL', $market->stocks, 'AAPL symbol has to be key in indexed association.');
+        self::assertArrayHasKey('GOOG', $market->stocks, 'GOOG symbol has to be key in indexed association.');
         self::assertEquals('AAPL', $market->stocks['AAPL']->getSymbol());
         self::assertEquals('GOOG', $market->stocks['GOOG']->getSymbol());
     }
@@ -64,8 +64,8 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
         $market = $this->_em->createQuery($dql)->setParameter(1, $this->market->getId())->getSingleResult();
 
         self::assertCount(2, $market->stocks);
-        self::assertTrue(isset($market->stocks['AAPL']), 'AAPL symbol has to be key in indexed association.');
-        self::assertTrue(isset($market->stocks['GOOG']), 'GOOG symbol has to be key in indexed association.');
+        self::assertArrayHasKey('AAPL', $market->stocks, 'AAPL symbol has to be key in indexed association.');
+        self::assertArrayHasKey('GOOG', $market->stocks, 'GOOG symbol has to be key in indexed association.');
         self::assertEquals('AAPL', $market->stocks['AAPL']->getSymbol());
         self::assertEquals('GOOG', $market->stocks['GOOG']->getSymbol());
     }
@@ -75,8 +75,8 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
         $bond = $this->_em->find(Bond::class, $this->bond->getId());
 
         self::assertCount(2, $bond->stocks);
-        self::assertTrue(isset($bond->stocks['AAPL']), 'AAPL symbol has to be key in indexed association.');
-        self::assertTrue(isset($bond->stocks['GOOG']), 'GOOG symbol has to be key in indexed association.');
+        self::assertArrayHasKey('AAPL', $bond->stocks, 'AAPL symbol has to be key in indexed association.');
+        self::assertArrayHasKey('GOOG', $bond->stocks, 'GOOG symbol has to be key in indexed association.');
         self::assertEquals('AAPL', $bond->stocks['AAPL']->getSymbol());
         self::assertEquals('GOOG', $bond->stocks['GOOG']->getSymbol());
     }
@@ -87,8 +87,8 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
         $bond = $this->_em->createQuery($dql)->setParameter(1, $this->bond->getId())->getSingleResult();
 
         self::assertCount(2, $bond->stocks);
-        self::assertTrue(isset($bond->stocks['AAPL']), 'AAPL symbol has to be key in indexed association.');
-        self::assertTrue(isset($bond->stocks['GOOG']), 'GOOG symbol has to be key in indexed association.');
+        self::assertArrayHasKey('AAPL', $bond->stocks, 'AAPL symbol has to be key in indexed association.');
+        self::assertArrayHasKey('GOOG', $bond->stocks, 'GOOG symbol has to be key in indexed association.');
         self::assertEquals('AAPL', $bond->stocks['AAPL']->getSymbol());
         self::assertEquals('GOOG', $bond->stocks['GOOG']->getSymbol());
     }
@@ -99,7 +99,7 @@ class IndexByAssociationTest extends OrmFunctionalTestCase
         $bond = $this->_em->createQuery($dql)->setParameter(1, $this->bond->getId())->getSingleResult();
 
         self::assertCount(2, $bond->stocks);
-        self::assertFalse(isset($bond->stocks['AAPL']), 'AAPL symbol not exists in re-indexed association.');
-        self::assertFalse(isset($bond->stocks['GOOG']), 'GOOG symbol not exists in re-indexed association.');
+        self::assertArrayNotHasKey('AAPL', $bond->stocks, 'AAPL symbol not exists in re-indexed association.');
+        self::assertArrayNotHasKey('GOOG', $bond->stocks, 'GOOG symbol not exists in re-indexed association.');
     }
 }

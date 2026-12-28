@@ -82,9 +82,9 @@ class DDC618Test extends OrmFunctionalTestCase
 
         self::assertCount(3, $result[0]->books); // Alice, Joe doesn't appear because he has no books.
         self::assertEquals('Alice', $result[0]->name);
-        self::assertTrue(isset($result[0]->books['In Wonderland']), 'Indexing by title should have books by title.');
-        self::assertTrue(isset($result[0]->books['Reloaded']), 'Indexing by title should have books by title.');
-        self::assertTrue(isset($result[0]->books['Test']), 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('In Wonderland', $result[0]->books, 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('Reloaded', $result[0]->books, 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('Test', $result[0]->books, 'Indexing by title should have books by title.');
 
         $result = $this->_em->createQuery($dql)->getResult(Query::HYDRATE_ARRAY);
 
@@ -123,9 +123,9 @@ class DDC618Test extends OrmFunctionalTestCase
 
         self::assertCount(3, $result[11]->books); // Alice, Joe doesn't appear because he has no books.
         self::assertEquals('Alice', $result[11]->name);
-        self::assertTrue(isset($result[11]->books['In Wonderland']), 'Indexing by title should have books by title.');
-        self::assertTrue(isset($result[11]->books['Reloaded']), 'Indexing by title should have books by title.');
-        self::assertTrue(isset($result[11]->books['Test']), 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('In Wonderland', $result[11]->books, 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('Reloaded', $result[11]->books, 'Indexing by title should have books by title.');
+        self::assertArrayHasKey('Test', $result[11]->books, 'Indexing by title should have books by title.');
     }
 }
 

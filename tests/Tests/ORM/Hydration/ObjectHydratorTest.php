@@ -673,9 +673,9 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertCount(1, $result[2][$userEntityKey]->phonenumbers);
 
         // test the custom indexing of the phonenumbers
-        self::assertTrue(isset($result[1][$userEntityKey]->phonenumbers['42']));
-        self::assertTrue(isset($result[1][$userEntityKey]->phonenumbers['43']));
-        self::assertTrue(isset($result[2][$userEntityKey]->phonenumbers['91']));
+        self::assertArrayHasKey('42', $result[1][$userEntityKey]->phonenumbers);
+        self::assertArrayHasKey('43', $result[1][$userEntityKey]->phonenumbers);
+        self::assertArrayHasKey('91', $result[2][$userEntityKey]->phonenumbers);
     }
 
     /**

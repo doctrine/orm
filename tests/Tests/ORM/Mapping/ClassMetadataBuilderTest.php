@@ -100,7 +100,7 @@ class ClassMetadataBuilderTest extends OrmTestCase
         $embeddedBuilder = $this->builder->createEmbedded('name', Name::class);
         self::assertInstanceOf(EmbeddedBuilder::class, $embeddedBuilder);
 
-        self::assertFalse(isset($this->cm->embeddedClasses['name']));
+        self::assertArrayNotHasKey('name', $this->cm->embeddedClasses);
 
         $this->assertIsFluent($embeddedBuilder->build());
         self::assertEquals(
@@ -237,7 +237,7 @@ class ClassMetadataBuilderTest extends OrmTestCase
         $fieldBuilder = $this->builder->createField('name', 'string');
         self::assertInstanceOf(FieldBuilder::class, $fieldBuilder);
 
-        self::assertFalse(isset($this->cm->fieldMappings['name']));
+        self::assertArrayNotHasKey('name', $this->cm->fieldMappings);
         $this->assertIsFluent($fieldBuilder->build());
         $mapping = $this->cm->getFieldMapping('name');
         self::assertSame('name', $mapping->fieldName);

@@ -246,11 +246,11 @@ abstract class MappingDriverTestCase extends OrmTestCase
     public function testFieldMappings(ClassMetadata $class): ClassMetadata
     {
         self::assertCount(5, $class->fieldMappings);
-        self::assertTrue(isset($class->fieldMappings['id']));
-        self::assertTrue(isset($class->fieldMappings['name']));
-        self::assertTrue(isset($class->fieldMappings['email']));
-        self::assertTrue(isset($class->fieldMappings['version']));
-        self::assertTrue(isset($class->fieldMappings['indexed']));
+        self::assertArrayHasKey('id', $class->fieldMappings);
+        self::assertArrayHasKey('name', $class->fieldMappings);
+        self::assertArrayHasKey('email', $class->fieldMappings);
+        self::assertArrayHasKey('version', $class->fieldMappings);
+        self::assertArrayHasKey('indexed', $class->fieldMappings);
 
         return $class;
     }
@@ -374,7 +374,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     #[Depends('testAssociations')]
     public function testOwningOneToOneAssociation(ClassMetadata $class): ClassMetadata
     {
-        self::assertTrue(isset($class->associationMappings['address']));
+        self::assertArrayHasKey('address', $class->associationMappings);
         self::assertTrue($class->associationMappings['address']->isOwningSide());
         self::assertEquals('user', $class->associationMappings['address']->inversedBy);
         // Check cascading
@@ -389,7 +389,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     #[Depends('testOwningOneToOneAssociation')]
     public function testInverseOneToManyAssociation(ClassMetadata $class): ClassMetadata
     {
-        self::assertTrue(isset($class->associationMappings['phonenumbers']));
+        self::assertArrayHasKey('phonenumbers', $class->associationMappings);
         self::assertFalse($class->associationMappings['phonenumbers']->isOwningSide());
         self::assertTrue($class->associationMappings['phonenumbers']->isCascadePersist());
         self::assertTrue($class->associationMappings['phonenumbers']->isCascadeRemove());
@@ -415,19 +415,19 @@ abstract class MappingDriverTestCase extends OrmTestCase
 
         $class = $this->createClassMetadata(UserWithStringOrderBy::class);
 
-        self::assertTrue(isset($class->associationMappings['phonenumbersAsc']));
+        self::assertArrayHasKey('phonenumbersAsc', $class->associationMappings);
         self::assertEquals(
             ['number' => SortDirection::Ascending],
             $class->associationMappings['phonenumbersAsc']->orderBy,
         );
 
-        self::assertTrue(isset($class->associationMappings['phonenumbersDesc']));
+        self::assertArrayHasKey('phonenumbersDesc', $class->associationMappings);
         self::assertEquals(
             ['number' => SortDirection::Descending],
             $class->associationMappings['phonenumbersDesc']->orderBy,
         );
 
-        self::assertTrue(isset($class->associationMappings['groupsMixed']));
+        self::assertArrayHasKey('groupsMixed', $class->associationMappings);
         self::assertEquals(
             ['name' => SortDirection::Ascending, 'id' => SortDirection::Descending],
             $class->associationMappings['groupsMixed']->orderBy,
@@ -451,7 +451,7 @@ abstract class MappingDriverTestCase extends OrmTestCase
     #[Depends('testInverseOneToManyAssociation')]
     public function testManyToManyAssociationWithCascadeAll(ClassMetadata $class): ClassMetadata
     {
-        self::assertTrue(isset($class->associationMappings['groups']));
+        self::assertArrayHasKey('groups', $class->associationMappings);
         self::assertTrue($class->associationMappings['groups']->isOwningSide());
         // Make sure that cascade-all works as expected
         self::assertTrue($class->associationMappings['groups']->isCascadeRemove());
@@ -540,18 +540,18 @@ abstract class MappingDriverTestCase extends OrmTestCase
 
         $class = $factory->getMetadataFor(DDC869CreditCardPayment::class);
 
-        self::assertTrue(isset($class->fieldMappings['id']));
-        self::assertTrue(isset($class->fieldMappings['value']));
-        self::assertTrue(isset($class->fieldMappings['creditCardNumber']));
+        self::assertArrayHasKey('id', $class->fieldMappings);
+        self::assertArrayHasKey('value', $class->fieldMappings);
+        self::assertArrayHasKey('creditCardNumber', $class->fieldMappings);
         self::assertEquals($class->customRepositoryClassName, DDC869PaymentRepository::class);
         self::assertInstanceOf(DDC869PaymentRepository::class, $em->getRepository(DDC869CreditCardPayment::class));
         self::assertTrue($em->getRepository(DDC869ChequePayment::class)->isTrue());
 
         $class = $factory->getMetadataFor(DDC869ChequePayment::class);
 
-        self::assertTrue(isset($class->fieldMappings['id']));
-        self::assertTrue(isset($class->fieldMappings['value']));
-        self::assertTrue(isset($class->fieldMappings['serialNumber']));
+        self::assertArrayHasKey('id', $class->fieldMappings);
+        self::assertArrayHasKey('value', $class->fieldMappings);
+        self::assertArrayHasKey('serialNumber', $class->fieldMappings);
         self::assertEquals($class->customRepositoryClassName, DDC869PaymentRepository::class);
         self::assertInstanceOf(DDC869PaymentRepository::class, $em->getRepository(DDC869ChequePayment::class));
         self::assertTrue($em->getRepository(DDC869ChequePayment::class)->isTrue());

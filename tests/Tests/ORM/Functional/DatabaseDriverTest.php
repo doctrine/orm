@@ -84,8 +84,8 @@ class DatabaseDriverTest extends DatabaseDriverTestCase
 
         $metadata = $this->convertToClassMetadata([$project, $user], []);
 
-        self::assertTrue(isset($metadata['Ddc2059Project']->fieldMappings['user']));
-        self::assertTrue(isset($metadata['Ddc2059Project']->associationMappings['user2']));
+        self::assertArrayHasKey('user', $metadata['Ddc2059Project']->fieldMappings);
+        self::assertArrayHasKey('user2', $metadata['Ddc2059Project']->associationMappings);
     }
 
     public function testLoadMetadataFromDatabase(): void
