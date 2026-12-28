@@ -1012,7 +1012,7 @@ class ObjectHydratorTest extends HydrationTestCase
         self::assertInstanceOf(ForumCategory::class, $result[0]);
         self::assertInstanceOf(ForumCategory::class, $result[1]);
 
-        self::assertTrue($result[0] !== $result[1]);
+        self::assertNotSame($result[1], $result[0]);
 
         self::assertEquals(1, $result[0]->getId());
         self::assertEquals(2, $result[1]->getId());

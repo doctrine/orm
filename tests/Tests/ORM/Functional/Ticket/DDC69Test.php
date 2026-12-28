@@ -98,7 +98,7 @@ class DDC69Test extends OrmFunctionalTestCase
 
         foreach ($relations as $relation) {
             self::assertInstanceOf(Relation::class, $relation);
-            self::assertTrue($relation->getType()->getType() !== '');
+            self::assertNotSame('', $relation->getType()->getType());
         }
 
         $this->_em->clear();

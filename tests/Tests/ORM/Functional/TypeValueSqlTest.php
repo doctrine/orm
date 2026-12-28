@@ -98,7 +98,7 @@ class TypeValueSqlTest extends OrmFunctionalTestCase
 
         $entity = $this->_em->find(CustomTypeParent::class, $parentId);
 
-        self::assertTrue($entity->customInteger < 0, 'Fetched customInteger negative');
+        self::assertLessThan(0, $entity->customInteger, 'Fetched customInteger negative');
         self::assertEquals(1, $this->_em->getConnection()->fetchOne('select customInteger from customtype_parents where id=' . $entity->id . ''), 'Database has stored customInteger positive');
 
         self::assertNotNull($parent->child, 'Child attached');

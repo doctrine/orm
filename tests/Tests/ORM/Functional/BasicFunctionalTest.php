@@ -759,7 +759,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
                 ->setParameter('user', $userRef)
                 ->getSingleResult();
 
-        self::assertTrue($userRef === $address2->getUser());
+        self::assertSame($address2->getUser(), $userRef);
         self::assertTrue($this->isUninitializedObject($userRef));
         self::assertEquals('Germany', $address2->country);
         self::assertEquals('Berlin', $address2->city);
@@ -984,7 +984,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         self::assertTrue($this->_em->contains($address), 'Other user is contained in EntityManager');
-        self::assertTrue($address->id > 0, 'other user has an id');
+        self::assertGreaterThan(0, $address->id, 'other user has an id');
     }
 
     #[Group('DDC-720')]
