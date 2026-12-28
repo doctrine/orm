@@ -155,6 +155,10 @@ class ClassMetadataFactory extends AbstractClassMetadataFactory
             }
 
             if ($parent->isMappedSuperclass) {
+                if ($parent->hasExplicitSequence && $parent->sequenceGeneratorDefinition !== null) {
+                    $class->setSequenceGeneratorDefinition($parent->sequenceGeneratorDefinition);
+                }
+
                 $class->setCustomRepositoryClass($parent->customRepositoryClassName);
             }
         }
@@ -611,6 +615,7 @@ class ClassMetadataFactory extends AbstractClassMetadataFactory
                     }
 
                     $class->setSequenceGeneratorDefinition($definition);
+                    $class->hasExplicitSequence = false;
                 }
 
                 $sequenceGenerator = new SequenceGenerator(

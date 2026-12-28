@@ -158,6 +158,25 @@ class BasicInheritanceMappingTest extends OrmTestCase
         self::assertArrayHasKey('id', $class->fieldMappings);
     }
 
+    #[Group('GH-12390')]
+    public function testExplicitSequenceFromMappedSuperclass(): void
+    {
+        $class = $this->cmf->getMetadataFor(SuperclassEntity::class);
+
+        self::assertSame('foo', $class->sequenceGeneratorDefinition['sequenceName']);
+        self::assertSame('10', $class->sequenceGeneratorDefinition['initialValue']);
+        self::assertTrue(unserialize(serialize($class))->hasExplicitSequence);
+    }
+
+    #[Group('GH-10927')]
+    public function testDefaultSequenceBelongsToTheConcreteEntity(): void
+    {
+        $class = $this->cmf->getMetadataFor(EntityWithDefaultSequence::class);
+
+        self::assertSame('EntityWithDefaultSequence_id_seq', $class->sequenceGeneratorDefinition['sequenceName']);
+        self::assertFalse(unserialize(serialize($class))->hasExplicitSequence);
+    }
+
     #[Group('DDC-1156')]
     #[Group('DDC-1218')]
     #[Group('GH-10927')]
@@ -496,6 +515,20 @@ abstract class SuperclassBase
     #[GeneratedValue(strategy: 'SEQUENCE')]
     #[SequenceGenerator(sequenceName: 'foo', initialValue: 10)]
     public $id;
+}
+
+#[MappedSuperclass]
+abstract class BaseWithDefaultSequence
+{
+    #[Id]
+    #[Column(type: 'integer')]
+    #[GeneratedValue(strategy: 'SEQUENCE')]
+    public int $id;
+}
+
+#[Entity]
+class EntityWithDefaultSequence extends BaseWithDefaultSequence
+{
 }
 
 #[Entity(repositoryClass: 'Doctrine\ORM\EntityRepository')]

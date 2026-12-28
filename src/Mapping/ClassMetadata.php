@@ -511,6 +511,9 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
      */
     public array|null $sequenceGeneratorDefinition = null;
 
+    /** READ-ONLY: Only an explicitly mapped sequence can be shared by the subclasses of a mapped superclass. */
+    public bool $hasExplicitSequence = false;
+
     /**
      * READ-ONLY: The policy used for change-tracking on entities of this class.
      */
@@ -780,6 +783,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
             $serialized[] = 'generatorType';
             if ($this->generatorType === self::GENERATOR_TYPE_SEQUENCE) {
                 $serialized[] = 'sequenceGeneratorDefinition';
+                $serialized[] = 'hasExplicitSequence';
             }
         }
 
@@ -2501,6 +2505,7 @@ class ClassMetadata implements PersistenceClassMetadata, Stringable
         $definition['initialValue']   = (string) $definition['initialValue'];
 
         $this->sequenceGeneratorDefinition = $definition;
+        $this->hasExplicitSequence         = true;
     }
 
     /**
