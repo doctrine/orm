@@ -142,7 +142,7 @@ class OptimisticTest extends OrmFunctionalTestCase
             $this->_em->flush();
 
             self::assertIsInt($test->getVersion());
-            self::assertEquals($i + 1, $test->getVersion());
+            self::assertSame($i + 1, $test->getVersion());
         }
     }
 
@@ -158,7 +158,7 @@ class OptimisticTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         self::assertIsInt($test->getVersion());
-        self::assertEquals(1, $test->getVersion());
+        self::assertSame(1, $test->getVersion());
 
         return $test;
     }

@@ -53,7 +53,7 @@ class IdentifierFlattenerEnumIdTest extends OrmFunctionalTestCase
 
         self::assertCount(1, $id, 'We should have 1 identifier');
 
-        self::assertEquals(Suit::Clubs, $findTypedCardEnumIdEntity->suit);
+        self::assertSame(Suit::Clubs, $findTypedCardEnumIdEntity->suit);
     }
 
     #[Group('utilities')]
@@ -81,7 +81,7 @@ class IdentifierFlattenerEnumIdTest extends OrmFunctionalTestCase
 
         self::assertCount(2, $id, 'We should have 2 identifiers');
 
-        self::assertEquals(Suit::Clubs, $findTypedCardEnumCompositeIdEntity->suit);
-        self::assertEquals(Unit::Gram, $findTypedCardEnumCompositeIdEntity->unit);
+        self::assertSame(Suit::Clubs, $findTypedCardEnumCompositeIdEntity->suit);
+        self::assertSame(Unit::Gram, $findTypedCardEnumCompositeIdEntity->unit);
     }
 }

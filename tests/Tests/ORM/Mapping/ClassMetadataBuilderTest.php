@@ -182,13 +182,13 @@ class ClassMetadataBuilderTest extends OrmTestCase
     public function testSetInheritanceJoined(): void
     {
         $this->assertIsFluent($this->builder->setJoinedTableInheritance());
-        self::assertEquals(ClassMetadata::INHERITANCE_TYPE_JOINED, $this->cm->inheritanceType);
+        self::assertSame(ClassMetadata::INHERITANCE_TYPE_JOINED, $this->cm->inheritanceType);
     }
 
     public function testSetInheritanceSingleTable(): void
     {
         $this->assertIsFluent($this->builder->setSingleTableInheritance());
-        self::assertEquals(ClassMetadata::INHERITANCE_TYPE_SINGLE_TABLE, $this->cm->inheritanceType);
+        self::assertSame(ClassMetadata::INHERITANCE_TYPE_SINGLE_TABLE, $this->cm->inheritanceType);
     }
 
     public function testSetDiscriminatorColumn(): void
@@ -220,7 +220,7 @@ class ClassMetadataBuilderTest extends OrmTestCase
     public function testChangeTrackingPolicyExplicit(): void
     {
         $this->assertIsFluent($this->builder->setChangeTrackingPolicyDeferredExplicit());
-        self::assertEquals(ClassMetadata::CHANGETRACKING_DEFERRED_EXPLICIT, $this->cm->changeTrackingPolicy);
+        self::assertSame(ClassMetadata::CHANGETRACKING_DEFERRED_EXPLICIT, $this->cm->changeTrackingPolicy);
     }
 
     public function testAddField(): void

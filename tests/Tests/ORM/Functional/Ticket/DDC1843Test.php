@@ -58,10 +58,10 @@ class DDC1843Test extends OrmFunctionalTestCase
         self::assertEquals($e3Id, $e3->id);
         self::assertEquals($e4Id, $e4->id);
 
-        self::assertEquals('Parent Bar 1', $e1->name);
-        self::assertEquals('Parent Foo 2', $e2->name);
-        self::assertEquals('Bar 3', $e3->name);
-        self::assertEquals('Foo 4', $e4->name);
+        self::assertSame('Parent Bar 1', $e1->name);
+        self::assertSame('Parent Foo 2', $e2->name);
+        self::assertSame('Bar 3', $e3->name);
+        self::assertSame('Foo 4', $e4->name);
 
         $e1->name = 'Parent Bar 11';
         $e2->name = 'Parent Foo 22';
@@ -90,10 +90,10 @@ class DDC1843Test extends OrmFunctionalTestCase
         self::assertEquals($e3Id, $e3->id);
         self::assertEquals($e4Id, $e4->id);
 
-        self::assertEquals('Parent Bar 11', $e1->name);
-        self::assertEquals('Parent Foo 22', $e2->name);
-        self::assertEquals('Bar 33', $e3->name);
-        self::assertEquals('Foo 44', $e4->name);
+        self::assertSame('Parent Bar 11', $e1->name);
+        self::assertSame('Parent Foo 22', $e2->name);
+        self::assertSame('Bar 33', $e3->name);
+        self::assertSame('Foo 44', $e4->name);
 
         // Delete
         $this->_em->remove($e4);

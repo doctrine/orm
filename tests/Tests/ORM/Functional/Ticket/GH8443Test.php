@@ -82,7 +82,7 @@ final class GH8443Test extends OrmFunctionalTestCase
 
         $bar = $foo->getBar();
         assert($bar !== null);
-        $this->assertEquals('bar', $bar->getName());
+        $this->assertSame('bar', $bar->getName());
     }
 }
 #[Table(name: 'GH2947_foo')]

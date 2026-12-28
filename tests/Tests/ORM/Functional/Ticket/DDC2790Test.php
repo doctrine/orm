@@ -54,7 +54,7 @@ class DDC2790Test extends OrmFunctionalTestCase
         $qb->from($entity::class, 'c');
         $qb->select('count(c)');
         $count = intval($qb->getQuery()->getSingleScalarResult());
-        self::assertEquals($initial, $count);
+        self::assertSame($initial, $count);
     }
 }
 

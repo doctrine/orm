@@ -25,14 +25,14 @@ class RawValuePropertyAccessorTest extends OrmTestCase
         $accessorFirst->setValue($object, 'Benjamin');
         $accessorLast->setValue($object, 'Eberlei');
 
-        self::assertEquals('Benjamin Eberlei', $object->fullName);
+        self::assertSame('Benjamin Eberlei', $object->fullName);
         self::assertEquals('Benjamin', $accessorFirst->getValue($object));
         self::assertEquals('Eberlei', $accessorLast->getValue($object));
 
         $accessorFirst->setValue($object, '');
         $accessorLast->setValue($object, '');
 
-        self::assertEquals('', trim($object->fullName));
+        self::assertSame('', trim($object->fullName));
     }
 
     public function testSetGetValueWithLanguage(): void
@@ -43,12 +43,12 @@ class RawValuePropertyAccessorTest extends OrmTestCase
 
         $accessor->setValue($object, 'en');
 
-        self::assertEquals('EN', $object->language);
+        self::assertSame('EN', $object->language);
         self::assertEquals('en', $accessor->getValue($object));
 
         $accessor->setValue($object, 'EN');
 
-        self::assertEquals('EN', $object->language);
+        self::assertSame('EN', $object->language);
         self::assertEquals('EN', $accessor->getValue($object));
     }
 }

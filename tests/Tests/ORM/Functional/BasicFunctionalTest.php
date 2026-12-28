@@ -60,7 +60,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
         // Update name
         $user->name = 'guilherme';
         $this->_em->flush();
-        self::assertEquals('guilherme', $user->name);
+        self::assertSame('guilherme', $user->name);
 
         // Add another phonenumber
         $ph2              = new CmsPhonenumber();
@@ -331,7 +331,7 @@ class BasicFunctionalTest extends OrmFunctionalTestCase
 
         $user->status = 'mascot';
 
-        self::assertEquals('mascot', $user->status);
+        self::assertSame('mascot', $user->status);
         $this->_em->refresh($user);
         self::assertEquals('developer', $user->status);
     }

@@ -71,7 +71,7 @@ class EnumTest extends OrmFunctionalTestCase
         $fetchedCard = $this->_em->find($cardClass, $card->id);
 
         $this->assertInstanceOf(Suit::class, $fetchedCard->suit);
-        $this->assertEquals(Suit::Clubs, $fetchedCard->suit);
+        $this->assertSame(Suit::Clubs, $fetchedCard->suit);
     }
 
     public function testEnumHydrationObjectHydrator(): void
@@ -144,7 +144,7 @@ class EnumTest extends OrmFunctionalTestCase
             ->getResult();
 
         $this->assertInstanceOf(Suit::class, $result[0]['suit']);
-        $this->assertEquals(Suit::Clubs, $result[0]['suit']);
+        $this->assertSame(Suit::Clubs, $result[0]['suit']);
     }
 
     public function testEnumHydrationArrayHydrator(): void
@@ -165,7 +165,7 @@ class EnumTest extends OrmFunctionalTestCase
             ->getResult(AbstractQuery::HYDRATE_ARRAY);
 
         $this->assertInstanceOf(Suit::class, $result[0]['suit']);
-        $this->assertEquals(Suit::Clubs, $result[0]['suit']);
+        $this->assertSame(Suit::Clubs, $result[0]['suit']);
     }
 
     public function testNullableEnumHydration(): void
@@ -503,7 +503,7 @@ EXCEPTION
         $fetchedProduct = $this->_em->find(Product::class, $product->id);
 
         $this->assertInstanceOf(Unit::class, $fetchedProduct->quantity->unit);
-        $this->assertEquals(Unit::Gram, $fetchedProduct->quantity->unit);
+        $this->assertSame(Unit::Gram, $fetchedProduct->quantity->unit);
     }
 
     public function testEnumArrayMapping(): void

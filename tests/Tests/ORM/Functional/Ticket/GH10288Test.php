@@ -65,14 +65,14 @@ class GH10288Test extends OrmFunctionalTestCase
         $query->setParameter('name', 'John');
 
         self::assertEquals($boss, $query->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT));
-        self::assertEquals(
+        self::assertSame(
             GH10288People::BOSS,
             $query->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY)['discr'],
         );
 
         $query->setParameter('name', 'Bob');
         self::assertEquals($employee, $query->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT));
-        self::assertEquals(
+        self::assertSame(
             GH10288People::EMPLOYEE,
             $query->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY)['discr'],
         );

@@ -66,7 +66,7 @@ class DDC837Test extends OrmFunctionalTestCase
         self::assertEquals('Foo', $e1->title);
         self::assertEquals('Foo', $e1->description);
         self::assertInstanceOf(DDC837Aggregate::class, $e1->aggregate);
-        self::assertEquals('test1', $e1->aggregate->getSysname());
+        self::assertSame('test1', $e1->aggregate->getSysname());
 
         // Test Class 2
         $e2 = $this->_em->find(DDC837Super::class, $c2->id);
@@ -76,7 +76,7 @@ class DDC837Test extends OrmFunctionalTestCase
         self::assertEquals('Bar', $e2->description);
         self::assertEquals('Bar', $e2->text);
         self::assertInstanceOf(DDC837Aggregate::class, $e2->aggregate);
-        self::assertEquals('test2', $e2->aggregate->getSysname());
+        self::assertSame('test2', $e2->aggregate->getSysname());
 
         $all = $this->_em->getRepository(DDC837Super::class)->findAll();
 

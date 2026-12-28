@@ -56,7 +56,7 @@ class QueryBuilderTest extends OrmTestCase
         $dql = $qb->getDQL();
         $q   = $qb->getQuery();
 
-        self::assertEquals($expectedDql, $dql);
+        self::assertSame($expectedDql, $dql);
     }
 
     public function testSelectSetsType(): void
@@ -572,7 +572,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('u.field = :field', (string) $qb->getDQLPart('where'));
+        self::assertSame('u.field = :field', (string) $qb->getDQLPart('where'));
         self::assertNotNull($qb->getParameter('field'));
     }
 
@@ -589,7 +589,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field = :field AND alias1.field = :field_1', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field = :field AND alias1.field = :field_1', (string) $qb->getDQLPart('where'));
         self::assertNotNull($qb->getParameter('field'));
         self::assertNotNull($qb->getParameter('field_1'));
     }
@@ -606,7 +606,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field = :field AND alias1.field > :field_1', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field = :field AND alias1.field > :field_1', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('field')->getValue());
         self::assertSame('value2', $qb->getParameter('field_1')->getValue());
     }
@@ -623,7 +623,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field1 = :field1 AND alias1.field2 > :field2', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field1 = :field1 AND alias1.field2 > :field2', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('field1')->getValue());
         self::assertSame('value2', $qb->getParameter('field2')->getValue());
     }
@@ -640,7 +640,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field1 = :field1 AND alias1.field2 > :field2', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field1 = :field1 AND alias1.field2 > :field2', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('field1')->getValue());
         self::assertSame('value2', $qb->getParameter('field2')->getValue());
     }
@@ -657,7 +657,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field1 = :field1 AND alias1.field1 > :field1_1', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field1 = :field1 AND alias1.field1 > :field1_1', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('field1')->getValue());
         self::assertSame('value2', $qb->getParameter('field1_1')->getValue());
     }
@@ -674,7 +674,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb->addCriteria($criteria);
 
         self::assertCount(1, $orderBy = $qb->getDQLPart('orderBy'));
-        self::assertEquals('u.field DESC', (string) $orderBy[0]);
+        self::assertSame('u.field DESC', (string) $orderBy[0]);
     }
 
     #[Group('DDC-3108')]
@@ -691,7 +691,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb->addCriteria($criteria);
 
         self::assertCount(1, $orderBy = $qb->getDQLPart('orderBy'));
-        self::assertEquals('a.field DESC', (string) $orderBy[0]);
+        self::assertSame('a.field DESC', (string) $orderBy[0]);
     }
 
     public function testAddCriteriaLimit(): void
@@ -706,8 +706,8 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals(2, $qb->getFirstResult());
-        self::assertEquals(10, $qb->getMaxResults());
+        self::assertSame(2, $qb->getFirstResult());
+        self::assertSame(10, $qb->getMaxResults());
     }
 
     public function testAddCriteriaUndefinedLimit(): void
@@ -722,8 +722,8 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals(2, $qb->getFirstResult());
-        self::assertEquals(10, $qb->getMaxResults());
+        self::assertSame(2, $qb->getFirstResult());
+        self::assertSame(10, $qb->getMaxResults());
     }
 
     public function testGetQuery(): void
@@ -909,7 +909,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $q1 = $qb->getQuery();
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name', $q1->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name', $q1->getDQL());
         self::assertCount(1, $q1->getParameters());
 
         // add another condition and construct a second query
@@ -918,7 +918,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $q2 = $qb->getQuery();
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name AND u.id = :id', $q2->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :name AND u.id = :id', $q2->getDQL());
         self::assertNotSame($q1, $q2); // two different, independent queries
         self::assertCount(2, $q2->getParameters());
         self::assertCount(1, $q1->getParameters()); // $q1 unaffected
@@ -946,7 +946,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where('u.username = ?1')->orderBy('u.username');
 
-        self::assertEquals('u.username = ?1', (string) $qb->getDQLPart('where'));
+        self::assertSame('u.username = ?1', (string) $qb->getDQLPart('where'));
         self::assertCount(1, $qb->getDQLPart('orderBy'));
 
         $qb->resetDQLPart('where')->resetDQLPart('orderBy');
@@ -1014,7 +1014,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field = :field AND alias2.field > :alias2_field', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field = :field AND alias2.field > :alias2_field', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('field')->getValue());
         self::assertSame('value2', $qb->getParameter('alias2_field')->getValue());
     }
@@ -1032,7 +1032,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('alias1.field = :alias1_field AND alias2.field > :alias2_field', (string) $qb->getDQLPart('where'));
+        self::assertSame('alias1.field = :alias1_field AND alias2.field > :alias2_field', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('alias1_field')->getValue());
         self::assertSame('value2', $qb->getParameter('alias2_field')->getValue());
     }
@@ -1051,7 +1051,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $qb->addCriteria($criteria);
 
-        self::assertEquals('(alias1.field = :alias1_field AND alias2.field > :alias2_field) AND alias2.field < :alias2_field_2', (string) $qb->getDQLPart('where'));
+        self::assertSame('(alias1.field = :alias1_field AND alias2.field > :alias2_field) AND alias2.field < :alias2_field_2', (string) $qb->getDQLPart('where'));
         self::assertSame('value1', $qb->getParameter('alias1_field')->getValue());
         self::assertSame('value2', $qb->getParameter('alias2_field')->getValue());
         self::assertSame('value3', $qb->getParameter('alias2_field_2')->getValue());
@@ -1078,7 +1078,7 @@ class QueryBuilderTest extends OrmTestCase
             ->select('u')
             ->from(CmsUser::class, 'u');
 
-        self::assertEquals('u', $qb->getRootAlias());
+        self::assertSame('u', $qb->getRootAlias());
     }
 
     public function testGetRootAliases(): void
@@ -1107,7 +1107,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u2');
 
         self::assertEquals(['u', 'u2'], $qb->getRootAliases());
-        self::assertEquals('u', $qb->getRootAlias());
+        self::assertSame('u', $qb->getRootAlias());
     }
 
     #[WithoutErrorHandler]
@@ -1119,7 +1119,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->add('join', ['INNER JOIN u.groups g'], true);
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.groups g', $qb->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u INNER JOIN u.groups g', $qb->getDQL());
     }
 
     #[Group('DDC-1211')]
@@ -1131,7 +1131,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where($expr->eq('u.username', $expr->literal('')));
 
-        self::assertEquals("SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username = ''", $qb->getDQL());
+        self::assertSame("SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username = ''", $qb->getDQL());
     }
 
     #[Group('DDC-1211')]
@@ -1143,7 +1143,7 @@ class QueryBuilderTest extends OrmTestCase
             ->from(CmsUser::class, 'u')
             ->where($expr->eq('u.username', $expr->literal(0)));
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username = 0', $qb->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.username = 0', $qb->getDQL());
     }
 
     #[Group('DDC-1227')]
@@ -1153,7 +1153,7 @@ class QueryBuilderTest extends OrmTestCase
             ->add('select', 'u')
             ->add('from', CmsUser::class . ' u');
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
     }
 
     #[Group('DDC-1619')]
@@ -1164,7 +1164,7 @@ class QueryBuilderTest extends OrmTestCase
             ->distinct()
             ->from(CmsUser::class, 'u');
 
-        self::assertEquals('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertSame('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
     }
 
     public function testDistinctUpdatesState(): void
@@ -1176,7 +1176,7 @@ class QueryBuilderTest extends OrmTestCase
         $qb->getDQL();
         $qb->distinct();
 
-        self::assertEquals('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
+        self::assertSame('SELECT DISTINCT u FROM Doctrine\Tests\Models\CMS\CmsUser u', $qb->getDQL());
     }
 
     #[Group('DDC-2192')]
@@ -1197,14 +1197,14 @@ class QueryBuilderTest extends OrmTestCase
             ->from(State::class, 's');
 
         self::assertFalse($defaultQueryBuilder->isCacheable());
-        self::assertEquals(0, $defaultQueryBuilder->getLifetime());
+        self::assertSame(0, $defaultQueryBuilder->getLifetime());
         self::assertNull($defaultQueryBuilder->getCacheRegion());
         self::assertNull($defaultQueryBuilder->getCacheMode());
 
         $defaultQuery = $defaultQueryBuilder->getQuery();
 
         self::assertFalse($defaultQuery->isCacheable());
-        self::assertEquals(0, $defaultQuery->getLifetime());
+        self::assertSame(0, $defaultQuery->getLifetime());
         self::assertNull($defaultQuery->getCacheRegion());
         self::assertNull($defaultQuery->getCacheMode());
 
@@ -1217,15 +1217,15 @@ class QueryBuilderTest extends OrmTestCase
             ->from(State::class, 's');
 
         self::assertTrue($builder->isCacheable());
-        self::assertEquals(123, $builder->getLifetime());
-        self::assertEquals('foo_reg', $builder->getCacheRegion());
+        self::assertSame(123, $builder->getLifetime());
+        self::assertSame('foo_reg', $builder->getCacheRegion());
         self::assertEquals(Cache::MODE_REFRESH, $builder->getCacheMode());
 
         $query = $builder->getQuery();
 
         self::assertTrue($query->isCacheable());
-        self::assertEquals(123, $query->getLifetime());
-        self::assertEquals('foo_reg', $query->getCacheRegion());
+        self::assertSame(123, $query->getLifetime());
+        self::assertSame('foo_reg', $query->getCacheRegion());
         self::assertEquals(Cache::MODE_REFRESH, $query->getCacheMode());
     }
 
@@ -1247,7 +1247,7 @@ class QueryBuilderTest extends OrmTestCase
 
         $dql2 = $qb2->getDQL();
 
-        self::assertEquals($dql, $dql2);
+        self::assertSame($dql, $dql2);
     }
 
     public function testGetAllAliasesWithNoJoins(): void
@@ -1383,7 +1383,7 @@ class QueryBuilderTest extends OrmTestCase
                 $qb->expr()->eq('u.rank', $qb->createNamedParameter(100, Types::INTEGER)),
             );
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :dcValue1 OR u.rank = :dcValue2', $qb->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :dcValue1 OR u.rank = :dcValue2', $qb->getDQL());
         self::assertEquals('john doe', $qb->getParameter('dcValue1')->getValue());
         self::assertEquals(Types::STRING, $qb->getParameter('dcValue1')->getType());
         self::assertEquals(100, $qb->getParameter('dcValue2')->getValue());
@@ -1403,7 +1403,7 @@ class QueryBuilderTest extends OrmTestCase
                 $qb->expr()->eq('u.rank', $qb->createNamedParameter(100, Types::INTEGER)),
             );
 
-        self::assertEquals('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :test AND u.rank = :dcValue1', $qb->getDQL());
+        self::assertSame('SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name = :test AND u.rank = :dcValue1', $qb->getDQL());
         self::assertEquals('john doe', $qb->getParameter('test')->getValue());
         self::assertEquals(Types::STRING, $qb->getParameter('test')->getType());
         self::assertEquals(100, $qb->getParameter('dcValue1')->getValue());

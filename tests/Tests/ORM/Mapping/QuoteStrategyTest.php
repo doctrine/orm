@@ -60,20 +60,20 @@ class QuoteStrategyTest extends OrmTestCase
         $cm->mapField(['fieldName' => 'name', 'columnName' => '`name`']);
         $cm->mapField(['fieldName' => 'id', 'columnName' => 'id']);
 
-        self::assertEquals('id', $this->strategy->getColumnName('id', $cm, $this->platform));
-        self::assertEquals('"name"', $this->strategy->getColumnName('name', $cm, $this->platform));
+        self::assertSame('id', $this->strategy->getColumnName('id', $cm, $this->platform));
+        self::assertSame('"name"', $this->strategy->getColumnName('name', $cm, $this->platform));
     }
 
     public function testGetTableName(): void
     {
         $cm = $this->createClassMetadata(CmsUser::class);
         $cm->setPrimaryTable(['name' => '`cms_user`']);
-        self::assertEquals('"cms_user"', $this->strategy->getTableName($cm, $this->platform));
+        self::assertSame('"cms_user"', $this->strategy->getTableName($cm, $this->platform));
 
         $cm = new ClassMetadata(CmsUser::class);
         $cm->initializeReflection(new RuntimeReflectionService());
         $cm->setPrimaryTable(['name' => 'cms_user']);
-        self::assertEquals('cms_user', $this->strategy->getTableName($cm, $this->platform));
+        self::assertSame('cms_user', $this->strategy->getTableName($cm, $this->platform));
     }
 
     public function testJoinTableName(): void
@@ -99,8 +99,8 @@ class QuoteStrategyTest extends OrmTestCase
             ],
         );
 
-        self::assertEquals('"cmsaddress_cmsuser"', $this->strategy->getJoinTableName($cm1->associationMappings['user'], $cm1, $this->platform));
-        self::assertEquals('cmsaddress_cmsuser', $this->strategy->getJoinTableName($cm2->associationMappings['user'], $cm2, $this->platform));
+        self::assertSame('"cmsaddress_cmsuser"', $this->strategy->getJoinTableName($cm1->associationMappings['user'], $cm1, $this->platform));
+        self::assertSame('cmsaddress_cmsuser', $this->strategy->getJoinTableName($cm2->associationMappings['user'], $cm2, $this->platform));
     }
 
     public function testIdentifierColumnNames(): void
@@ -131,10 +131,10 @@ class QuoteStrategyTest extends OrmTestCase
     public function testColumnAlias(): void
     {
         $i = 0;
-        self::assertEquals('columnName_0', $this->strategy->getColumnAlias('columnName', $i++, $this->platform));
-        self::assertEquals('column_name_1', $this->strategy->getColumnAlias('column_name', $i++, $this->platform));
-        self::assertEquals('COLUMN_NAME_2', $this->strategy->getColumnAlias('COLUMN_NAME', $i++, $this->platform));
-        self::assertEquals('COLUMNNAME_3', $this->strategy->getColumnAlias('COLUMN-NAME-', $i++, $this->platform));
+        self::assertSame('columnName_0', $this->strategy->getColumnAlias('columnName', $i++, $this->platform));
+        self::assertSame('column_name_1', $this->strategy->getColumnAlias('column_name', $i++, $this->platform));
+        self::assertSame('COLUMN_NAME_2', $this->strategy->getColumnAlias('COLUMN_NAME', $i++, $this->platform));
+        self::assertSame('COLUMNNAME_3', $this->strategy->getColumnAlias('COLUMN-NAME-', $i++, $this->platform));
     }
 
     public function testQuoteIdentifierJoinColumns(): void
@@ -171,7 +171,7 @@ class QuoteStrategyTest extends OrmTestCase
         );
 
         $joinColumn = $cm->associationMappings['article']->joinColumns[0];
-        self::assertEquals('"article"', $this->strategy->getJoinColumnName($joinColumn, $cm, $this->platform));
+        self::assertSame('"article"', $this->strategy->getJoinColumnName($joinColumn, $cm, $this->platform));
     }
 
     public function testReferencedJoinColumnName(): void
@@ -190,7 +190,7 @@ class QuoteStrategyTest extends OrmTestCase
         );
 
         $joinColumn = $cm->associationMappings['article']->joinColumns[0];
-        self::assertEquals('"id"', $this->strategy->getReferencedJoinColumnName($joinColumn, $cm, $this->platform));
+        self::assertSame('"id"', $this->strategy->getReferencedJoinColumnName($joinColumn, $cm, $this->platform));
     }
 }
 

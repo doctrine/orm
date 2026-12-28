@@ -115,14 +115,14 @@ class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
     {
         $associationMapping = new OneToManyAssociationMapping('foo', 'bar', 'baz');
         $statement          = $this->persister->getSelectConditionStatementSQL('test', null, $associationMapping, Comparison::IS);
-        self::assertEquals('test IS NULL', $statement);
+        self::assertSame('test IS NULL', $statement);
     }
 
     public function testSelectConditionStatementEqNull(): void
     {
         $associationMapping = new OneToManyAssociationMapping('foo', 'bar', 'baz');
         $statement          = $this->persister->getSelectConditionStatementSQL('test', null, $associationMapping, Comparison::EQ);
-        self::assertEquals('test IS NULL', $statement);
+        self::assertSame('test IS NULL', $statement);
     }
 
     public function testSelectConditionStatementNeqNull(): void
@@ -134,34 +134,34 @@ class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
             $associationMapping,
             Comparison::NEQ,
         );
-        self::assertEquals('test IS NOT NULL', $statement);
+        self::assertSame('test IS NOT NULL', $statement);
     }
 
     #[Group('DDC-3056')]
     #[Group('GH12254')]
     public function testSelectConditionStatementWithMultipleValuesContainingNull(): void
     {
-        self::assertEquals(
+        self::assertSame(
             't0.id IS NULL',
             $this->persister->getSelectConditionStatementSQL('id', [null]),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '(t0.id IN (?) OR t0.id IS NULL)',
             $this->persister->getSelectConditionStatementSQL('id', [null, 123]),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '(t0.id IN (?) OR t0.id IS NULL)',
             $this->persister->getSelectConditionStatementSQL('id', [123, null]),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '(t0.id IN (?, ?) OR t0.id IS NULL)',
             $this->persister->getSelectConditionStatementSQL('id', [123, null, 234]),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '1=0',
             $this->persister->getSelectConditionStatementSQL('id', []),
         );
@@ -173,17 +173,17 @@ class BasicEntityPersisterTypeValueSqlTest extends OrmTestCase
 
         // Using a criteria as array
         $statement = $persister->getCountSQL(['value' => 'bar']);
-        self::assertEquals('SELECT COUNT(*) FROM "not-a-simple-entity" t0 WHERE t0."simple-entity-value" = ?', $statement);
+        self::assertSame('SELECT COUNT(*) FROM "not-a-simple-entity" t0 WHERE t0."simple-entity-value" = ?', $statement);
 
         // Using a criteria object
         $criteria  = (defined(Criteria::class . '::ASC') ? Criteria::create(true) : Criteria::create())->where(Criteria::expr()->eq('value', 'bar'));
         $statement = $persister->getCountSQL($criteria);
-        self::assertEquals('SELECT COUNT(*) FROM "not-a-simple-entity" t0 WHERE t0."simple-entity-value" = ?', $statement);
+        self::assertSame('SELECT COUNT(*) FROM "not-a-simple-entity" t0 WHERE t0."simple-entity-value" = ?', $statement);
     }
 
     public function testCountEntities(): void
     {
-        self::assertEquals(0, $this->persister->count());
+        self::assertSame(0, $this->persister->count());
     }
 
     public function testDeleteManyToManyUsesTypeValuesSQL(): void

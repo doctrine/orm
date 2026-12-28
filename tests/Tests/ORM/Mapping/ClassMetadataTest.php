@@ -90,7 +90,7 @@ class ClassMetadataTest extends OrmTestCase
         self::assertEquals(CmsUser::class, $cm->rootEntityName);
         self::assertEquals([], $cm->subClasses);
         self::assertEquals([], $cm->parentClasses);
-        self::assertEquals(ClassMetadata::INHERITANCE_TYPE_NONE, $cm->inheritanceType);
+        self::assertSame(ClassMetadata::INHERITANCE_TYPE_NONE, $cm->inheritanceType);
 
         // Customize state
         $cm->setInheritanceType(ClassMetadata::INHERITANCE_TYPE_SINGLE_TABLE);
@@ -173,40 +173,40 @@ class ClassMetadataTest extends OrmTestCase
 
         // Integer
         $cm->mapField(['fieldName' => 'id']);
-        self::assertEquals('integer', $cm->getTypeOfField('id'));
+        self::assertSame('integer', $cm->getTypeOfField('id'));
 
         // String
         $cm->mapField(['fieldName' => 'username', 'length' => 50]);
-        self::assertEquals('string', $cm->getTypeOfField('username'));
+        self::assertSame('string', $cm->getTypeOfField('username'));
 
         // DateInterval object
         $cm->mapField(['fieldName' => 'dateInterval']);
-        self::assertEquals('dateinterval', $cm->getTypeOfField('dateInterval'));
+        self::assertSame('dateinterval', $cm->getTypeOfField('dateInterval'));
 
         // DateTime object
         $cm->mapField(['fieldName' => 'dateTime']);
-        self::assertEquals('datetime', $cm->getTypeOfField('dateTime'));
+        self::assertSame('datetime', $cm->getTypeOfField('dateTime'));
 
         // DateTimeImmutable object
         $cm->mapField(['fieldName' => 'dateTimeImmutable']);
-        self::assertEquals('datetime_immutable', $cm->getTypeOfField('dateTimeImmutable'));
+        self::assertSame('datetime_immutable', $cm->getTypeOfField('dateTimeImmutable'));
 
         // array as JSON
         $cm->mapField(['fieldName' => 'array']);
-        self::assertEquals('json', $cm->getTypeOfField('array'));
+        self::assertSame('json', $cm->getTypeOfField('array'));
 
         // bool
         $cm->mapField(['fieldName' => 'boolean']);
-        self::assertEquals('boolean', $cm->getTypeOfField('boolean'));
+        self::assertSame('boolean', $cm->getTypeOfField('boolean'));
 
         // float
         $cm->mapField(['fieldName' => 'float']);
-        self::assertEquals('float', $cm->getTypeOfField('float'));
+        self::assertSame('float', $cm->getTypeOfField('float'));
 
         // number, requires DBAL 4.3+
         if (defined(Types::class . '::NUMBER')) {
             $cm->mapField(['fieldName' => 'bodyHeight']);
-            self::assertEquals('number', $cm->getTypeOfField('bodyHeight'));
+            self::assertSame('number', $cm->getTypeOfField('bodyHeight'));
         }
     }
 
@@ -473,7 +473,7 @@ class ClassMetadataTest extends OrmTestCase
 
         $cm->setTableName('foo.bar');
 
-        self::assertEquals('foo_bar_id_tmp', $cm->getTemporaryIdTableName());
+        self::assertSame('foo_bar_id_tmp', $cm->getTemporaryIdTableName());
     }
 
     public function testDefaultTableName(): void
@@ -485,7 +485,7 @@ class ClassMetadataTest extends OrmTestCase
         $primaryTable = [];
         $cm->setPrimaryTable($primaryTable);
 
-        self::assertEquals('CmsUser', $cm->getTableName());
+        self::assertSame('CmsUser', $cm->getTableName());
         self::assertEquals('CmsUser', $cm->table['name']);
 
         $cm = new ClassMetadata(CmsAddress::class);

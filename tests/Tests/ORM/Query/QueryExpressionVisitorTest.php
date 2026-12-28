@@ -117,7 +117,7 @@ class QueryExpressionVisitorTest extends TestCase
         );
 
         self::assertInstanceOf(QueryBuilder\Func::class, $expr);
-        self::assertEquals('NOT', $expr->getName());
+        self::assertSame('NOT', $expr->getName());
         self::assertCount(1, $expr->getArguments());
         self::assertEquals($qb->eq('o.foo', ':foo'), $expr->getArguments()[0]);
         self::assertEquals(new ArrayCollection([new Parameter('foo', 1)]), $this->visitor->getParameters());

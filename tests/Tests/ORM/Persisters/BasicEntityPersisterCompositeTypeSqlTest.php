@@ -35,19 +35,19 @@ class BasicEntityPersisterCompositeTypeSqlTest extends OrmTestCase
     public function testSelectConditionStatementEq(): void
     {
         $statement = $this->persister->getSelectConditionStatementSQL('admin1', 1, $this->associationMapping, Comparison::EQ);
-        self::assertEquals('t0.admin1 = ? AND t0.country = ?', $statement);
+        self::assertSame('t0.admin1 = ? AND t0.country = ?', $statement);
     }
 
     public function testSelectConditionStatementEqNull(): void
     {
         $statement = $this->persister->getSelectConditionStatementSQL('admin1', null, $this->associationMapping, Comparison::IS);
-        self::assertEquals('t0.admin1 IS NULL AND t0.country IS NULL', $statement);
+        self::assertSame('t0.admin1 IS NULL AND t0.country IS NULL', $statement);
     }
 
     public function testSelectConditionStatementNeqNull(): void
     {
         $statement = $this->persister->getSelectConditionStatementSQL('admin1', null, $this->associationMapping, Comparison::NEQ);
-        self::assertEquals('t0.admin1 IS NOT NULL AND t0.country IS NOT NULL', $statement);
+        self::assertSame('t0.admin1 IS NOT NULL AND t0.country IS NOT NULL', $statement);
     }
 
     public function testSelectConditionStatementIn(): void

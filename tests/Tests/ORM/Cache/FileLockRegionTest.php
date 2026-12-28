@@ -51,7 +51,7 @@ class FileLockRegionTest extends RegionTestCase
 
     public function testGetRegionName(): void
     {
-        self::assertEquals('concurren_region_test', $this->region->getName());
+        self::assertSame('concurren_region_test', $this->region->getName());
     }
 
     public function testLockAndUnlock(): void

@@ -126,7 +126,7 @@ class ProxyFactoryTest extends OrmTestCase
 
         $num = $this->proxyFactory->generateProxyClasses([$cm]);
 
-        self::assertEquals(0, $num, 'No proxies generated.');
+        self::assertSame(0, $num, 'No proxies generated.');
     }
 
     #[Group('DDC-2432')]

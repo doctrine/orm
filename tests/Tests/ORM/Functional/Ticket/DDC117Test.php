@@ -234,7 +234,7 @@ class DDC117Test extends OrmFunctionalTestCase
 
         $article = $this->_em->find($this->article1::class, $this->article1->id());
         assert($article instanceof DDC117Article);
-        self::assertEquals('not so very long text!', $article->getText());
+        self::assertSame('not so very long text!', $article->getText());
     }
 
     #[Group('DDC-117')]

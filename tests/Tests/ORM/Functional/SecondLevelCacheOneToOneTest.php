@@ -276,10 +276,10 @@ class SecondLevelCacheOneToOneTest extends SecondLevelCacheFunctionalTestCase
 
         self::assertInstanceOf(Token::class, $entity);
         self::assertInstanceOf(Client::class, $entity->getClient());
-        self::assertEquals('token-hash', $entity->token);
+        self::assertSame('token-hash', $entity->token);
         $this->assertQueryCount(0);
 
-        self::assertEquals('FabioBatSilva', $entity->getClient()->name);
+        self::assertSame('FabioBatSilva', $entity->getClient()->name);
         $this->assertQueryCount(1);
     }
 }

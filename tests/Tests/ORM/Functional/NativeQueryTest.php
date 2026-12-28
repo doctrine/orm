@@ -254,8 +254,8 @@ SQL
         self::assertCount(1, $users);
         $user = $users[0];
         self::assertInstanceOf(CmsUserDTO::class, $user);
-        self::assertEquals('Roman', $user->name);
-        self::assertEquals('fabio.bat.silva@gmail.com', $user->email);
+        self::assertSame('Roman', $user->name);
+        self::assertSame('fabio.bat.silva@gmail.com', $user->email);
         self::assertEquals('Berlin', $user->address);
     }
 

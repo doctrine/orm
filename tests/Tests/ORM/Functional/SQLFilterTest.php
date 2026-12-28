@@ -80,7 +80,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         $config->addFilter('locale', '\Doctrine\Tests\ORM\Functional\MyLocaleFilter');
 
-        self::assertEquals('\Doctrine\Tests\ORM\Functional\MyLocaleFilter', $config->getFilterClassName('locale'));
+        self::assertSame('\Doctrine\Tests\ORM\Functional\MyLocaleFilter', $config->getFilterClassName('locale'));
         self::assertNull($config->getFilterClassName('foo'));
     }
 
@@ -253,7 +253,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         $filter->setParameter('locale', 'en', Types::STRING);
 
-        self::assertEquals("'en'", $filter->getParameter('locale'));
+        self::assertSame("'en'", $filter->getParameter('locale'));
     }
 
     #[Group('DDC-3161')]
@@ -298,7 +298,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         $filter->setParameter('locale', 'en');
 
-        self::assertEquals("'en'", $filter->getParameter('locale'));
+        self::assertSame("'en'", $filter->getParameter('locale'));
     }
 
     public function testSQLFilterSetArrayParameterInfersType(): void
@@ -321,7 +321,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         $filter->setParameterList('locale', ['en', 'es']);
 
-        self::assertEquals("'en','es'", $filter->getParameterList('locale'));
+        self::assertSame("'en','es'", $filter->getParameterList('locale'));
     }
 
     public function testSQLFilterAddConstraint(): void
@@ -335,11 +335,11 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         // Test for an entity that gets extra filter data
         $targetEntity->name = 'MyEntity\SoftDeleteNewsItem';
-        self::assertEquals('t1_.deleted = 0', $filter->addFilterConstraint($targetEntity, 't1_'));
+        self::assertSame('t1_.deleted = 0', $filter->addFilterConstraint($targetEntity, 't1_'));
 
         // Test for an entity that doesn't get extra filter data
         $targetEntity->name = 'MyEntity\NoSoftDeleteNewsItem';
-        self::assertEquals('', $filter->addFilterConstraint($targetEntity, 't1_'));
+        self::assertSame('', $filter->addFilterConstraint($targetEntity, 't1_'));
     }
 
     public function testSQLFilterToString(): void
@@ -360,8 +360,8 @@ class SQLFilterTest extends OrmFunctionalTestCase
             'locale' => ['value' => 'en', 'type' => Types::STRING, 'is_list' => false],
         ];
 
-        self::assertEquals(serialize($parameters), '' . $filter);
-        self::assertEquals('' . $filter, '' . $filter2);
+        self::assertSame(serialize($parameters), '' . $filter);
+        self::assertSame('' . $filter, '' . $filter2);
     }
 
     public function testQueryCacheDependsOnFilters(): void

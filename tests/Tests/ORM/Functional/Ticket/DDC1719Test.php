@@ -46,8 +46,8 @@ class DDC1719Test extends OrmFunctionalTestCase
         self::assertEquals($e1Id, $e1->id);
         self::assertEquals($e2Id, $e2->id);
 
-        self::assertEquals('Bar 1', $e1->value);
-        self::assertEquals('Foo 1', $e2->value);
+        self::assertSame('Bar 1', $e1->value);
+        self::assertSame('Foo 1', $e2->value);
 
         $e1->value = 'Bar 2';
         $e2->value = 'Foo 2';
@@ -57,8 +57,8 @@ class DDC1719Test extends OrmFunctionalTestCase
         $this->_em->persist($e2);
         $this->_em->flush();
 
-        self::assertEquals('Bar 2', $e1->value);
-        self::assertEquals('Foo 2', $e2->value);
+        self::assertSame('Bar 2', $e1->value);
+        self::assertSame('Foo 2', $e2->value);
 
         self::assertInstanceOf(DDC1719SimpleEntity::class, $e1);
         self::assertInstanceOf(DDC1719SimpleEntity::class, $e2);
@@ -66,8 +66,8 @@ class DDC1719Test extends OrmFunctionalTestCase
         self::assertEquals($e1Id, $e1->id);
         self::assertEquals($e2Id, $e2->id);
 
-        self::assertEquals('Bar 2', $e1->value);
-        self::assertEquals('Foo 2', $e2->value);
+        self::assertSame('Bar 2', $e1->value);
+        self::assertSame('Foo 2', $e2->value);
 
         // Delete
         $this->_em->remove($e1);
