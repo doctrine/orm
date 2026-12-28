@@ -11,7 +11,6 @@ use Doctrine\Tests\Models\CMS\CmsGroup;
 use Doctrine\Tests\Models\CMS\CmsUser;
 use Doctrine\Tests\OrmFunctionalTestCase;
 
-use function array_key_exists;
 use function array_keys;
 
 class PartialObjectsTest extends OrmFunctionalTestCase
@@ -70,7 +69,7 @@ class PartialObjectsTest extends OrmFunctionalTestCase
         // The snapshot for 'name' must still reflect the original DB value ('Alice'),
         // not the user-modified value, so the changeset is computed correctly.
         $originalData = $this->_em->getUnitOfWork()->getOriginalEntityData($user);
-        $this->assertTrue(array_key_exists('name', $originalData));
+        $this->assertArrayHasKey('name', $originalData);
         $this->assertEquals('Alice', $originalData['name']);
     }
 

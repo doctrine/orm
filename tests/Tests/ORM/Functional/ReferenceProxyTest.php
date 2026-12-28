@@ -14,7 +14,6 @@ use Doctrine\Tests\OrmFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
 use function assert;
-use function file_exists;
 use function str_replace;
 use function strlen;
 use function substr;
@@ -257,7 +256,7 @@ class ReferenceProxyTest extends OrmFunctionalTestCase
         $restName      = str_replace($this->_em->getConfiguration()->getProxyNamespace(), '', $entity::class);
         $restName      = substr($entity::class, strlen($this->_em->getConfiguration()->getProxyNamespace()) + 1);
         $proxyFileName = $this->_em->getConfiguration()->getProxyDir() . DIRECTORY_SEPARATOR . str_replace('\\', '', $restName) . '.php';
-        self::assertTrue(file_exists($proxyFileName), 'Proxy file name cannot be found generically.');
+        self::assertFileExists($proxyFileName, 'Proxy file name cannot be found generically.');
 
         $this->initializeObject($entity);
         self::assertFalse($this->isUninitializedObject($entity));
