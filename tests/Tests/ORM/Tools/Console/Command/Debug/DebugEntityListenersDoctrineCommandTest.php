@@ -120,7 +120,7 @@ TXT
 
         $this->command->complete($input, $suggestions);
 
-        self::assertSame($expectedSuggestions, array_map(static fn (Suggestion $suggestion) => $suggestion->getValue(), $suggestions->getValueSuggestions()));
+        self::assertSame($expectedSuggestions, array_map(static fn (Suggestion $suggestion): string => $suggestion->getValue(), $suggestions->getValueSuggestions()));
     }
 
     /** @return Stub&ManagerRegistry */

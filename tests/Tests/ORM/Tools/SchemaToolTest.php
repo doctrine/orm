@@ -679,11 +679,11 @@ class SchemaToolTest extends OrmTestCase
         if (class_exists(PrimaryKeyConstraintEditor::class)) {
             $rootTable = $schema->getTable('joined_derived_root');
             self::assertNotNull($rootTable->getPrimaryKeyConstraint());
-            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $rootTable->getPrimaryKeyConstraint()->getColumnNames()));
+            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $rootTable->getPrimaryKeyConstraint()->getColumnNames()));
 
             $childTable = $schema->getTable('joined_derived_child');
             self::assertNotNull($childTable->getPrimaryKeyConstraint());
-            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name) => $name->toString(), $childTable->getPrimaryKeyConstraint()->getColumnNames()));
+            self::assertSame(['keyPart1_id', 'keyPart2'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $childTable->getPrimaryKeyConstraint()->getColumnNames()));
         } else {
             $rootTable = $schema->getTable('joined_derived_root');
             self::assertNotNull($rootTable->getPrimaryKey());
@@ -709,8 +709,8 @@ class SchemaToolTest extends OrmTestCase
 
                 [$localColumns, $foreignColumns] = $expectedColumns[$foreignKey->getReferencedTableName()->toString()];
 
-                self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
-                self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
+                self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencingColumnNames()));
+                self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencedColumnNames()));
             } else {
                 self::assertArrayHasKey($foreignKey->getForeignTableName(), $expectedColumns);
 
@@ -1060,7 +1060,7 @@ class SchemaToolTest extends OrmTestCase
 
         if (class_exists(PrimaryKeyConstraintEditor::class)) {
             $pkColumns = array_map(
-                static fn (UnqualifiedName $name) => $name->toString(),
+                static fn (UnqualifiedName $name): string => $name->toString(),
                 $table->getPrimaryKeyConstraint()->getColumnNames(),
             );
         } else {
@@ -1412,8 +1412,8 @@ class SchemaToolTest extends OrmTestCase
 
         if (class_exists(ForeignKeyConstraintEditor::class)) {
             self::assertSame($foreignTableName, $foreignKey->getReferencedTableName()->toString());
-            self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames()));
-            self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames()));
+            self::assertSame($localColumns, array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencingColumnNames()));
+            self::assertSame($foreignColumns, array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencedColumnNames()));
 
             $onDeleteAction = $foreignKey->getOnDeleteAction();
             self::assertSame($onDelete, $onDeleteAction === ReferentialAction::NO_ACTION ? null : $onDeleteAction->value);
@@ -1438,7 +1438,7 @@ class SchemaToolTest extends OrmTestCase
     private static function getIndexedColumns(DbalIndex $index): array
     {
         if (method_exists(DbalIndex::class, 'getIndexedColumns')) {
-            return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
+            return array_map(static fn (IndexedColumn $indexedColumn): string => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
         }
 
         return $index->getColumns();

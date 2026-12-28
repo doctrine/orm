@@ -62,7 +62,7 @@ final class MappingDescribeCommand extends AbstractEntityManagerCommand
                 InputOption::VALUE_REQUIRED,
                 'Output format (text, json)',
                 MappingDescribeCommandFormat::TEXT->value,
-                array_map(static fn (MappingDescribeCommandFormat $format) => $format->value, MappingDescribeCommandFormat::cases()),
+                array_map(static fn (MappingDescribeCommandFormat $format): string => $format->value, MappingDescribeCommandFormat::cases()),
             )
              ->setHelp(<<<'EOT'
 The %command.full_name% command describes the metadata for the given full or partial entity class name.
@@ -109,7 +109,7 @@ EOT);
         }
 
         if ($input->mustSuggestOptionValuesFor('format')) {
-            $suggestions->suggestValues(array_map(static fn (MappingDescribeCommandFormat $format) => $format->value, MappingDescribeCommandFormat::cases()));
+            $suggestions->suggestValues(array_map(static fn (MappingDescribeCommandFormat $format): string => $format->value, MappingDescribeCommandFormat::cases()));
         }
     }
 

@@ -63,7 +63,7 @@ class DDC2138Test extends OrmFunctionalTestCase
         if (class_exists(ForeignKeyConstraintEditor::class)) {
             self::assertEquals('users', $fk->getReferencedTableName()->toString());
 
-            $localColumns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $fk->getReferencingColumnNames());
+            $localColumns = array_map(static fn (UnqualifiedName $name): string => $name->toString(), $fk->getReferencingColumnNames());
         } else {
             self::assertEquals('users', $fk->getForeignTableName());
 
