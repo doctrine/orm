@@ -195,6 +195,13 @@ abstract class ToOneOwningSideMapping extends OwningSideMapping implements ToOne
     public function offsetSet(mixed $offset, mixed $value): void
     {
         if ($offset === 'joinColumns') {
+            Deprecation::trigger(
+                'doctrine/orm',
+                'https://github.com/doctrine/orm/issues/12841',
+                'Using ArrayAccess on %s is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property or method instead.',
+                static::class,
+            );
+
             $joinColumns = [];
             foreach ($value as $column) {
                 $joinColumns[] = JoinColumnMapping::fromMappingArray($column);

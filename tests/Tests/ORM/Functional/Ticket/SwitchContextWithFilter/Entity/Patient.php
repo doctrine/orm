@@ -32,7 +32,7 @@ class Patient
     /** @return Collection<PrimaryPatInsurance> */
     public function getPrimaryInsurances(): Collection
     {
-        return $this->insurances->filter(static function (PatientInsurance $insurances) {
+        return $this->insurances->filter(static function (PatientInsurance $insurances): bool {
             return $insurances instanceof PrimaryPatInsurance;
         });
     }
@@ -40,7 +40,7 @@ class Patient
     /** @return Collection<SecondaryPatInsurance> */
     public function getSecondaryInsurances(): Collection
     {
-        return $this->insurances->filter(static function (PatientInsurance $insurances) {
+        return $this->insurances->filter(static function (PatientInsurance $insurances): bool {
             return $insurances instanceof SecondaryPatInsurance;
         });
     }

@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\DefaultNamingStrategy;
 use Doctrine\ORM\Mapping\JoinColumnMapping;
 use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\WithoutErrorHandler;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +41,22 @@ final class ManyToOneAssociationMappingTest extends TestCase
         self::assertSame(['foo' => 'bar'], $resurrectedMapping->joinColumnFieldNames);
         self::assertSame(['foo' => 'bar'], $resurrectedMapping->sourceToTargetKeyColumns);
         self::assertSame(['bar' => 'foo'], $resurrectedMapping->targetToSourceKeyColumns);
+    }
+
+    #[IgnoreDeprecations]
+    public function testSettingJoinColumnsThroughArrayAccessIsDeprecated(): void
+    {
+        $mapping = new ManyToOneAssociationMapping(
+            fieldName: 'foo',
+            sourceEntity: self::class,
+            targetEntity: self::class,
+        );
+
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
+
+        $mapping['joinColumns'] = [['name' => 'foo_id', 'referencedColumnName' => 'id']];
+
+        self::assertSame('foo_id', $mapping->joinColumns[0]->name);
     }
 
     /** @param array<string, mixed> $mappingArray */

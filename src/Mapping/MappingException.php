@@ -341,7 +341,7 @@ class MappingException extends PersistenceMappingException implements ORMExcepti
     {
         return new self(sprintf(
             "The entries %s in the discriminator map of class '%s' do not correspond to enum cases of '%s'.",
-            implode(', ', array_map(static fn ($entry): string => sprintf("'%s'", $entry), $entries)),
+            implode(', ', array_map(static fn (int|string $entry): string => sprintf("'%s'", $entry), $entries)),
             $owningClass,
             $enumType,
         ));
@@ -374,7 +374,7 @@ class MappingException extends PersistenceMappingException implements ORMExcepti
             'The entries ' . implode(', ', $entries) . " in discriminator map of class '" . $className . "' is duplicated. " .
             'If the discriminator map is automatically generated you have to convert it to an explicit discriminator map now. ' .
             'The entries of the current map are: @DiscriminatorMap({' . implode(', ', array_map(
-                static fn ($a, $b) => sprintf("'%s': '%s'", $a, $b),
+                static fn ($a, $b): string => sprintf("'%s': '%s'", $a, $b),
                 array_keys($map),
                 array_values($map),
             )) . '})',

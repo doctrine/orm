@@ -439,7 +439,7 @@ SQL;
 
     public function testInArithmeticExpression2(): void
     {
-        $this->_em->getConfiguration()->addCustomStringFunction('FOO', static function ($funcName) {
+        $this->_em->getConfiguration()->addCustomStringFunction('FOO', static function ($funcName): NoOp {
             return new NoOp($funcName); // See Doctrine/Tests/ORM/Functional/CustomFunctionsTest
         });
 

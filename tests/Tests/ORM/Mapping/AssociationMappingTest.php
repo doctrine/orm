@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Mapping;
 
+use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use OutOfRangeException;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
 use function assert;
@@ -15,6 +17,8 @@ use function unserialize;
 
 final class AssociationMappingTest extends TestCase
 {
+    use VerifyDeprecations;
+
     public function testItSurvivesSerialization(): void
     {
         $mapping = new MyAssociationMapping(
@@ -51,6 +55,35 @@ final class AssociationMappingTest extends TestCase
         self::assertTrue($resurrectedMapping->unique);
     }
 
+    #[IgnoreDeprecations]
+    public function testArrayAccessIsDeprecated(): void
+    {
+        $mapping = new MyAssociationMapping(
+            fieldName: 'foo',
+            sourceEntity: self::class,
+            targetEntity: self::class,
+        );
+
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
+
+        self::assertSame(self::class, $mapping['targetEntity']);
+    }
+
+    #[IgnoreDeprecations]
+    public function testCheckingAnOffsetIsDeprecated(): void
+    {
+        $mapping = new MyAssociationMapping(
+            fieldName: 'foo',
+            sourceEntity: self::class,
+            targetEntity: self::class,
+        );
+
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
+
+        self::assertFalse(isset($mapping['inherited']));
+    }
+
+    #[IgnoreDeprecations]
     public function testItThrowsWhenAccessingUnknownProperty(): void
     {
         $mapping = new MyAssociationMapping(
@@ -60,10 +93,12 @@ final class AssociationMappingTest extends TestCase
         );
 
         $this->expectException(OutOfRangeException::class);
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
 
         $mapping['foo'];
     }
 
+    #[IgnoreDeprecations]
     public function testItThrowsWhenSettingUnknownProperty(): void
     {
         $mapping = new MyAssociationMapping(
@@ -73,10 +108,12 @@ final class AssociationMappingTest extends TestCase
         );
 
         $this->expectException(OutOfRangeException::class);
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
 
         $mapping['foo'] = 'bar';
     }
 
+    #[IgnoreDeprecations]
     public function testItThrowsWhenUnsettingUnknownProperty(): void
     {
         $mapping = new MyAssociationMapping(
@@ -86,6 +123,7 @@ final class AssociationMappingTest extends TestCase
         );
 
         $this->expectException(OutOfRangeException::class);
+        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/orm/issues/12841');
 
         unset($mapping['foo']);
     }

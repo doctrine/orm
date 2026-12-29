@@ -101,7 +101,7 @@ EOT);
             $entityManager = $this->getEntityManager($input);
 
             $entities = array_map(
-                static fn (string $fqcn) => str_replace('\\', '\\\\', $fqcn),
+                static fn (string $fqcn): string => str_replace('\\', '\\\\', $fqcn),
                 $this->getMappedEntities($entityManager),
             );
 
@@ -240,7 +240,7 @@ EOT);
 
         $matches = array_filter(
             $this->getMappedEntities($entityManager),
-            static fn ($mappedEntity) => preg_match('{' . preg_quote($entityName) . '}', $mappedEntity),
+            static fn (string $mappedEntity): bool => preg_match('{' . preg_quote($entityName) . '}', $mappedEntity) === 1,
         );
 
         if (! $matches) {

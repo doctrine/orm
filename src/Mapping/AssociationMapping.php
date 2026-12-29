@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Doctrine\ORM\Mapping;
 
 use ArrayAccess;
+use Doctrine\Deprecations\Deprecation;
 use Exception;
 use OutOfRangeException;
 
@@ -247,11 +248,25 @@ abstract class AssociationMapping implements ArrayAccess
     /** @param string $offset */
     public function offsetExists(mixed $offset): bool
     {
+        Deprecation::trigger(
+            'doctrine/orm',
+            'https://github.com/doctrine/orm/issues/12841',
+            'Using ArrayAccess on %s is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property or method instead.',
+            static::class,
+        );
+
         return isset($this->$offset) || in_array($offset, ['isOwningSide', 'type'], true);
     }
 
     final public function offsetGet(mixed $offset): mixed
     {
+        Deprecation::trigger(
+            'doctrine/orm',
+            'https://github.com/doctrine/orm/issues/12841',
+            'Using ArrayAccess on %s is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property or method instead.',
+            static::class,
+        );
+
         return match ($offset) {
             'isOwningSide' => $this->isOwningSide(),
             'type' => $this->type(),
@@ -269,6 +284,13 @@ abstract class AssociationMapping implements ArrayAccess
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
+        Deprecation::trigger(
+            'doctrine/orm',
+            'https://github.com/doctrine/orm/issues/12841',
+            'Using ArrayAccess on %s is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property or method instead.',
+            static::class,
+        );
+
         assert($offset !== null);
         if (! property_exists($this, $offset)) {
             throw new OutOfRangeException(sprintf(
@@ -288,6 +310,13 @@ abstract class AssociationMapping implements ArrayAccess
     /** @param string $offset */
     public function offsetUnset(mixed $offset): void
     {
+        Deprecation::trigger(
+            'doctrine/orm',
+            'https://github.com/doctrine/orm/issues/12841',
+            'Using ArrayAccess on %s is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property or method instead.',
+            static::class,
+        );
+
         if (! property_exists($this, $offset)) {
             throw new OutOfRangeException(sprintf(
                 'Unknown property "%s" on class %s',

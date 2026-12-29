@@ -448,7 +448,7 @@ class ManyToManyBasicAssociationTest extends OrmFunctionalTestCase
             $user
                 ->getGroups()
                 ->matching($criteria)
-                ->map(static fn (CmsGroup $group) => $group->getName())
+                ->map(static fn (CmsGroup $group): string => $group->getName())
                 ->toArray(),
         );
     }
@@ -488,7 +488,7 @@ class ManyToManyBasicAssociationTest extends OrmFunctionalTestCase
             $user
                 ->getTags()
                 ->matching($criteria)
-                ->map(static fn (CmsTag $tag) => $tag->getName())
+                ->map(static fn (CmsTag $tag): string => $tag->getName())
                 ->toArray(),
         );
     }

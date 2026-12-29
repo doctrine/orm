@@ -306,7 +306,7 @@ class SQLFilterTest extends OrmFunctionalTestCase
         // Setup mock connection
         $conn = $this->getMockConnection();
         $conn->method('quote')
-             ->willReturnCallback(static fn ($value) => "'" . $value . "'");
+             ->willReturnCallback(static fn (string $value): string => "'" . $value . "'");
 
         $em = $this->getMockEntityManager();
         $em->method('getConnection')
