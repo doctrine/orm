@@ -1451,7 +1451,7 @@ class QueryBuilderTest extends OrmTestCase
         return [
             ['bar'],
             [new CmsUser()],
-            [['a','b','c']],
+            [['a', 'b', 'c']],
             [1],
             [true],
         ];
