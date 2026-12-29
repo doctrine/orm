@@ -398,7 +398,7 @@ class QueryTest extends OrmFunctionalTestCase
         $this->_em->flush();
         $this->_em->clear();
 
-        $query    = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a');
+        $query    = $this->_em->createQuery('select a from ' . CmsArticle::class . ' a order by a.id asc');
         $articles = $query->toIterable();
 
         $iteratedCount = 0;

@@ -120,7 +120,7 @@ class DDC964User
                 'fieldName'      => 'groups',
                 'targetEntity'   => 'DDC964Group',
                 'inversedBy'     => 'users',
-                'cascade'        => ['persist','detach'],
+                'cascade'        => ['persist', 'detach'],
                 'joinTable'      => [
                     'name'          => 'ddc964_users_groups',
                     'joinColumns'   => [
