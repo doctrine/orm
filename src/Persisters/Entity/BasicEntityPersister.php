@@ -12,13 +12,17 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Result;
+use Doctrine\DBAL\Statement;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\TypeProvider;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Cache\Persister\CompatOrderings;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Id\BigIntegerIdentityGenerator;
+use Doctrine\ORM\Id\IdentityGenerator;
 use Doctrine\ORM\Internal\TypeProviderLocator;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -239,6 +243,39 @@ class BasicEntityPersister implements EntityPersister
         return $this->queuedInserts;
     }
 
+    /** @param ClassMetadata<object> $class */
+    final protected function getIdentityReturningClause(ClassMetadata $class): string
+    {
+        if (! $this->platform instanceof PostgreSQLPlatform) {
+            return '';
+        }
+
+        // A trigger may advance another sequence before lastInsertId() runs.
+        // Leave custom generators in control of how they obtain their IDs.
+        $generator = $this->class->idGenerator::class;
+        if ($generator !== IdentityGenerator::class && $generator !== BigIntegerIdentityGenerator::class) {
+            return '';
+        }
+
+        return ' RETURNING ' . $this->quoteStrategy->getIdentifierColumnNames($class, $this->platform)[0];
+    }
+
+    final protected function executeInsertStatement(Statement $stmt, string $returning): int|string|null
+    {
+        if ($returning === '') {
+            $stmt->executeStatement();
+
+            return null;
+        }
+
+        $id = $stmt->executeQuery()->fetchOne();
+        if ($id === false) {
+            throw new LengthException('INSERT RETURNING did not return an identifier.');
+        }
+
+        return $this->class->idGenerator instanceof BigIntegerIdentityGenerator ? (string) $id : (int) $id;
+    }
+
     public function executeInserts(): void
     {
         if (! $this->queuedInserts) {
@@ -249,7 +286,8 @@ class BasicEntityPersister implements EntityPersister
         $idGenerator    = $this->class->idGenerator;
         $isPostInsertId = $idGenerator->isPostInsertGenerator();
 
-        $stmt      = $this->conn->prepare($this->getInsertSQL());
+        $returning = $this->getIdentityReturningClause($this->class);
+        $stmt      = $this->conn->prepare($this->getInsertSQL() . $returning);
         $tableName = $this->class->getTableName();
 
         foreach ($this->queuedInserts as $key => $entity) {
@@ -263,10 +301,10 @@ class BasicEntityPersister implements EntityPersister
                 }
             }
 
-            $stmt->executeStatement();
+            $returnedId = $this->executeInsertStatement($stmt, $returning);
 
             if ($isPostInsertId) {
-                $generatedId = $idGenerator->generateId($this->em, $entity);
+                $generatedId = $returnedId ?? $idGenerator->generateId($this->em, $entity);
                 $id          = [$this->class->identifier[0] => $generatedId];
 
                 $uow->assignPostInsertId($entity, $generatedId);
