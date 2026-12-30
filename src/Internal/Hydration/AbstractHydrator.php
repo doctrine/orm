@@ -35,6 +35,7 @@ use function current;
 use function end;
 use function in_array;
 use function is_array;
+use function is_int;
 use function is_object;
 use function ksort;
 use function str_starts_with;
@@ -638,6 +639,25 @@ abstract class AbstractHydrator
             $obj = $rowData['newObjects'][$objIndex]['class']->newInstanceArgs($rowData['newObjects'][$objIndex]['args']);
 
             $rowData['newObjects'][$objIndex]['obj'] = $obj;
+        }
+
+        // A constructor expression alongside an entity is another column of the mixed result.
+        // Reserve index 0 for the root entity and keep explicit aliases intact.
+        if ($rowData['data'] !== [] && $rowData['newObjects'] !== []) {
+            $index = 1;
+            foreach ($rowData['newObjects'] as $objIndex => $newObject) {
+                if (is_int($objIndex)) {
+                    while (array_key_exists($index, $rowData['scalars'] ?? [])) {
+                        ++$index;
+                    }
+
+                    $objIndex = $index++;
+                }
+
+                $rowData['scalars'][$objIndex] = $newObject['obj'];
+            }
+
+            $rowData['newObjects'] = [];
         }
 
         return $rowData;
