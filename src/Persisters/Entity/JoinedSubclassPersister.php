@@ -111,7 +111,8 @@ class JoinedSubclassPersister extends AbstractEntityInheritancePersister
         // Prepare statement for the root table
         $rootPersister = $this->em->getUnitOfWork()->getEntityPersister($rootClass->name);
         $rootTableName = $rootClass->getTableName();
-        $rootTableStmt = $this->conn->prepare($rootPersister->getInsertSQL());
+        $returning     = $this->getIdentityReturningClause($rootClass);
+        $rootTableStmt = $this->conn->prepare($rootPersister->getInsertSQL() . $returning);
 
         // Prepare statements for sub tables.
         $subTableStmts = [];
@@ -143,10 +144,10 @@ class JoinedSubclassPersister extends AbstractEntityInheritancePersister
                 $rootTableStmt->bindValue($paramIndex++, $value, $this->columnTypes[$columnName]);
             }
 
-            $rootTableStmt->executeStatement();
+            $returnedId = $this->executeInsertStatement($rootTableStmt, $returning);
 
             if ($isPostInsertId) {
-                $generatedId = $idGenerator->generateId($this->em, $entity);
+                $generatedId = $returnedId ?? $idGenerator->generateId($this->em, $entity);
                 $id          = [$this->class->identifier[0] => $generatedId];
 
                 $uow->assignPostInsertId($entity, $generatedId);
