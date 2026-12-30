@@ -17,6 +17,7 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\TypeProvider;
 use Doctrine\DBAL\Types\TypeRegistry;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Cache\Persister\CachedPersister;
 use Doctrine\ORM\Event\ListenersInvoker;
 use Doctrine\ORM\Event\OnClearEventArgs;
@@ -83,7 +84,9 @@ use function get_debug_type;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_int;
 use function is_object;
+use function is_string;
 use function phpversion;
 use function reset;
 use function spl_object_id;
@@ -739,7 +742,7 @@ class UnitOfWork implements PropertyChangedListener
                 }
 
                 // skip if value haven't changed
-                if ($orgValue === $actualValue) {
+                if ($orgValue === $actualValue || $this->isSameBigIntValue($class, $propName, $orgValue, $actualValue)) {
                     continue;
                 }
 
@@ -1131,7 +1134,7 @@ class UnitOfWork implements PropertyChangedListener
                 }
             }
 
-            if ($orgValue === $actualValue) {
+            if ($orgValue === $actualValue || $this->isSameBigIntValue($class, $propName, $orgValue, $actualValue)) {
                 continue;
             }
 
@@ -1155,6 +1158,26 @@ class UnitOfWork implements PropertyChangedListener
 
             $this->originalEntityData[$oid] = $actualData;
         }
+    }
+
+    /**
+     * Tells whether two values of a BIGINT field only differ in their PHP type.
+     *
+     * DBAL converts a BIGINT to an int or to a string, and the property type may
+     * coerce the hydrated value to the other one.
+     *
+     * @param ClassMetadata<object> $class
+     */
+    private function isSameBigIntValue(
+        ClassMetadata $class,
+        string $propName,
+        mixed $orgValue,
+        mixed $actualValue,
+    ): bool {
+        return (is_int($orgValue) && is_string($actualValue) || is_string($orgValue) && is_int($actualValue))
+            && isset($class->fieldMappings[$propName])
+            && $class->fieldMappings[$propName]->type === Types::BIGINT
+            && (string) $orgValue === (string) $actualValue;
     }
 
     /**
