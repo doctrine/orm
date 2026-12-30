@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Functional\Ticket;
 
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Tests\OrmTestCase;
 use Generator;
@@ -21,7 +22,7 @@ class GH10387Test extends OrmTestCase
     {
         $em         = $this->getTestEntityManager();
         $schemaTool = new SchemaTool($em);
-        $metadata   = array_map(static function (string $class) use ($em) {
+        $metadata   = array_map(static function (string $class) use ($em): ClassMetadata {
             return $em->getClassMetadata($class);
         }, $classes);
         $schema     = $schemaTool->getSchemaFromMetadata([$metadata[0]]);

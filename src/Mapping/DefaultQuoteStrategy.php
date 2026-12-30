@@ -62,7 +62,7 @@ class DefaultQuoteStrategy implements QuoteStrategy
     {
         return isset($definition['quoted'])
             ? implode('.', array_map(
-                static fn (string $part) => $platform->quoteSingleIdentifier($part),
+                static fn (string $part): string => $platform->quoteSingleIdentifier($part),
                 explode('.', $definition['sequenceName']),
             ))
             : $definition['sequenceName'];
@@ -124,7 +124,7 @@ class DefaultQuoteStrategy implements QuoteStrategy
             assert($assoc->isToOneOwningSide());
             $joinColumns            = $assoc->joinColumns;
             $assocQuotedColumnNames = array_map(
-                static fn (JoinColumnMapping $joinColumn) => isset($joinColumn->quoted)
+                static fn (JoinColumnMapping $joinColumn): string => isset($joinColumn->quoted)
                     ? $platform->quoteSingleIdentifier($joinColumn->name)
                     : $joinColumn->name,
                 $joinColumns,

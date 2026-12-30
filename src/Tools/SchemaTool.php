@@ -1157,7 +1157,7 @@ class SchemaTool
                 }
 
                 if ($primaryKey instanceof PrimaryKeyConstraint) {
-                    $columns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $primaryKey->getColumnNames());
+                    $columns = array_map(static fn (UnqualifiedName $name): string => $name->toString(), $primaryKey->getColumnNames());
                 } else {
                     $columns = self::getIndexedColumns($primaryKey);
                 }
@@ -1272,7 +1272,7 @@ class SchemaTool
     private static function getIndexedColumns(Index $index): array
     {
         if (method_exists(Index::class, 'getIndexedColumns')) {
-            return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
+            return array_map(static fn (IndexedColumn $indexedColumn): string => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
         }
 
         return $index->getColumns();

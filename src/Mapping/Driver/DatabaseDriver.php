@@ -302,7 +302,7 @@ class DatabaseDriver implements MappingDriver
             }
 
             if ($primaryKey instanceof PrimaryKeyConstraint) {
-                $pkColumns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $primaryKey->getColumnNames());
+                $pkColumns = array_map(static fn (UnqualifiedName $name): string => $name->toString(), $primaryKey->getColumnNames());
             } else {
                 $pkColumns = self::getIndexedColumns($primaryKey);
             }
@@ -521,7 +521,7 @@ class DatabaseDriver implements MappingDriver
     {
         try {
             if (method_exists($table, 'getPrimaryKeyConstraint')) {
-                return array_map(static fn (UnqualifiedName $name) => $name->toString(), $table->getPrimaryKeyConstraint()->getColumnNames());
+                return array_map(static fn (UnqualifiedName $name): string => $name->toString(), $table->getPrimaryKeyConstraint()->getColumnNames());
             }
 
             return self::getIndexedColumns($table->getPrimaryKey());
@@ -583,7 +583,7 @@ class DatabaseDriver implements MappingDriver
     private static function getReferencingColumnNames(ForeignKeyConstraint $foreignKey): array
     {
         if (method_exists(ForeignKeyConstraint::class, 'getReferencingColumnNames')) {
-            return array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencingColumnNames());
+            return array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencingColumnNames());
         }
 
         return $foreignKey->getLocalColumns();
@@ -593,7 +593,7 @@ class DatabaseDriver implements MappingDriver
     private static function getReferencedColumnNames(ForeignKeyConstraint $foreignKey): array
     {
         if (method_exists(ForeignKeyConstraint::class, 'getReferencedColumnNames')) {
-            return array_map(static fn (UnqualifiedName $name) => $name->toString(), $foreignKey->getReferencedColumnNames());
+            return array_map(static fn (UnqualifiedName $name): string => $name->toString(), $foreignKey->getReferencedColumnNames());
         }
 
         return $foreignKey->getForeignColumns();
@@ -603,7 +603,7 @@ class DatabaseDriver implements MappingDriver
     private static function getIndexedColumns(Index $index): array
     {
         if (method_exists(Index::class, 'getIndexedColumns')) {
-            return array_map(static fn (IndexedColumn $indexedColumn) => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
+            return array_map(static fn (IndexedColumn $indexedColumn): string => $indexedColumn->getColumnName()->toString(), $index->getIndexedColumns());
         }
 
         return $index->getColumns();
@@ -619,7 +619,7 @@ class DatabaseDriver implements MappingDriver
 
         foreach ($table->getIndexes() as $index) {
             if ($primaryKeyConstraint !== null) {
-                $primaryKeyConstraintColumns = array_map(static fn (UnqualifiedName $name) => $name->toString(), $primaryKeyConstraint->getColumnNames());
+                $primaryKeyConstraintColumns = array_map(static fn (UnqualifiedName $name): string => $name->toString(), $primaryKeyConstraint->getColumnNames());
 
                 if ($primaryKeyConstraintColumns === self::getIndexedColumns($index)) {
                     return $index;
