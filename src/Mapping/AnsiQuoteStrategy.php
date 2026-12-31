@@ -62,7 +62,7 @@ class AnsiQuoteStrategy implements QuoteStrategy
      */
     public function getIdentifierColumnNames(ClassMetadata $class, AbstractPlatform $platform): array
     {
-        return $class->identifier;
+        return $class->getIdentifierColumnNames();
     }
 
     public function getColumnAlias(
