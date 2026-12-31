@@ -82,6 +82,27 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         self::assertSame($customer, $cart->getCustomer());
     }
 
+    public function testClearedAssociationIsFlushedAfterFetchJoin(): void
+    {
+        $this->createFixture();
+
+        $query    = $this->_em->createQuery('SELECT c, ca FROM Doctrine\Tests\Models\ECommerce\ECommerceCustomer c JOIN c.cart ca');
+        $customer = $query->getSingleResult();
+        self::assertInstanceOf(ECommerceCustomer::class, $customer);
+        $cart = $customer->getCart();
+        self::assertNotNull($cart);
+
+        $customer->removeCart();
+
+        self::assertSame($customer, $query->getSingleResult());
+        $this->_em->flush();
+
+        self::assertNull($this->_em->getConnection()->fetchOne(
+            'SELECT customer_id FROM ecommerce_carts WHERE id = ?',
+            [$cart->getId()],
+        ));
+    }
+
     public function testEagerLoad(): void
     {
         $this->createFixture();
