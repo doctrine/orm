@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Functional;
 
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Query;
 use Doctrine\Tests\Models\ECommerce\ECommerceCart;
 use Doctrine\Tests\Models\ECommerce\ECommerceCustomer;
 use Doctrine\Tests\OrmFunctionalTestCase;
@@ -57,6 +58,28 @@ class OneToOneBidirectionalAssociationTest extends OrmFunctionalTestCase
         $this->_em->flush();
 
         $this->assertCartForeignKeyIs(null);
+    }
+
+    public function testFetchJoinPreservesClearedAssociationUntilRefresh(): void
+    {
+        $this->createFixture();
+
+        $query    = $this->_em->createQuery('SELECT c, ca FROM Doctrine\Tests\Models\ECommerce\ECommerceCustomer c JOIN c.cart ca');
+        $customer = $query->getSingleResult();
+        self::assertInstanceOf(ECommerceCustomer::class, $customer);
+        $cart = $customer->getCart();
+        self::assertNotNull($cart);
+
+        $customer->removeCart();
+
+        self::assertSame($customer, $query->getSingleResult());
+        self::assertNull($customer->getCart());
+        self::assertNull($cart->getCustomer());
+
+        $query->setHint(Query::HINT_REFRESH, true);
+        self::assertSame($customer, $query->getSingleResult());
+        self::assertSame($cart, $customer->getCart());
+        self::assertSame($customer, $cart->getCustomer());
     }
 
     public function testEagerLoad(): void
