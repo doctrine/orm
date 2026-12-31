@@ -137,10 +137,10 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
     {
         $this->unwrap()->add($element);
 
-        // If _backRefFieldName is set and its a one-to-many association,
-        // we need to set the back reference.
-        if ($this->backRefFieldName && $this->getMapping()->isOneToMany()) {
+        if ($this->needsBackReference($element)) {
             assert($this->typeClass !== null);
+            assert($this->backRefFieldName !== null);
+
             // Set back reference to owner
             $this->typeClass->propertyAccessors[$this->backRefFieldName]->setValue(
                 $element,
@@ -163,16 +163,28 @@ final class PersistentCollection extends AbstractLazyCollection implements Selec
     {
         $this->unwrap()->set($key, $element);
 
-        // If _backRefFieldName is set, then the association is bidirectional
-        // and we need to set the back reference.
-        if ($this->backRefFieldName && $this->getMapping()->isOneToMany()) {
+        if ($this->needsBackReference($element)) {
             assert($this->typeClass !== null);
+            assert($this->backRefFieldName !== null);
+
             // Set back reference to owner
             $this->typeClass->propertyAccessors[$this->backRefFieldName]->setValue(
                 $element,
                 $this->owner,
             );
         }
+    }
+
+    private function needsBackReference(object $element): bool
+    {
+        if (! $this->backRefFieldName || ! $this->getMapping()->isOneToMany()) {
+            return false;
+        }
+
+        // The owning side may have changed before the collection was initialized.
+        $original = $this->getUnitOfWork()->getOriginalEntityData($element);
+
+        return ($original[$this->backRefFieldName] ?? null) !== $this->owner;
     }
 
     /**
