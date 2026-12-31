@@ -1139,6 +1139,14 @@ class SelectSqlGenerationTest extends OrmTestCase
         );
     }
 
+    public function testGroupBySelectedSingleTableEntity(): void
+    {
+        $this->assertSqlGeneration(
+            'SELECT r, COUNT(r.id) FROM Doctrine\Tests\Models\AbstractFetchEager\AbstractRemoteControl r GROUP BY r',
+            "SELECT a0_.id AS id_0, a0_.name AS name_1, COUNT(a0_.id) AS sclr_2, a0_.type AS type_3 FROM abstract_fetch_eager_remote_control a0_ WHERE a0_.type IN ('mobile') GROUP BY a0_.id, a0_.name, a0_.type",
+        );
+    }
+
     public function testCaseContainingNullIf(): void
     {
         $this->assertSqlGeneration(

@@ -1808,6 +1808,12 @@ class SqlWalker
             }
         }
 
+        $class = $this->getMetadataForDqlAlias($groupByItem);
+        if (isset($this->selectedClasses[$groupByItem]) && $class->isInheritanceTypeSingleTable()) {
+            $tableAlias = $this->getSQLTableAlias($class->getTableName(), $groupByItem);
+            $sqlParts[] = $tableAlias . '.' . $class->getDiscriminatorColumn()->name;
+        }
+
         return implode(', ', $sqlParts);
     }
 
