@@ -17,6 +17,7 @@ use function array_map;
 use function assert;
 use function count;
 use function is_array;
+use function is_object;
 use function key;
 use function ltrim;
 use function spl_object_id;
@@ -447,6 +448,14 @@ class ObjectHydrator extends AbstractHydrator
                 } else {
                     // PATH B: Single-valued association
                     $reflFieldValue = $reflField->getValue($parentObject);
+
+                    if (
+                        $reflFieldValue === null
+                        && ! isset($this->hints[Query::HINT_REFRESH])
+                        && is_object($this->uow->getOriginalEntityData($parentObject)[$relationField] ?? null)
+                    ) {
+                        continue;
+                    }
 
                     if (! $reflFieldValue || isset($this->hints[Query::HINT_REFRESH]) || $this->uow->isUninitializedObject($reflFieldValue)) {
                         // we only need to take action if this value is null,
