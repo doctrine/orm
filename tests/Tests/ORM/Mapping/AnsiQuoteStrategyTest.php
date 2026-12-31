@@ -89,6 +89,27 @@ class AnsiQuoteStrategyTest extends OrmTestCase
         self::assertEquals(['id'], $this->strategy->getIdentifierColumnNames($class, $this->platform));
     }
 
+    public function testMappedIdentifierColumnName(): void
+    {
+        $class = $this->createClassMetadata(CmsUser::class);
+        $class->mapField(['fieldName' => 'id', 'columnName' => 'user_id', 'id' => true]);
+
+        self::assertSame(['user_id'], $this->strategy->getIdentifierColumnNames($class, $this->platform));
+    }
+
+    public function testAssociationIdentifierColumnName(): void
+    {
+        $class = $this->createClassMetadata(DDC117ArticleDetails::class);
+        $class->mapOneToOne([
+            'id'           => true,
+            'fieldName'    => 'article',
+            'targetEntity' => DDC117Article::class,
+            'joinColumns'  => [['name' => 'article_id', 'referencedColumnName' => 'id']],
+        ]);
+
+        self::assertSame(['article_id'], $this->strategy->getIdentifierColumnNames($class, $this->platform));
+    }
+
     public function testColumnAlias(): void
     {
         self::assertEquals('columnName_1', $this->strategy->getColumnAlias('columnName', 1, $this->platform));
