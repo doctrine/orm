@@ -145,6 +145,8 @@ final class ExperimentalSchemaTool
                     foreach ($assoc->joinColumns as $joinColumn) {
                         $columns[] = $this->quoteStrategy->getJoinColumnName($joinColumn, $class, $this->platform);
                     }
+                } else {
+                    throw MappingException::mappingNotFound($class->name, $fieldName);
                 }
             }
         }
