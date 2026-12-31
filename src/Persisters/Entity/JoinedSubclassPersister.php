@@ -7,6 +7,7 @@ namespace Doctrine\ORM\Persisters\Entity;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Id\AssignedGenerator;
 use Doctrine\ORM\Internal\SQLResultCasing;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -150,8 +151,11 @@ class JoinedSubclassPersister extends AbstractEntityInheritancePersister
                 $id          = [$this->class->identifier[0] => $generatedId];
 
                 $uow->assignPostInsertId($entity, $generatedId);
+            } elseif ($this->class->containsForeignIdentifier && $idGenerator instanceof AssignedGenerator && ! $uow->isInIdentityMap($entity)) {
+                // The owner now has its generated ID, but the UnitOfWork registers this entity after the batch.
+                $id = $idGenerator->generateId($this->em, $entity);
             } else {
-                $id = $this->em->getUnitOfWork()->getEntityIdentifier($entity);
+                $id = $uow->getEntityIdentifier($entity);
             }
 
             // Execute inserts on subtables.
