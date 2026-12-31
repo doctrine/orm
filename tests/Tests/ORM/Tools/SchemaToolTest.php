@@ -636,6 +636,32 @@ class SchemaToolTest extends OrmTestCase
         self::assertEquals(['index', 'table'], self::getIndexedColumns($table->getIndex('uniq')));
     }
 
+    public function testIndexWithUnknownField(): void
+    {
+        $em       = $this->getTestEntityManager();
+        $metadata = $em->getClassMetadata(IndexByFieldEntity::class);
+
+        $metadata->table['indexes']['index']['fields'][] = 'missing';
+
+        $this->expectException(MappingException::class);
+        $this->expectExceptionMessage("No mapping found for field 'missing' on class '" . IndexByFieldEntity::class . "'.");
+
+        (new SchemaTool($em))->getSchemaFromMetadata([$metadata]);
+    }
+
+    public function testUniqueConstraintWithUnknownField(): void
+    {
+        $em       = $this->getTestEntityManager();
+        $metadata = $em->getClassMetadata(IndexByFieldEntity::class);
+
+        $metadata->table['uniqueConstraints']['uniq']['fields'][] = 'missing';
+
+        $this->expectException(MappingException::class);
+        $this->expectExceptionMessage("No mapping found for field 'missing' on class '" . IndexByFieldEntity::class . "'.");
+
+        (new SchemaTool($em))->getSchemaFromMetadata([$metadata]);
+    }
+
     public function testIncorrectIndexesBasedOnFields(): void
     {
         $em = $this->getTestEntityManager();
