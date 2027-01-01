@@ -20,6 +20,7 @@ use LogicException;
 
 use function array_unshift;
 use function count;
+use function is_string;
 use function reset;
 
 /**
@@ -63,6 +64,10 @@ class CursorWalker extends TreeWalkerAdapter
         $newOrderByItems = [];
 
         foreach ($selectStatement->orderByClause->orderByItems as $orderByItem) {
+            if (! $orderByItem->expression instanceof PathExpression && ! is_string($orderByItem->expression)) {
+                throw new LogicException('Cursor pagination requires every ORDER BY item to be a field of an entity, not an expression.');
+            }
+
             $direction = OrderDirection::fromOrderByItem($orderByItem, $shouldReverse);
 
             $paramKey        = $this->getParameterKey($orderByItem->expression);
