@@ -16,6 +16,7 @@ use LengthException;
 
 use function array_combine;
 use function array_keys;
+use function array_map;
 use function array_values;
 use function implode;
 
@@ -283,16 +284,21 @@ class JoinedSubclassPersister extends AbstractEntityInheritancePersister
             $orderBySql = $this->getOrderBySQL($orderBy, $baseTableAlias);
         }
 
+        // PostgreSQL cannot lock the nullable side of an outer join, so it does not lock the tables of the subclasses, as lock() does
+        $lockedTables = $this->class->subClasses
+            ? array_map($this->getSQLTableAlias(...), [$this->class->name, ...$this->class->parentClasses])
+            : [];
+
         $lockSql = '';
 
         switch ($lockMode) {
             case LockMode::PESSIMISTIC_READ:
-                $lockSql = ' ' . $this->getReadLockSQL($this->platform);
+                $lockSql = ' ' . $this->getReadLockSQL($this->platform, $lockedTables);
 
                 break;
 
             case LockMode::PESSIMISTIC_WRITE:
-                $lockSql = ' ' . $this->getWriteLockSQL($this->platform);
+                $lockSql = ' ' . $this->getWriteLockSQL($this->platform, $lockedTables);
 
                 break;
         }
