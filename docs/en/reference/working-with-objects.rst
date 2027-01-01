@@ -359,6 +359,49 @@ relied upon.
     assumed protection may be lost.
 
 
+Removing entities that reference each other
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Doctrine ORM deletes entities in the order required by their foreign keys.
+There is no such order when the entities to remove reference each other.
+In this example, a user has a main photo, and every photo belongs to a user:
+
+.. code-block:: php
+
+    <?php
+    #[Entity]
+    class User
+    {
+        #[ManyToOne(targetEntity: Photo::class)]
+        private Photo|null $mainPhoto = null;
+
+        /** @var Collection<int, Photo> */
+        #[OneToMany(targetEntity: Photo::class, mappedBy: 'owner', cascade: ['remove'])]
+        private Collection $photos;
+    }
+
+    #[Entity]
+    class Photo
+    {
+        #[ManyToOne(targetEntity: User::class, inversedBy: 'photos')]
+        #[JoinColumn(nullable: false)]
+        private User $owner;
+    }
+
+Removing a user who has a main photo throws a ``CycleDetectedException``.
+To avoid it, choose an association with a nullable join column, and let the
+database set its foreign key to ``NULL`` when the referenced entity is deleted:
+
+.. code-block:: php
+
+    <?php
+    #[ManyToOne(targetEntity: Photo::class)]
+    #[JoinColumn(onDelete: 'SET NULL')]
+    private Photo|null $mainPhoto = null;
+
+The database applies this option, not the ORM: update the database schema
+after you add it.
+
 Performance of different deletion strategies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
