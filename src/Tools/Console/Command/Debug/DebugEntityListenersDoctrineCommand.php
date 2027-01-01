@@ -52,6 +52,12 @@ EOT);
         $entityName = $input->getArgument('entity');
 
         if ($entityName === null) {
+            if (! $input->isInteractive()) {
+                $io->error('The "entity" argument is required in non-interactive mode.');
+
+                return self::FAILURE;
+            }
+
             $choices = $this->listAllEntities();
 
             if ($choices === []) {

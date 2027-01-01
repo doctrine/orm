@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Completion\CompletionInput;
 use Symfony\Component\Console\Completion\CompletionSuggestions;
 use Symfony\Component\Console\Completion\Suggestion;
@@ -101,6 +102,29 @@ TXT
 
         self::assertUnwrappedDisplayContainsString(
             '[INFO] No listeners are configured for the "preRemove" event.',
+            $commandTester,
+        );
+    }
+
+    public function testExecuteAsksForTheEntity(): void
+    {
+        $commandTester = new CommandTester($this->command);
+        $commandTester->setInputs([self::class]);
+        $commandTester->execute(['command' => $this->command->getName()]);
+
+        $commandTester->assertCommandIsSuccessful();
+        self::assertStringContainsString('Which entity do you want to list listeners for?', $commandTester->getDisplay(true));
+        self::assertStringContainsString(FooListener::class . '::preUpdate()', $commandTester->getDisplay(true));
+    }
+
+    public function testExecuteWithoutEntityInNonInteractiveMode(): void
+    {
+        $commandTester = new CommandTester($this->command);
+        $commandTester->execute(['command' => $this->command->getName()], ['interactive' => false]);
+
+        self::assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        self::assertUnwrappedDisplayContainsString(
+            '[ERROR] The "entity" argument is required in non-interactive mode.',
             $commandTester,
         );
     }
