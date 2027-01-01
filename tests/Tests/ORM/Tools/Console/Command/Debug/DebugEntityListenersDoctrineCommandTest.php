@@ -142,7 +142,7 @@ TXT
         $emStub->method('getClassMetadata')->willReturn($classMetadata);
 
         $doctrineStub = $this->createStub(ManagerRegistry::class);
-        $doctrineStub->method('getManagerNames')->willReturn(['default' => 'entity_manager.default']);
+        $doctrineStub->method('getManagers')->willReturn(['default' => $emStub]);
         $doctrineStub->method('getManager')->willReturn($emStub);
         $doctrineStub->method('getManagerForClass')->willReturn($emStub);
 

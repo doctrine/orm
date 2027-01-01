@@ -47,8 +47,9 @@ EOT);
     {
         $io = new SymfonyStyle($input, $output);
 
-        $entityManagerName = $input->getOption('em') ?: $this->getManagerRegistry()->getDefaultManagerName();
-        $eventManager      = $this->getEntityManager($entityManagerName)->getEventManager();
+        $entityManagerName   = $input->getOption('em');
+        $eventManager        = $this->getEntityManager($entityManagerName)->getEventManager();
+        $entityManagerName ??= $this->getManagerRegistry()->getDefaultManagerName();
 
         $eventName = $input->getArgument('event');
 
@@ -94,8 +95,7 @@ EOT);
     public function complete(CompletionInput $input, CompletionSuggestions $suggestions): void
     {
         if ($input->mustSuggestArgumentValuesFor('event')) {
-            $entityManagerName = $input->getOption('em') ?: $this->getManagerRegistry()->getDefaultManagerName();
-            $eventManager      = $this->getEntityManager($entityManagerName)->getEventManager();
+            $eventManager = $this->getEntityManager($input->getOption('em'))->getEventManager();
 
             $suggestions->suggestValues(array_keys($eventManager->getAllListeners()));
 

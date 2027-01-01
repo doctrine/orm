@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\ORM\Tools\Console\Command\Debug;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Symfony\Component\Console\Completion\CompletionInput;
 use Symfony\Component\Console\Completion\CompletionSuggestions;
@@ -149,8 +150,10 @@ EOT);
     private function listAllEntities(): array
     {
         $entities = [];
-        foreach (array_keys($this->getManagerRegistry()->getManagerNames()) as $managerName) {
-            $entities[] = $this->getEntityManager($managerName)->getConfiguration()->getMetadataDriverImpl()->getAllClassNames();
+        foreach ($this->getManagerRegistry()->getManagers() as $manager) {
+            assert($manager instanceof EntityManagerInterface);
+
+            $entities[] = $manager->getConfiguration()->getMetadataDriverImpl()->getAllClassNames();
         }
 
         $entities = array_values(array_unique(array_merge(...$entities)));
