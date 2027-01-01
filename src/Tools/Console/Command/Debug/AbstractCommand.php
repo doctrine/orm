@@ -18,7 +18,7 @@ abstract class AbstractCommand extends Command
         parent::__construct();
     }
 
-    final protected function getEntityManager(string $name): EntityManagerInterface
+    final protected function getEntityManager(string|null $name): EntityManagerInterface
     {
         $manager = $this->getManagerRegistry()->getManager($name);
 

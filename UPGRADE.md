@@ -63,6 +63,21 @@ objects. For `$mapping->joinTable`, pass a `JoinTableMapping` object.
 +$mapping->joinTable = JoinTableMapping::fromMappingArray(['name' => 'users_groups']);
 ```
 
+## Deprecate not implementing `getDefaultManagerName()` and `getEntityManagerNames()` in `EntityManagerProvider`
+
+Two methods will be added to `Doctrine\ORM\Tools\Console\EntityManagerProvider`
+in Doctrine ORM 4.0:
+
+- `getDefaultManagerName(): string` returns the name of the entity manager
+  returned by `getDefaultManager()`;
+- `getEntityManagerNames(): array` returns the names of all entity managers,
+  including the default one, as a list of strings.
+
+Implementing the interface without these methods is deprecated.
+`SingleManagerProvider` already implements them. Until a provider implements
+them, the `orm:debug:*` commands only see its default entity manager, under the
+name `default`.
+
 # Upgrade to 3.8
 
 ## The results of functions declaring their return type are converted like columns

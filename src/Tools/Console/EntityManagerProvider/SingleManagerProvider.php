@@ -20,6 +20,17 @@ final class SingleManagerProvider implements EntityManagerProvider
         return $this->entityManager;
     }
 
+    public function getDefaultManagerName(): string
+    {
+        return $this->defaultManagerName;
+    }
+
+    /** @return list<string> */
+    public function getEntityManagerNames(): array
+    {
+        return [$this->defaultManagerName];
+    }
+
     public function getManager(string $name): EntityManagerInterface
     {
         if ($name !== $this->defaultManagerName) {
