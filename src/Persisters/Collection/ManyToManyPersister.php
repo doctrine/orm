@@ -13,6 +13,7 @@ use Doctrine\ORM\Cache\Persister\CompatOrderings;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\InverseSideMapping;
+use Doctrine\ORM\Mapping\JoinColumnMapping;
 use Doctrine\ORM\Mapping\ManyToManyAssociationMapping;
 use Doctrine\ORM\PersistentCollection;
 use Doctrine\ORM\Persisters\SqlValueVisitor;
@@ -21,6 +22,7 @@ use Doctrine\ORM\Utility\PersisterHelper;
 use SortDirection;
 
 use function array_fill;
+use function array_map;
 use function array_pop;
 use function assert;
 use function count;
@@ -283,7 +285,7 @@ class ManyToManyPersister extends AbstractCollectionPersister
             . implode(' AND ', $onConditions)
             . ' WHERE ' . implode(' AND ', $whereClauses);
 
-        $sql .= $this->getOrderingSql($criteria, $targetClass);
+        $sql .= $this->getOrderingSql($criteria, $this->getMapping($collection), $targetClass);
 
         $sql .= $this->getLimitSql($criteria);
 
@@ -747,18 +749,31 @@ class ManyToManyPersister extends AbstractCollectionPersister
         return $types;
     }
 
-    private function getOrderingSql(Criteria $criteria, ClassMetadata $targetClass): string
+    private function getOrderingSql(Criteria $criteria, ManyToManyAssociationMapping $mapping, ClassMetadata $targetClass): string
     {
+        $fieldPrefix = '';
+
+        // The criteria sorts by the selected values, which the type of a field may convert. Without an order in the
+        // criteria, the one of the association sorts by the stored values, as when the collection is loaded.
+        if (! $this->getOrderings($criteria)) {
+            $fieldPrefix = 'te.';
+            $criteria    = clone $criteria;
+
+            $this->orderCriteriaByAssociation($criteria, $mapping);
+        }
+
         $orderings = $this->getOrderings($criteria);
 
         if ($orderings) {
             $orderBy = [];
             foreach ($orderings as $name => $direction) {
-                $field = $this->quoteStrategy->getColumnName(
-                    $name,
-                    $targetClass,
-                    $this->platform,
-                );
+                $association = $targetClass->associationMappings[$name] ?? null;
+                $columns     = $association?->isToOneOwningSide()
+                    ? array_map(
+                        fn (JoinColumnMapping $joinColumn): string => 'te.' . $this->quoteStrategy->getJoinColumnName($joinColumn, $targetClass, $this->platform),
+                        $association->joinColumns,
+                    )
+                    : [$fieldPrefix . $this->quoteStrategy->getColumnName($name, $targetClass, $this->platform)];
 
                 if ($direction instanceof SortDirection) {
                     $directionString = $direction === SortDirection::Ascending ? 'ASC' : 'DESC';
@@ -767,7 +782,9 @@ class ManyToManyPersister extends AbstractCollectionPersister
                     $directionString = $direction->value;
                 }
 
-                $orderBy[] = $field . ' ' . $directionString;
+                foreach ($columns as $column) {
+                    $orderBy[] = $column . ' ' . $directionString;
+                }
             }
 
             return ' ORDER BY ' . implode(', ', $orderBy);
