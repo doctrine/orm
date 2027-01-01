@@ -444,7 +444,8 @@ Limitations
 ~~~~~~~~~~~
 
 - Every ``ORDER BY`` column must map to an entity field. Raw SQL expressions or
-  computed columns in ``ORDER BY`` are not supported.
+  computed columns in ``ORDER BY`` are not supported; the paginator throws a
+  ``LogicException`` for them. Use ``OffsetPaginator`` to sort by a computed value.
 - The query must have at least one ``ORDER BY`` item; the paginator throws a
   ``LogicException`` otherwise.
 

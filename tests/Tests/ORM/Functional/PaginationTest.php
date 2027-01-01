@@ -815,6 +815,35 @@ class PaginationTest extends OrmFunctionalTestCase
         $page->getNextCursor();
     }
 
+    #[DataProvider('computedOrderByItems')]
+    public function testCursorPaginatorCannotBuildCursorFromComputedValue(string $select, string $orderBy, bool $queryProducesDuplicates): void
+    {
+        $query = $this->_em->createQuery(
+            'SELECT u, ' . $select . '
+            FROM Doctrine\\Tests\\Models\\CMS\\CmsUser u
+            ORDER BY ' . $orderBy,
+        );
+
+        $page = (new CursorPaginator(4, $queryProducesDuplicates))->paginate($query);
+        self::assertCount(4, $page->getItems());
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Cannot build a cursor for the ORDER BY item "nameLength"');
+
+        $page->getNextCursor();
+    }
+
+    /** @return iterable<string, array{string, string, bool}> */
+    public static function computedOrderByItems(): iterable
+    {
+        foreach (['hidden' => 'LENGTH(u.name) AS HIDDEN nameLength', 'selected' => 'LENGTH(u.name) AS nameLength'] as $visibility => $select) {
+            foreach (['first' => 'nameLength ASC, u.id ASC', 'after a field' => 'u.status ASC, nameLength ASC, u.id ASC'] as $position => $orderBy) {
+                yield $visibility . ', ' . $position . ', with duplicates' => [$select, $orderBy, true];
+                yield $visibility . ', ' . $position . ', without duplicates' => [$select, $orderBy, false];
+            }
+        }
+    }
+
     #[DataProvider('fetchJoinCollection')]
     public function testCursorPaginatorOrderedByFieldOfNestedJoinedEntity(bool $queryProducesDuplicates): void
     {

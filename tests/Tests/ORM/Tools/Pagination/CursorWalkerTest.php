@@ -24,6 +24,19 @@ class CursorWalkerTest extends PaginationTestCase
         $query->getSQL();
     }
 
+    public function testThrowsExceptionWithExpressionInOrderBy(): void
+    {
+        $query = $this->entityManager->createQuery(
+            'SELECT p FROM Doctrine\Tests\ORM\Tools\Pagination\BlogPost p ORDER BY p.id + 1 ASC',
+        );
+        $query->setHint(Query::HINT_CUSTOM_TREE_WALKERS, [CursorWalker::class]);
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Cursor pagination requires every ORDER BY item to be a field of an entity, not an expression.');
+
+        $query->getSQL();
+    }
+
     public function testBasicQueryWithOrderBy(): void
     {
         $query = $this->entityManager->createQuery(

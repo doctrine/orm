@@ -191,9 +191,20 @@ final class CursorPaginator implements PaginatorInterface
      *
      * @throws Query\QueryException
      * @throws Exception
+     * @throws LogicException If an ORDER BY item is a computed value.
      */
     private function getParametersForItem(Query $query, mixed $item, array $orderByItems): array
     {
+        foreach ($orderByItems as $orderByItem) {
+            if (! $orderByItem->expression instanceof PathExpression) {
+                throw new LogicException(sprintf(
+                    'Cannot build a cursor for the ORDER BY item "%s": it must be a field of an entity. Use "%s" to sort by a computed value.',
+                    $orderByItem->paramKey,
+                    OffsetPaginator::class,
+                ));
+            }
+        }
+
         $em         = $query->getEntityManager();
         $connection = $em->getConnection();
         $metadata   = $em->getMetadataFactory()->hasMetadataFor($item::class)
@@ -203,9 +214,7 @@ final class CursorPaginator implements PaginatorInterface
         $result = [];
 
         foreach ($orderByItems as $orderByItem) {
-            if (! $orderByItem->expression instanceof PathExpression) {
-                continue;
-            }
+            assert($orderByItem->expression instanceof PathExpression);
 
             $fieldName     = $orderByItem->expression->field;
             $orderMetadata = $orderByItem->metadata ?? $metadata;
