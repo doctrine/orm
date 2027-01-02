@@ -35,7 +35,10 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\InheritanceType;
+use Doctrine\ORM\Mapping\InverseJoinColumn;
 use Doctrine\ORM\Mapping\JoinColumn;
+use Doctrine\ORM\Mapping\JoinTable;
+use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\Mapping\OneToMany;
@@ -342,6 +345,25 @@ class SchemaToolTest extends OrmTestCase
         $column = $table->getColumn('name');
 
         self::assertEquals(191, $column->getLength());
+    }
+
+    public function testSetDefaultStringLengthOfJoinColumns(): void
+    {
+        $em = $this->getTestEntityManager();
+        $em->getConfiguration()->setDefaultStringTypeSchemaLength(191);
+        $schemaTool = new SchemaTool($em);
+
+        $schema = $schemaTool->getSchemaFromMetadata([$em->getClassMetadata(StringIdEntity::class)]);
+
+        $table = $schema->getTable('string_id_entity');
+
+        self::assertSame(191, $table->getColumn('id')->getLength());
+        self::assertSame(191, $table->getColumn('parent_id')->getLength());
+
+        $joinTable = $schema->getTable('string_id_entity_friend');
+
+        self::assertSame(191, $joinTable->getColumn('entity_id')->getLength());
+        self::assertSame(191, $joinTable->getColumn('friend_id')->getLength());
     }
 
     public function testSetDefaultStringLengthDoesNotOverrideExplicitLength(): void
@@ -1932,4 +1954,23 @@ class GH12807IndexLengths
 
     #[Column(length: 255)]
     public string $second = '';
+}
+
+#[Entity]
+#[Table(name: 'string_id_entity')]
+class StringIdEntity
+{
+    #[Id]
+    #[Column]
+    public string $id = '';
+
+    #[ManyToOne]
+    public StringIdEntity|null $parent = null;
+
+    /** @var Collection<int, StringIdEntity> */
+    #[ManyToMany(targetEntity: self::class)]
+    #[JoinTable(name: 'string_id_entity_friend')]
+    #[JoinColumn(name: 'entity_id')]
+    #[InverseJoinColumn(name: 'friend_id')]
+    public Collection $friends;
 }

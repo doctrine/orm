@@ -1141,6 +1141,8 @@ final class ExperimentalSchemaTool
 
                 if (isset($fieldMapping->length)) {
                     $columnOptions['length'] = $fieldMapping->length;
+                } elseif (strtolower($fieldMapping->type) === 'string') {
+                    $columnOptions['length'] = $this->em->getConfiguration()->getDefaultStringTypeSchemaLength();
                 }
 
                 if ($fieldMapping->type === 'decimal') {
