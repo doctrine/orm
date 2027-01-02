@@ -711,6 +711,8 @@ You can hydrate an entity nested in a DTO :
 
     // CustomerDTO => {name : 'DOE', email: null, address : {city: 'New York', zip: '10011', address: 'Abbey Road'}
 
+With a ``LEFT JOIN``, the argument is ``null`` when there is no related entity.
+
 Using INDEX BY
 ~~~~~~~~~~~~~~
 

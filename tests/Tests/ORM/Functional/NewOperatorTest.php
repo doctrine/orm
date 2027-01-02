@@ -1381,6 +1381,31 @@ class NewOperatorTest extends OrmFunctionalTestCase
         self::assertSame($this->fixtures[2]->email->email, $result[2]->val4);
     }
 
+    #[DataProvider('provideDataForHydrationMode')]
+    public function testEntityInDtoIsNullWhenTheJoinFindsNothing(int $hydrationMode): void
+    {
+        $dql = "
+            SELECT
+                new CmsDumbDTO(
+                    u.name,
+                    a
+                )
+            FROM
+                Doctrine\Tests\Models\CMS\CmsUser u
+            LEFT JOIN
+                u.address a WITH a.city = 'Some City 2'
+            ORDER BY
+                u.name";
+
+        $result = $this->getEntityManager()->createQuery($dql)->getResult($hydrationMode);
+
+        self::assertCount(3, $result);
+
+        self::assertNull($result[0]->val2);
+        self::assertNotNull($result[1]->val2);
+        self::assertNull($result[2]->val2);
+    }
+
     public function testOnlyObjectInDto(): void
     {
         $dql = '
