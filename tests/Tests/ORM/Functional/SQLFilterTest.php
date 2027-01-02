@@ -766,6 +766,32 @@ class SQLFilterTest extends OrmFunctionalTestCase
         self::assertCount(1, $this->_em->createQuery('SELECT cp FROM Doctrine\Tests\Models\Company\CompanyPerson cp')->getResult());
     }
 
+    public function testBulkUpdateOfJoinedSubclassWithFilter(): void
+    {
+        $this->loadCompanyJoinedSubclassFixtureData();
+        $this->usePersonNameFilter('Guilh%');
+
+        $this->_em->createQuery("UPDATE Doctrine\Tests\Models\Company\CompanyPerson cp SET cp.name = 'Guilherme Blanco'")->execute();
+
+        $this->_em->getFilters()->disable('person_name');
+
+        $names = $this->_em->createQuery('SELECT cp.name FROM Doctrine\Tests\Models\Company\CompanyPerson cp ORDER BY cp.name')->getSingleColumnResult();
+        self::assertSame(['Benjamin', 'Guilherme Blanco', 'Roman'], $names);
+    }
+
+    public function testBulkDeleteOfJoinedSubclassWithFilter(): void
+    {
+        $this->loadCompanyJoinedSubclassFixtureData();
+        $this->usePersonNameFilter('Guilh%');
+
+        $this->_em->createQuery('DELETE FROM Doctrine\Tests\Models\Company\CompanyPerson cp')->execute();
+
+        $this->_em->getFilters()->disable('person_name');
+
+        $names = $this->_em->createQuery('SELECT cp.name FROM Doctrine\Tests\Models\Company\CompanyPerson cp ORDER BY cp.name')->getSingleColumnResult();
+        self::assertSame(['Benjamin', 'Roman'], $names);
+    }
+
     private function loadCompanyJoinedSubclassFixtureData(): void
     {
         $manager = new CompanyManager();

@@ -116,10 +116,8 @@ class MultiTableUpdateExecutor extends AbstractSqlExecutor
             }
         }
 
-        // Append WHERE clause to insertSql, if there is one.
-        if ($AST->whereClause) {
-            $insertSql .= $sqlWalker->walkWhereClause($AST->whereClause);
-        }
+        // Append WHERE clause to insertSql. Without one, there can still be SQL filters.
+        $insertSql .= $sqlWalker->walkWhereClause($AST->whereClause);
 
         $this->insertSql = $insertSql;
 
