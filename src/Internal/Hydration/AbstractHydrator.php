@@ -617,10 +617,12 @@ abstract class AbstractHydrator
             } elseif (array_key_exists($argAlias, $rowData['data'])) {
                 if (! array_key_exists($argAlias, $nestedEntities)) {
                     $nestedEntities[$argAlias]  = '';
-                    $rowData['data'][$argAlias] = $this->hydrateNestedEntity(
-                        $rowData['data'][$argAlias] ?? $this->gatherEntityRowData($data, $argAlias),
-                        $argAlias,
-                    );
+                    $rowData['data'][$argAlias] = isset($this->gatheredNonemptyComponents[$argAlias])
+                        ? $this->hydrateNestedEntity(
+                            $rowData['data'][$argAlias] ?? $this->gatherEntityRowData($data, $argAlias),
+                            $argAlias,
+                        )
+                        : null;
                 }
 
                 $rowData['newObjects'][$ownerIndex]['args'][$argIndex] = $rowData['data'][$argAlias];
