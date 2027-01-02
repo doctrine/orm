@@ -271,6 +271,12 @@ class ManyToManyPersister extends AbstractCollectionPersister
             }
         }
 
+        $filterSql = $this->generateFilterConditionSQL($this->em->getClassMetadata($targetClass->rootEntityName), 'te');
+
+        if ($filterSql !== '') {
+            $whereClauses[] = $filterSql;
+        }
+
         $tableName = $this->quoteStrategy->getTableName($targetClass, $this->platform);
         $joinTable = $this->quoteStrategy->getJoinTableName($mapping, $associationSourceClass, $this->platform);
 
