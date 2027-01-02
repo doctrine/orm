@@ -66,10 +66,8 @@ class MultiTableDeleteExecutor extends AbstractSqlExecutor
         $fromClause = new AST\FromClause([new AST\IdentificationVariableDeclaration($rangeDecl, null, [])]);
         $insertSql .= $sqlWalker->walkFromClause($fromClause);
 
-        // Append WHERE clause, if there is one.
-        if ($AST->whereClause) {
-            $insertSql .= $sqlWalker->walkWhereClause($AST->whereClause);
-        }
+        // Append WHERE clause. Without one, there can still be SQL filters.
+        $insertSql .= $sqlWalker->walkWhereClause($AST->whereClause);
 
         $this->insertSql = $insertSql;
 
