@@ -70,13 +70,14 @@ class ObjectHydrator extends AbstractHydrator
                 continue;
             }
 
+            // An entity nested in a DTO is not injected into the association it is joined through.
+            if (isset($resultSetMapping->nestedEntities[$dqlAlias])) {
+                continue;
+            }
+
             $parent = $resultSetMapping->parentAliasMap[$dqlAlias];
 
             if (! isset($resultSetMapping->aliasMap[$parent])) {
-                if (isset($resultSetMapping->nestedEntities[$dqlAlias])) {
-                    continue;
-                }
-
                 throw HydrationException::parentObjectOfRelationNotFound($dqlAlias, $parent);
             }
 
