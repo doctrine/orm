@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\ORM\Functional;
 
+use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
@@ -668,6 +669,22 @@ class SQLFilterTest extends OrmFunctionalTestCase
         self::assertCount(1, $user->groups->slice(0, 10));
     }
 
+    public function testManyToManyMatchingWithFilter(): void
+    {
+        $this->loadFixtureData();
+        $user = $this->_em->find(CmsUser::class, $this->userId2);
+
+        self::assertCount(2, $user->groups->matching(new Criteria()));
+
+        $this->useCMSGroupPrefixFilter();
+
+        $criteria = new Criteria(Criteria::expr()->in('id', [$this->groupId, $this->groupId2]));
+
+        self::assertCount(1, $user->groups->matching(new Criteria()));
+        self::assertCount(1, $user->groups->matching($criteria));
+        self::assertFalse($user->groups->isInitialized());
+    }
+
     private function loadFixtureData(): void
     {
         $user           = new CmsUser();
@@ -932,6 +949,21 @@ class SQLFilterTest extends OrmFunctionalTestCase
 
         self::assertFalse($manager->managedContracts->isInitialized());
         self::assertCount(2, $manager->managedContracts->slice(0, 10));
+    }
+
+    public function testManyToManyMatchingWithFilterOnSTI(): void
+    {
+        $this->loadCompanySingleTableInheritanceFixtureData();
+
+        $manager = $this->_em->find(CompanyManager::class, $this->managerId);
+
+        self::assertCount(4, $manager->managedContracts->matching(new Criteria()));
+
+        // Enable the filter
+        $this->useCompletedContractFilter();
+
+        self::assertFalse($manager->managedContracts->isInitialized());
+        self::assertCount(2, $manager->managedContracts->matching(new Criteria()));
     }
 
     private function usePersonNameFilter($name): void
