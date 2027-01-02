@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Doctrine\Tests\ORM\Functional\Locking;
 
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
 use Doctrine\ORM\OptimisticLockException;
@@ -12,9 +13,12 @@ use Doctrine\ORM\Query;
 use Doctrine\ORM\TransactionRequiredException;
 use Doctrine\Tests\Models\CMS\CmsArticle;
 use Doctrine\Tests\Models\CMS\CmsUser;
+use Doctrine\Tests\Models\Company\CompanyEmployee;
+use Doctrine\Tests\Models\ECommerce\ECommerceCustomer;
 use Doctrine\Tests\OrmFunctionalTestCase;
 use Exception;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
@@ -27,6 +31,8 @@ class LockTest extends OrmFunctionalTestCase
     protected function setUp(): void
     {
         $this->useModelSet('cms');
+        $this->useModelSet('company');
+        $this->useModelSet('ecommerce');
 
         parent::setUp();
     }
@@ -320,6 +326,77 @@ class LockTest extends OrmFunctionalTestCase
             self::stringContains('FOR SHARE'),
             self::stringContains('LOCK IN SHARE MODE'),
         ));
+    }
+
+    #[DataProvider('provideEntitiesSelectedWithAnOuterJoin')]
+    #[Group('locking')]
+    public function testPessimisticLockOfAnEntitySelectedWithAnOuterJoin(
+        object $entity,
+        LockMode|int $lockMode,
+        string $postgreSQLQueryPattern,
+    ): void {
+        $this->_em->persist($entity);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        $this->_em->beginTransaction();
+
+        try {
+            $lockedEntity = $this->_em->find($entity::class, $entity->getId(), $lockMode);
+            self::assertInstanceOf($entity::class, $lockedEntity);
+            $this->assertLastQueryMatchesOnPostgreSQL($postgreSQLQueryPattern);
+
+            $this->_em->refresh($lockedEntity, $lockMode);
+            self::assertSame('foo', $lockedEntity->getName());
+            $this->assertLastQueryMatchesOnPostgreSQL($postgreSQLQueryPattern);
+        } finally {
+            $this->_em->rollback();
+        }
+    }
+
+    /** @return iterable<string, array{object, LockMode|int, string}> */
+    public static function provideEntitiesSelectedWithAnOuterJoin(): iterable
+    {
+        foreach (['FOR SHARE' => LockMode::PESSIMISTIC_READ, 'FOR UPDATE' => LockMode::PESSIMISTIC_WRITE] as $lockSql => $lockMode) {
+            $user           = new CmsUser();
+            $user->name     = 'foo';
+            $user->username = 'foo';
+
+            yield 'inverse side of a one-to-one, ' . $lockSql => [
+                $user,
+                $lockMode,
+                '/ FROM cms_users (\w+) LEFT JOIN .+ ' . $lockSql . ' OF \1$/',
+            ];
+
+            $customer = new ECommerceCustomer();
+            $customer->setName('foo');
+
+            yield 'nullable eager association, ' . $lockSql => [
+                $customer,
+                $lockMode,
+                '/ FROM ecommerce_customers (\w+) LEFT JOIN .+ ' . $lockSql . ' OF \1$/',
+            ];
+
+            $employee = new CompanyEmployee();
+            $employee->setName('foo');
+            $employee->setDepartment('foo');
+            $employee->setSalary(1000);
+
+            yield 'class with a parent and a subclass in joined inheritance, ' . $lockSql => [
+                $employee,
+                $lockMode,
+                '/ FROM company_employees (\w+) INNER JOIN company_persons (\w+) .+ LEFT JOIN .+ ' . $lockSql . ' OF \1, \2$/',
+            ];
+        }
+    }
+
+    private function assertLastQueryMatchesOnPostgreSQL(string $pattern): void
+    {
+        if (! $this->_em->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            return;
+        }
+
+        self::assertMatchesRegularExpression($pattern, $this->getLastLoggedQuery()['sql']);
     }
 
     #[Group('DDC-1693')]

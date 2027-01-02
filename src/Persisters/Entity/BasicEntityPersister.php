@@ -1157,12 +1157,6 @@ class BasicEntityPersister implements EntityPersister
             ? $this->getSelectConditionCriteriaSQL($criteria)
             : $this->getSelectConditionSQL($criteria, $assoc);
 
-        $lockSql = match ($lockMode) {
-            LockMode::PESSIMISTIC_READ => ' ' . $this->getReadLockSQL($this->platform),
-            LockMode::PESSIMISTIC_WRITE => ' ' . $this->getWriteLockSQL($this->platform),
-            default => '',
-        };
-
         $columnList = $this->getSelectColumnsSQL();
         $tableAlias = $this->getSQLTableAlias($this->class->name);
         $filterSql  = $this->generateFilterConditionSQL($this->class, $tableAlias);
@@ -1184,6 +1178,14 @@ class BasicEntityPersister implements EntityPersister
             . $join
             . $where
             . $orderBySql;
+
+        // PostgreSQL cannot lock the nullable side of an outer join, so it only locks the table of the entity, as lock() does
+        $lockedTables = str_contains($join, ' LEFT JOIN ') ? [$tableAlias] : [];
+        $lockSql      = match ($lockMode) {
+            LockMode::PESSIMISTIC_READ => ' ' . $this->getReadLockSQL($this->platform, $lockedTables),
+            LockMode::PESSIMISTIC_WRITE => ' ' . $this->getWriteLockSQL($this->platform, $lockedTables),
+            default => '',
+        };
 
         return $this->platform->modifyLimitQuery($query, $limit, $offset ?? 0) . $lockSql;
     }
