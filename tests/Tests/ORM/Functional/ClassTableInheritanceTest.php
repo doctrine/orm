@@ -334,6 +334,58 @@ class ClassTableInheritanceTest extends OrmFunctionalTestCase
                   ->execute();
     }
 
+    public function testBulkUpdateOfSeveralTablesWithParameters(): void
+    {
+        $id = $this->createManager()->getId();
+
+        $this->_em->createQuery('UPDATE ' . CompanyManager::class . ' m SET m.name = :name, m.department = :department, m.title = :title WHERE m.id = :id')
+                  ->setParameter('name', 'Guilherme B.')
+                  ->setParameter('department', 'QA')
+                  ->setParameter('title', 'Head of QA')
+                  ->setParameter('id', $id)
+                  ->execute();
+
+        $manager = $this->_em->createQuery('SELECT m.name, m.department, m.title FROM ' . CompanyManager::class . ' m WHERE m.id = :id')
+                             ->setParameter('id', $id)
+                             ->getSingleResult();
+
+        self::assertSame(['name' => 'Guilherme B.', 'department' => 'QA', 'title' => 'Head of QA'], $manager);
+    }
+
+    #[Group('GH-8047')]
+    public function testBulkUpdateOfSeveralTablesWithParametersInExpressions(): void
+    {
+        $id = $this->createManager()->getId();
+
+        $this->_em->createQuery('UPDATE ' . CompanyManager::class . ' m SET m.name = CONCAT(m.name, :suffix), m.salary = m.salary + :raise, m.title = :title WHERE m.id = :id')
+                  ->setParameter('suffix', ' B.')
+                  ->setParameter('raise', 500)
+                  ->setParameter('title', 'Head of QA')
+                  ->setParameter('id', $id)
+                  ->execute();
+
+        $manager = $this->_em->createQuery('SELECT m.name, m.salary, m.title FROM ' . CompanyManager::class . ' m WHERE m.id = :id')
+                             ->setParameter('id', $id)
+                             ->getSingleResult();
+
+        self::assertSame(['name' => 'Roman B.', 'salary' => 1500, 'title' => 'Head of QA'], $manager);
+    }
+
+    private function createManager(): CompanyManager
+    {
+        $manager = new CompanyManager();
+        $manager->setName('Roman');
+        $manager->setDepartment('IT');
+        $manager->setSalary(1000);
+        $manager->setTitle('CTO');
+
+        $this->_em->persist($manager);
+        $this->_em->flush();
+        $this->_em->clear();
+
+        return $manager;
+    }
+
     #[Group('DDC-130')]
     public function testDeleteJoinTableRecords(): void
     {

@@ -92,8 +92,6 @@ class MultiTableUpdateExecutor extends AbstractSqlExecutor
                     (isset($class->fieldMappings[$field]) && ! isset($class->fieldMappings[$field]->inherited)) ||
                     (isset($class->associationMappings[$field]) && ! isset($class->associationMappings[$field]->inherited))
                 ) {
-                    $newValue = $updateItem->newValue;
-
                     if (! $affected) {
                         $affected = true;
                     } else {
@@ -102,10 +100,9 @@ class MultiTableUpdateExecutor extends AbstractSqlExecutor
 
                     $updateSql .= $sqlWalker->walkUpdateItem($updateItem);
 
-                    if ($newValue instanceof AST\InputParameter) {
-                        $sqlParameters[] = $newValue->name;
-
-                        ++$this->numParametersInUpdateClause;
+                    // The keys are the positions of the parameters in the whole query.
+                    while ($this->numParametersInUpdateClause < $sqlWalker->getSqlParameterCount()) {
+                        $sqlParameters[$this->numParametersInUpdateClause++] = $field;
                     }
                 }
             }

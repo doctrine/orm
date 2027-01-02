@@ -189,6 +189,16 @@ class SqlWalker
     }
 
     /**
+     * Gets the number of parameters in the SQL generated so far.
+     *
+     * @internal
+     */
+    public function getSqlParameterCount(): int
+    {
+        return $this->sqlParamIndex;
+    }
+
+    /**
      * Gets the information about a single query component.
      *
      * @param string $dqlAlias The DQL alias.
