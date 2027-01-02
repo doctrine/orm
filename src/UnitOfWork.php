@@ -78,6 +78,7 @@ use function assert;
 use function count;
 use function current;
 use function deepclone_hydrate;
+use function explode;
 use function extension_loaded;
 use function get_debug_type;
 use function implode;
@@ -930,7 +931,7 @@ class UnitOfWork implements PropertyChangedListener
      */
     private function computeAssociationChanges(AssociationMapping $assoc, mixed $value): void
     {
-        if ($this->isUninitializedObject($value)) {
+        if ($this->isUninitializedObject($value) && ! $this->isForeignLazyObject($value)) {
             return;
         }
 
@@ -1020,6 +1021,10 @@ class UnitOfWork implements PropertyChangedListener
      */
     private function persistNew(ClassMetadata $class, object $entity): void
     {
+        if ($this->isForeignLazyObject($entity)) {
+            $class->reflClass->initializeLazyObject($entity);
+        }
+
         $oid    = spl_object_id($entity);
         $invoke = $this->listenersInvoker->getSubscribedSystems($class, Events::prePersist);
 
@@ -3482,6 +3487,29 @@ class UnitOfWork implements PropertyChangedListener
         }
 
         return $obj instanceof InternalProxy && ! $obj->__isInitialized();
+    }
+
+    /**
+     * Tests if an entity is an uninitialized lazy object that was created outside of the ORM.
+     *
+     * The ORM sets the identifier of the lazy objects that it creates.
+     */
+    private function isForeignLazyObject(object $entity): bool
+    {
+        if (PHP_VERSION_ID < 80400 || isset($this->entityStates[spl_object_id($entity)])) {
+            return false;
+        }
+
+        $class = $this->em->getClassMetadata($entity::class);
+
+        if (! $class->reflClass->isUninitializedLazyObject($entity)) {
+            return false;
+        }
+
+        // The identifier can be a field of an embedded object
+        $property = explode('.', $class->identifier[0], 2)[0];
+
+        return $class->propertyAccessors[$property]->getUnderlyingReflector()->isLazy($entity);
     }
 
     /**
