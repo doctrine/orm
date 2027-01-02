@@ -1332,6 +1332,43 @@ class NewOperatorTest extends OrmFunctionalTestCase
         self::assertSame($this->fixtures[2]->email->email, $result[2]->val4);
     }
 
+    public function testAssociationsBetweenEntitiesInDto(): void
+    {
+        $dql = '
+            SELECT
+                new CmsDumbDTO(
+                    u,
+                    e,
+                    a,
+                    p
+                )
+            FROM
+                Doctrine\Tests\Models\CMS\CmsUser u
+            JOIN
+                u.email e
+            JOIN
+                u.address a
+            JOIN
+                u.phonenumbers p
+            WHERE
+                u.username = :username';
+
+        $result = $this->getEntityManager()->createQuery($dql)
+            ->setParameter('username', '1test')
+            ->getSingleResult();
+
+        $user = $result->val1;
+        self::assertInstanceOf(CmsUser::class, $user);
+
+        self::assertSame($result->val2, $user->email);
+        self::assertSame($result->val3, $user->address);
+        self::assertSame([$result->val4], $user->phonenumbers->toArray());
+
+        self::assertSame($user, $result->val2->user);
+        self::assertSame($user, $result->val3->user);
+        self::assertSame($user, $result->val4->user);
+    }
+
     public function testEntityInDtoWithoutRoot(): void
     {
         $dql = '
