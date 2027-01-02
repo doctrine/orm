@@ -91,14 +91,14 @@ the UTC time at the time of the booking and the timezone the event happened in.
 
     use DateTimeZone;
     use Doctrine\DBAL\Platforms\AbstractPlatform;
-    use Doctrine\DBAL\Types\ConversionException;
     use Doctrine\DBAL\Types\DateTimeType;
+    use Doctrine\DBAL\Types\Exception\InvalidFormat;
 
     class UTCDateTimeType extends DateTimeType
     {
         private static DateTimeZone $utc;
 
-        public function convertToDatabaseValue($value, AbstractPlatform $platform)
+        public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): string|null
         {
             if ($value instanceof \DateTime) {
                 $value->setTimezone(self::getUtc());
@@ -107,7 +107,7 @@ the UTC time at the time of the booking and the timezone the event happened in.
             return parent::convertToDatabaseValue($value, $platform);
         }
 
-        public function convertToPHPValue($value, AbstractPlatform $platform)
+        public function convertToPHPValue(mixed $value, AbstractPlatform $platform): \DateTime|null
         {
             if (null === $value || $value instanceof \DateTime) {
                 return $value;
@@ -120,9 +120,9 @@ the UTC time at the time of the booking and the timezone the event happened in.
             );
 
             if (! $converted) {
-                throw ConversionException::conversionFailedFormat(
+                throw InvalidFormat::new(
                     $value,
-                    $this->getName(),
+                    static::class,
                     $platform->getDateTimeFormatString()
                 );
             }

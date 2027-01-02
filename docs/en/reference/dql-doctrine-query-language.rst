@@ -659,7 +659,7 @@ Consider the following DTO, which uses optional arguments:
             public string|null $name = null,
             public string|null $email = null,
             public string|null $city = null,
-            public mixed|null $value = null,
+            public mixed $value = null,
             public AddressDTO|null $address = null,
         ) {
         }
@@ -681,7 +681,7 @@ ORM will also give precedence to column aliases over column names :
 .. code-block:: php
 
     <?php
-    $query = $em->createQuery('SELECT NEW NAMED CustomerDTO(c.name, CONCAT(a.city, ' ' , a.zip) AS value) FROM Customer c JOIN c.address a');
+    $query = $em->createQuery("SELECT NEW NAMED CustomerDTO(c.name, CONCAT(a.city, ' ', a.zip) AS value) FROM Customer c JOIN c.address a");
     $users = $query->getResult(); // array of CustomerDTO
 
     // CustomerDTO => {name : 'DOE', email: null, city: null, value: 'New York 10011'}
