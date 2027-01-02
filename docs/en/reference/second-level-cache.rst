@@ -605,7 +605,7 @@ However, you can use the cache API to check / invalidate cache entries.
     /** @var \Doctrine\ORM\Cache $cache */
     $cache = $em->getCache();
 
-    $cache->containsEntity('Entity\State', 1)      // Check if the cache exists
+    $cache->containsEntity('Entity\State', 1);     // Check if the cache exists
     $cache->evictEntity('Entity\State', 1);        // Remove an entity from cache
     $cache->evictEntityRegion('Entity\State');     // Remove all entities from cache
 

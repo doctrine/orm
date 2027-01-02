@@ -198,6 +198,7 @@ As you can see, we have a method "setBlockEntity" which ties a potential strateg
             $this->strategyClassName = get_class($strategy);
             $strategy->setBlockEntity($this);
         }
+    }
 
 Now, the important point is that $strategyClassName is a Doctrine ORM
 field, i.e. Doctrine will persist this value. This is only the
@@ -214,7 +215,7 @@ This might look like this:
 
     <?php
     use Doctrine\Common\EventSubscriber;
-    use Doctrine\ORM\Event\LifecycleEventArgs;
+    use Doctrine\ORM\Event\PostLoadEventArgs;
     use Doctrine\ORM\Events;
 
     /**
@@ -233,7 +234,7 @@ This might look like this:
            return array(Events::postLoad);
         }
 
-        public function postLoad(LifecycleEventArgs $args) {
+        public function postLoad(PostLoadEventArgs $args) {
             $blockItem = $args->getObject();
 
             // Both blocks and panels are instances of Block\AbstractBlock

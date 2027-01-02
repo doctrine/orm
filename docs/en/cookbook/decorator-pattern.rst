@@ -232,8 +232,8 @@ objects
     echo $c->getName();
     // prints: Test Component 1
 
-    echo get_class($d)
-    // prints: Test\Component\ConcreteDecorator
+    echo get_class($d);
+    // prints: Test\Decorator\ConcreteDecorator
 
     echo $d->getName();
     // prints: [Really] Decorated Test Component 2

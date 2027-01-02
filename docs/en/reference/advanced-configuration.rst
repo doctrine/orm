@@ -143,7 +143,7 @@ There are currently 3 available implementations:
 
 -  ``Doctrine\ORM\Mapping\Driver\AttributeDriver``
 -  ``Doctrine\ORM\Mapping\Driver\XmlDriver``
--  ``Doctrine\ORM\Mapping\Driver\DriverChain``
+-  ``Doctrine\Persistence\Mapping\Driver\MappingDriverChain``
 
 Throughout the most part of this manual the AttributeDriver is
 used in the examples. For information on the usage of the
@@ -279,12 +279,10 @@ SQL Logger (**Optional**)
 .. code-block:: php
 
     <?php
-    $config->setSQLLogger($logger);
-    $config->getSQLLogger();
+    $config->setMiddlewares([new \Doctrine\DBAL\Logging\Middleware($logger)]);
 
-Gets or sets the logger to use for logging all SQL statements
-executed by Doctrine. The logger class must implement the
-deprecated ``Doctrine\DBAL\Logging\SQLLogger`` interface.
+Logs all SQL statements executed by Doctrine. The logger class must
+implement the ``Psr\Log\LoggerInterface`` interface.
 
 Auto-generating Proxy Classes (**OPTIONAL**)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

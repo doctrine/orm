@@ -369,6 +369,7 @@ A lifecycle event subscriber may look like this:
                 // do something with the Product
             }
         }
+    }
 
 .. note::
 
@@ -813,28 +814,28 @@ you need to map the listener method using the event type mapping:
         class UserListener
         {
             #[PrePersist]
-            public function prePersistHandler(User $user, PrePersistEventArgs $event): void { // ... }
+            public function prePersistHandler(User $user, PrePersistEventArgs $event): void { /* ... */ }
 
             #[PostPersist]
-            public function postPersistHandler(User $user, PostPersistEventArgs $event): void { // ... }
+            public function postPersistHandler(User $user, PostPersistEventArgs $event): void { /* ... */ }
 
             #[PreUpdate]
-            public function preUpdateHandler(User $user, PreUpdateEventArgs $event): void { // ... }
+            public function preUpdateHandler(User $user, PreUpdateEventArgs $event): void { /* ... */ }
 
             #[PostUpdate]
-            public function postUpdateHandler(User $user, PostUpdateEventArgs $event): void { // ... }
+            public function postUpdateHandler(User $user, PostUpdateEventArgs $event): void { /* ... */ }
 
             #[PostRemove]
-            public function postRemoveHandler(User $user, PostRemoveEventArgs $event): void { // ... }
+            public function postRemoveHandler(User $user, PostRemoveEventArgs $event): void { /* ... */ }
 
             #[PreRemove]
-            public function preRemoveHandler(User $user, PreRemoveEventArgs $event): void { // ... }
+            public function preRemoveHandler(User $user, PreRemoveEventArgs $event): void { /* ... */ }
 
             #[PreFlush]
-            public function preFlushHandler(User $user, PreFlushEventArgs $event): void { // ... }
+            public function preFlushHandler(User $user, PreFlushEventArgs $event): void { /* ... */ }
 
             #[PostLoad]
-            public function postLoadHandler(User $user, PostLoadEventArgs $event): void { // ... }
+            public function postLoadHandler(User $user, PostLoadEventArgs $event): void { /* ... */ }
         }
 
     .. code-block:: xml
@@ -882,7 +883,7 @@ Specifying an entity listener instance :
     // User.php
 
     #[Entity]
-    #[EntityListeners(["UserListener"])
+    #[EntityListeners([UserListener::class])]
     class User
     {
         // ....
@@ -911,16 +912,17 @@ Implementing your own resolver:
 .. code-block:: php
 
     <?php
+    use Doctrine\ORM\EntityManager;
     use Doctrine\ORM\Mapping\DefaultEntityListenerResolver;
+    use Psr\Container\ContainerInterface;
 
     class MyEntityListenerResolver extends DefaultEntityListenerResolver
     {
-        public function __construct($container)
+        public function __construct(private ContainerInterface $container)
         {
-            $this->container = $container;
         }
 
-        public function resolve($className)
+        public function resolve(string $className): object
         {
             // resolve the service id by the given class name;
             $id = 'user_listener';
@@ -930,8 +932,8 @@ Implementing your own resolver:
     }
 
     // Configure the listener resolver only before instantiating the EntityManager
-    $configurations->setEntityListenerResolver(new MyEntityListenerResolver);
-    $entityManager = new EntityManager(.., $configurations, ..);
+    $configuration->setEntityListenerResolver(new MyEntityListenerResolver($container));
+    $entityManager = new EntityManager($connection, $configuration);
 
 .. _reference-events-load-class-metadata:
 
